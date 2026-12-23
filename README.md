@@ -2,7 +2,7 @@
 
 An interactive course on algorithmic trading in Vietnam’s stock market. You guess first, play with a simulation, get it wrong, then find out why. Based on the book “Algorithmic Trading Theory and Practice” (ALGOTRADE, 2023).
 
-**Start learning:** [English](https://toolamrivertrading.pages.dev) | [Tiếng Việt](https://toolamrivertrading.pages.dev/vi)
+**Start learning:** [English](https://toolaamrivertrading.pages.dev) | [Tiếng Việt](https://toolaamrivertrading.pages.dev/vi)
 
 - 64 lessons, 12 boss fights and a final project, in English and Vietnamese
 - A roadmap that follows your progress, with missed questions coming back after 1, 3 and 7 days
