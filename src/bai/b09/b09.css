@@ -1,0 +1,14 @@
+.b09-khung { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.b09-khung > .board { min-width: 0; }
+.b09-phieu { background: var(--paper); border-radius: 3px; padding: 6px 18px 12px; }
+.b09-phieu li { display: grid; grid-template-columns: 1.4em 1fr; gap: 6px; padding: 12px 0; border-top: 1px solid var(--rule); line-height: 1.45; }
+.b09-phieu li:first-child { border-top: 0; }
+.b09-phieu .seg { margin-top: 4px; }
+.b09-phieu .seg legend { font-weight: 400; font-size: 15px; color: var(--ink-2); margin-bottom: 4px; }
+.b09-phieu .fine { margin-top: 4px; }
+.b09-phieu .b09-nut { display: block; }
+.b09-so { font-weight: 750; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.b09-o { grid-template-columns: 1fr 1fr; }
+.b09-so-sanh { margin-top: 18px; }
+.b09-dung { display: block; font-size: 14px; opacity: .85; }
+@media (max-width: 900px) { .b09-khung { grid-template-columns: minmax(0, 1fr); } .b09-phieu { padding-inline: 14px; } }

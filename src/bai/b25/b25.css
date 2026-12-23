@@ -1,0 +1,6 @@
+.b25-cach { margin-top: 36px; }
+.b25-cach-nho { margin-top: 12px; }
+.b25-hai { grid-template-columns: 1fr 1fr; }
+.b25-hoi { margin-top: 14px; font-weight: 700; }
+.b25-chuyen { margin-top: 12px; padding: 10px 14px; background: var(--cell); max-width: 68ch; }
+.b25-bang td, .b25-bang th { text-align: left; }

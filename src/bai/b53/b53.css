@@ -1,0 +1,11 @@
+.b53-ba { grid-template-columns: repeat(3, 1fr); }
+.b53-chinh { align-items: end; }
+.b53-khoi { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }
+.b53-khoi .hint { margin-top: 6px; }
+.b53-kq { outline: none; }
+.b53-kq:empty { display: none; }
+@media (max-width: 760px) {
+  .b53-khoi { grid-template-columns: 1fr; }
+  .b53-ba { grid-template-columns: 1fr 1fr; }
+  .b53-ba > :last-child { grid-column: 1 / -1; }
+}

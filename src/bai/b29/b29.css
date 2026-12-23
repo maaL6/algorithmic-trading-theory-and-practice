@@ -1,0 +1,9 @@
+.b29-may { padding: 12px 14px; background: var(--cell); font-variant-numeric: tabular-nums; }
+.b29-may p + p { margin-top: 4px; }
+.b29-hai { margin-top: 18px; }
+.b29-gio { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 1px; }
+.b29-gio i { height: 26px; background: var(--led-ink); }
+.b29-gio i.mu { background: none; border: 1px solid var(--led-ink-2); }
+.b29-moc { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; color: var(--led-ink-2); font-variant-numeric: tabular-nums; }
+.b29-chu { max-width: 70ch; }
+.b29-hai .verdict > p { margin-top: 14px; }

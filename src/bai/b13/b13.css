@@ -1,0 +1,4 @@
+.b13-moc { margin: 18px 0; }
+.b13-moc:empty { margin: 28px 0 0; }
+.b13-loi > p + p { margin-top: 10px; }
+.board .b13-ba { grid-template-columns: repeat(3, minmax(0, 1fr)); }

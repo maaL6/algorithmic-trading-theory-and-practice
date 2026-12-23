@@ -1,0 +1,35 @@
+.b34-san { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); gap: 14px 28px; align-items: start; }
+.b34-lenh { order: 2; display: grid; gap: 12px; position: sticky; top: 0; padding: 10px 0; background: #000; }
+.b34-o { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--cell); font-stretch: 85%; line-height: 1.4; }
+.b34-o > b { white-space: nowrap; }
+.b34-o b { font-variant-numeric: tabular-nums; }
+.b34-nut { display: grid; gap: 8px; }
+.b34-map { min-width: 0; }
+.b34-map .heat-cell { position: relative; height: 24px; }
+.b34-map .heat-cell[class*="b34-"]::after { position: absolute; inset: 0; margin: auto; width: 20px; height: 18px; background: #000; color: #fff; font-size: 13px; line-height: 18px; font-weight: 700; font-stretch: 100%; }
+.b34-map .b34-ban::after { content: "B"; }
+.b34-map .b34-sach::after { content: "S"; }
+.b34-map .b34-dau::after { content: "1"; }
+.b34-map .b34-duong::after { content: ""; width: 8px; height: 8px; border: 2px solid #fff; border-radius: 50%; }
+.b34-dai { display: grid; gap: 2px; }
+.b34-dai li { display: grid; grid-template-columns: 230px minmax(0, 1fr) 170px; gap: 6px 20px; align-items: center; padding: 10px 14px; background: var(--cell); font-stretch: 88%; }
+.b34-dai li.b34-chon { background: var(--cell-2); }
+.b34-dai small { display: block; color: var(--led-ink-2); font-size: 14.5px; }
+.b34-truc { position: relative; height: 26px; }
+.b34-truc i { position: absolute; top: 8px; height: 10px; background: #6d7579; }
+.b34-truc b { position: absolute; top: 0; width: 4px; height: 26px; margin-left: -2px; background: var(--led-ink); }
+.b34-thang { display: grid; grid-template-columns: 230px minmax(0, 1fr) 170px; gap: 6px 20px; margin-top: 12px; padding: 4px 14px; font-size: 14px; color: var(--led-ink-2); font-stretch: 85%; }
+.b34-thang span { grid-column: 2; display: flex; justify-content: space-between; }
+.b34-thang i { font-style: normal; }
+@media (max-width: 760px) {
+  .b34-san { grid-template-columns: minmax(0, 1fr); }
+  .b34-lenh { order: 0; z-index: 3; gap: 8px; margin-inline: -12px; padding: 8px 12px; border-bottom: 1px solid var(--led-rule); }
+  .b34-o { padding: 6px 12px; font-size: 15.5px; }
+  .b34-nut { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .b34-nut .b34-chot { grid-column: 1 / -1; }
+  .b34-nut .btn { min-height: 42px; padding: 4px 8px; font-size: 14.5px; font-stretch: 80%; }
+  .b34-map .heat-cell { height: 27px; }
+  .b34-dai li, .b34-thang { grid-template-columns: minmax(0, 1fr) auto; }
+  .b34-dai li > .b34-truc { grid-column: 1 / -1; grid-row: 2; }
+  .b34-thang > span { grid-column: 1 / -1; }
+}

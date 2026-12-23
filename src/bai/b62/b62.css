@@ -1,0 +1,12 @@
+.b62-ma { font: 500 14.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.b62-ten { white-space: nowrap; }
+.b62-hai { grid-template-columns: repeat(2, 1fr); }
+.b62-quyen { max-width: 640px; }
+.board .b62-quyen th:first-child { white-space: normal; line-height: 1.35; }
+.b62-quyen small { display: block; font-weight: 400; font-size: 14.5px; color: var(--led-ink-2); }
+.b62-viec { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+.b62-viec button { justify-content: space-between; gap: 12px; text-align: left; }
+.b62-viec small { flex: none; font-weight: 400; font-size: 14.5px; color: var(--led-ink-2); }
+.b62-sai { display: grid; gap: 8px; margin-top: 10px; max-width: 70ch; }
+.board .b62-tep tbody td { font: 500 14.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.board .b62-tep tbody td:not(:last-child) { white-space: nowrap; }

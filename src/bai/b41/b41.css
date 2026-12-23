@@ -1,0 +1,24 @@
+.b41-chia { display: grid; gap: 2px; margin-top: 14px; }
+.b41-chia li { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr 86px; gap: 4px 18px; align-items: center; padding: 2px 14px; background: var(--cell); }
+.b41-chia label { font-weight: 600; font-stretch: 90%; }
+.b41-chia small, .b41-dai small { display: block; font-size: 14px; font-weight: 400; color: var(--led-ink-2); }
+.b41-chia output { text-align: right; font-weight: 700; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+.b41-chia input { width: 100%; height: 46px; margin: 0; background: none; accent-color: #fff; cursor: grab; touch-action: pan-y; }
+.b41-con { align-self: center; flex: 1; }
+.b41-ba { grid-template-columns: repeat(3, 1fr); margin-top: 0; }
+.b41-ba + figure + p { margin-top: 12px; margin-bottom: 14px; }
+.b41-ke { margin-top: 20px; }
+.b41-dai { display: grid; gap: 2px; font-stretch: 88%; }
+.b41-dai li { display: grid; grid-template-columns: 150px 1fr 150px; gap: 16px; align-items: center; padding: 8px 14px; background: var(--cell); }
+.b41-ray { position: relative; display: block; height: 22px; }
+.b41-ray i { position: absolute; top: 6px; height: 10px; border-radius: 2px; background: #6d7579; }
+.b41-ray b { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border: 2px solid #000; border-radius: 50%; background: var(--led-ink); }
+.b41-ray s { position: absolute; top: -8px; bottom: -8px; width: 2px; background: var(--tc); }
+.b41-so { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .b41-chia li { grid-template-columns: 1fr auto; padding: 8px 12px 2px; }
+  .b41-chia input { grid-column: 1 / -1; grid-row: 2; }
+  .b41-ba { grid-template-columns: 1fr; }
+  .b41-dai li { grid-template-columns: 1fr auto; padding: 8px 12px; gap: 6px 12px; }
+  .b41-ray { grid-column: 1 / -1; grid-row: 2; }
+}

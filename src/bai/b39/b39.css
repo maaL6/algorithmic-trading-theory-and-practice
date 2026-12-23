@@ -1,0 +1,13 @@
+.b39-do td, .b39-do th { white-space: nowrap; }
+.b39-do th[scope="row"] { white-space: normal; }
+.b39-do th[scope="row"] small { display: block; font-weight: 400; font-size: 14px; color: var(--led-ink-2); }
+.b39-do .b39-ket { font-weight: 700; }
+.b39-khuc { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--led-rule); }
+.b39-khuc > * + * { margin-top: 14px; }
+.b39-khuc:focus { outline: none; }
+.b39-may { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 18px 32px; align-items: start; }
+@media (max-width: 760px) {
+  .b39-may { grid-template-columns: 1fr; }
+  .b39-do th, .b39-do td { padding-inline: 8px; }
+  .b39-do th[scope="row"] small { display: none; }
+}

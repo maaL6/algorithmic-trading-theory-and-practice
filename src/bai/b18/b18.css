@@ -1,0 +1,7 @@
+.b18-tuong { display: grid; grid-template-columns: repeat(50, 1fr); gap: 1px; max-width: 720px; margin-top: 10px; }
+.b18-tuong i { aspect-ratio: 1; }
+.board .b18-tuong .up { background: var(--up); }
+.board .b18-tuong .down { background: #4a2020; }
+.b18-saoke { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+.b18-saoke b { padding: 3px 7px; background: var(--cell); font-size: 14.5px; font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.b18-viec { margin-top: 22px; }

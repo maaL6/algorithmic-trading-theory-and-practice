@@ -1,0 +1,26 @@
+{
+  "name": "chin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "imports": {
+    "#noi-dung": "./src/bai/noi-dung.node.js"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "test-en": "NODE_OPTIONS=--import=$PWD/scripts/en-hook.mjs node --test",
+    "serve": "python3 -m http.server 8090 --directory dist",
+    "thu": "node scripts/thu.mjs --het --dist",
+    "thu-trang": "node scripts/thu-trang.mjs --web=dist",
+    "thu-desk": "node scripts/thu-desk.mjs --web=dist"
+  },
+  "dependencies": {
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "pyodide": "^314.0.8"
+  }
+}

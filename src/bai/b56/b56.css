@@ -1,0 +1,12 @@
+.b56-ma { margin: 0 0 18px; padding: 12px 14px; overflow-x: auto; background: var(--desk); border-radius: 3px; font: 400 14px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace; tab-size: 4; }
+.b56-code, .b56-san code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace; font-size: .88em; overflow-wrap: anywhere; }
+.b56-ba { grid-template-columns: repeat(3, 1fr); }
+.b56-san { margin-top: 26px; }
+.b56-san dl { display: grid; gap: 10px; margin-top: 10px; }
+.b56-san dt { font-weight: 600; }
+.b56-bang td { white-space: nowrap; }
+@media (max-width: 760px) {
+  .b56-ma { font-size: 12.5px; padding: 10px; }
+  .b56-ba { grid-template-columns: 1fr 1fr; }
+  .b56-ba > :first-child { grid-column: 1 / -1; }
+}

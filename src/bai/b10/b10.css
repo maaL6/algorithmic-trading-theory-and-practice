@@ -1,0 +1,14 @@
+.b10-xep { display: grid; gap: 14px; }
+.b10-cach { margin-top: 22px; }
+.b10-tong { margin-top: 12px; }
+.b10-tuan { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin: 10px 0; }
+.b10-ngay { text-align: center; font-size: 15px; color: var(--led-ink-2); font-stretch: 85%; }
+.b10-o { min-height: 48px; padding: 4px 2px; border: 2px solid var(--led-rule); border-radius: 3px; background: var(--cell-2); font-stretch: 78%; font-size: 15px; line-height: 1.2; }
+.b10-o:hover:not(:disabled) { border-color: var(--led-ink-2); }
+.b10-o:disabled { cursor: default; background: transparent; color: #8b9397; }
+.b10-o.xong { background: var(--led-ink); border-color: var(--led-ink); color: #000; font-weight: 650; }
+.b10-o.hut { border-style: dashed; border-color: var(--led-ink); }
+.b10-hai { grid-template-columns: 1fr 1fr; margin: 12px 0; }
+.b10-keo { display: grid; gap: 14px; align-content: start; }
+.b10-ps { display: grid; gap: 10px; align-content: start; justify-items: start; }
+.b10-ps .b10-hai { width: 100%; margin: 4px 0; }

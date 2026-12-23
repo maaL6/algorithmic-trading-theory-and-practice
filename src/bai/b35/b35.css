@@ -1,0 +1,20 @@
+.b35-san { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 28px; align-items: start; }
+.b35-may { display: grid; gap: 10px; }
+.b35-the { padding: 12px 14px; background: var(--cell); }
+.b35-the > small { display: block; color: var(--led-ink-2); font-size: 14.5px; font-stretch: 88%; }
+.b35-the > b { display: block; font-size: 19px; }
+.b35-the > span { display: block; font-stretch: 90%; }
+.b35-nut { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.b35-nut .b35-dai { grid-column: 1 / -1; }
+.b35-nut .btn { padding-inline: 10px; font-stretch: 84%; }
+.b35-luat { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; list-style: none; }
+.b35-luat li { padding: 3px 9px; background: var(--cell); font-size: 14.5px; font-stretch: 84%; }
+.b35-chon td { font-weight: 700; }
+.b35-may .stats { grid-template-columns: repeat(3, 1fr); margin-top: 0; }
+.b35-doan > * + * { margin-top: 12px; }
+.b35-cach { margin: 8px 0 14px; padding-left: 20px; list-style: disc; }
+.b35-cach li + li { margin-top: 4px; }
+@media (max-width: 760px) {
+  .b35-san { grid-template-columns: minmax(0, 1fr); }
+  .b35-nut .btn { min-height: 44px; font-size: 15.5px; }
+}

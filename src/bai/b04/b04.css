@@ -1,0 +1,25 @@
+.b04-viec { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 6px; }
+.b04-viec button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 14px; border: 2px solid var(--led-rule); border-radius: 3px; background: var(--cell); color: var(--led-ink); text-align: left; font: inherit; line-height: 1.35; cursor: pointer; }
+.b04-viec button:hover { background: var(--cell-2); border-color: var(--led-ink-2); }
+.b04-viec b + span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.b04-viec small { grid-column: 1 / -1; font-size: 15.5px; color: var(--led-ink-2); }
+.b04-lich { display: grid; gap: 4px; }
+.b04-lich li { display: grid; grid-template-columns: 210px 1fr; gap: 12px; align-items: center; min-height: 34px; font-stretch: 88%; }
+.b04-lich small { display: block; color: var(--led-ink-2); font-size: 14.5px; line-height: 1.2; }
+.b04-vach { position: relative; height: 26px; background: var(--cell); }
+.b04-vach i { position: absolute; top: 0; bottom: 0; background: var(--led-ink); border-radius: 2px; }
+.b04-vach i.lai { background: none; border: 2px dashed var(--led-ink); }
+.b04-vach i.thua { background: var(--cell-2); border: 2px solid var(--led-ink-2); }
+.b04-vach s { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--tc); }
+.b04-truc { display: grid; grid-template-columns: 210px 1fr; gap: 12px; font-size: 14.5px; color: var(--led-ink-2); font-stretch: 85%; }
+.b04-truc div { position: relative; height: 22px; }
+.b04-truc div span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.b04-truc div span:first-child { transform: none; }
+.b04-truc .han { color: var(--tc); }
+.b04-lo { padding: 14px 16px; border-left: 4px solid var(--led-ink); background: var(--cell); }
+.board .b04-lo > * + * { margin-top: 8px; }
+.b04-lo ul { padding-left: 1.1em; list-style: disc; max-width: 68ch; }
+@media (max-width: 760px) {
+  .b04-lich li, .b04-truc { grid-template-columns: 128px 1fr; gap: 8px; }
+  .b04-lich li { font-stretch: 80%; font-size: 16px; line-height: 1.2; }
+}

@@ -1,0 +1,20 @@
+.b61-ba { grid-template-columns: repeat(3, 1fr); }
+.b61-key { margin-left: 16px; }
+.b61-gui { margin-top: 18px; }
+.b61-o { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; max-width: 560px; }
+.b61-o button { min-height: 52px; padding: 4px 0; border: 2px solid var(--led-rule); border-radius: 3px; background: var(--cell); color: var(--led-ink); font-weight: 650; font-stretch: 85%; font-variant-numeric: tabular-nums; }
+.b61-o button.on { border-color: var(--led-ink); background: var(--cell-2); }
+.b61-o button.bo { border-style: dashed; color: var(--led-ink-2); text-decoration: line-through; }
+.b61-o button:disabled { cursor: default; }
+.b61-cua { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; max-width: 560px; font-stretch: 85%; font-variant-numeric: tabular-nums; text-align: center; }
+.b61-cua s, .b61-cua b { padding: 9px 0; background: var(--cell); }
+.b61-cua s { background: none; color: var(--led-ink-2); }
+.b61-cua .moi { background: var(--led-ink); color: #000; }
+.b61-hai { max-width: 560px; }
+.b61-doi { margin-top: 14px; }
+@media (max-width: 760px) {
+  .b61-ba { grid-template-columns: 1fr 1fr; } .b61-ba > :nth-child(3) { grid-column: 1 / -1; }
+  .b61-doi { grid-template-columns: 1fr; gap: 14px; }
+  .b61-hai th, .b61-hai td { padding-inline: 8px; font-size: 15px; }
+}
+.board .b61-ket p + p { margin-top: 10px; }

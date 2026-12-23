@@ -1,0 +1,10 @@
+.b20-viec { margin-top: 22px; }
+.b20-ho { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; }
+.b20-ho b { font-size: 34px; line-height: 1.15; font-stretch: 92%; font-variant-numeric: tabular-nums; }
+.b20-ho span { max-width: 60ch; }
+.b20-hoi { display: grid; gap: 2px; }
+.b20-hoi button { width: 100%; min-height: 46px; padding: 9px 14px; border: 0; border-radius: 2px; background: var(--cell-2); color: var(--led-ink); text-align: left; line-height: 1.4; }
+.b20-hoi button:hover:not(:disabled) { background: #3a3f42; }
+.b20-hoi button:disabled { background: var(--cell); color: #8b9397; }
+.b20-hoi div { padding: 9px 14px; background: var(--cell); line-height: 1.45; }
+.b20-hoi small { display: block; font-size: 14.5px; color: var(--led-ink-2); }

@@ -1,0 +1,3 @@
+.b15-tin { margin: 14px 0; padding: 10px 14px; max-width: 760px; border-left: 3px solid var(--led-ink); background: var(--cell); }
+.b15-tin.trong { border-left-color: var(--led-ink-2); color: var(--led-ink-2); }
+.b15-bang { max-width: 620px; margin-top: 18px; }

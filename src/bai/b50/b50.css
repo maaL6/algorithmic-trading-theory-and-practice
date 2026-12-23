@@ -1,0 +1,9 @@
+.b50-cot { fill: var(--down); }
+.b50-cot.b50-lai { fill: var(--up); }
+.b50-toi { fill: var(--led-ink); }
+.b50-nut { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px 28px; }
+.b50-so { display: inline-block; min-width: 4.2em; }
+.b50-dau { margin-top: 20px; }
+.b50-viec { display: grid; gap: 4px; }
+.b50-viec li { display: grid; grid-template-columns: 1.5em 1fr; }
+@media (max-width: 760px) { .b50-nut { grid-template-columns: 1fr; } }

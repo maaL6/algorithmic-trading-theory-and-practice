@@ -1,0 +1,10 @@
+.b26-luat { max-width: 66ch; font-size: 18px; }
+.b26-goi { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px 26px; }
+.b26-goi small { font-stretch: 85%; }
+.b26-tien { font-variant-numeric: tabular-nums; }
+.b26-kq { padding-top: 14px; border-top: 1px solid var(--led-rule); }
+.b26-kq > p { max-width: 70ch; margin-top: 12px; }
+.b26-kq > div { margin-top: 12px; }
+.b26-tong { margin-top: 18px; }
+
+@media (max-width: 480px) { .b26-chon .segments label { padding-inline: 8px; font-stretch: 80%; } }

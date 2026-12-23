@@ -1,0 +1,17 @@
+.b43-bang td, .b43-bang th { white-space: nowrap; }
+.b43-bang .b43-chon th, .b43-bang .b43-chon td { background: var(--cell-2); }
+.b43-chua { color: var(--led-ink-2); font-weight: 400; }
+.b43-hoi:focus { outline: none; }
+.b43-the { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.b43-mot { display: grid; gap: 10px; align-content: start; padding: 14px 16px; background: var(--cell); }
+.board .b43-ba { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.b43-tia { stroke: var(--led-ink-2); stroke-width: 1; stroke-dasharray: 2 5; }
+.b43-tay { fill: none; stroke: var(--led-ink); stroke-width: 2.5; }
+.b43-mo { fill: var(--led-ink-2); }
+.b43-ten { font-size: 17px; font-weight: 700; }
+.b43-ket { margin-top: 14px; } .b43-ket .actions { margin-top: 16px; }
+.b43-ket:focus { outline: none; }
+@media (max-width: 760px) {
+  .b43-the { grid-template-columns: 1fr; gap: 8px; }
+  .b43-bang td, .b43-bang th { padding-inline: 6px; font-stretch: 75%; }
+}

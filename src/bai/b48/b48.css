@@ -1,0 +1,14 @@
+.b48-hoi:focus { outline: none; }
+.board .b48-ba { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.b48-nhan { margin: 14px 0; padding: 12px 16px; background: var(--cell-2); }
+.b48-nhan span { color: var(--led-ink-2); font-size: 15px; }
+.b48-nhan p { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 4px; font-size: 18px; }
+.b48-that { fill: none; stroke: var(--led-ink-2); stroke-width: 1; stroke-dasharray: 2 4; }
+.b48-cham { fill: var(--led-ink-2); }
+.b48-ban { fill: var(--led-ink); opacity: .75; }
+.b48-chu { font-size: 14px; font-weight: 700; }
+.b48-hoi .b48-lech { background: var(--led-ink); color: #000; }
+.b48-hai .slider { min-width: 240px; }
+.b48-hai .slider output { font-size: 22px; }
+.b48-hoi .verdict > * + * { margin-top: 14px; }
+@media (max-width: 760px) { .b48-hai .slider { min-width: 100%; } .b48-hai { gap: 2px; } }

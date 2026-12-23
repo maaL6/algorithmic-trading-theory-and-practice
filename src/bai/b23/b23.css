@@ -1,0 +1,6 @@
+.b23-cach { margin-top: 36px; }
+.b23-khung { fill: var(--cell); }
+.b23-dai { fill: none; stroke: var(--tc); stroke-width: 1.5; }
+.b23-mo { fill: #6d7579; }
+.b23-dem b { font-variant-numeric: tabular-nums; }
+.b23-phieu { margin-top: 10px; }

@@ -1,0 +1,13 @@
+.b57-chu { max-width: 70ch; }
+.b57-dem { font-size: 18px; }
+.b57-dem b { font-size: 21px; font-variant-numeric: tabular-nums; }
+.b57-kq { padding: 14px 16px; background: var(--cell); max-width: 74ch; }
+.b57-kq:focus { outline: none; }
+.b57-kq > * + * { margin-top: 8px; }
+.b57-kq > .actions { margin-top: 14px; }
+.b57-khac > * + * { margin-top: 12px; }
+.b57-buoi { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; max-width: 640px; }
+.b57-buoi i { aspect-ratio: 1; background: #6d7579; border-radius: 1px; }
+.b57-buoi i.b57-lech { background: var(--led-ink); }
+@media (max-width: 760px) { .b57-khac > * + * { margin-top: 12px; }
+.b57-buoi { grid-template-columns: repeat(10, 1fr); max-width: 300px; } }

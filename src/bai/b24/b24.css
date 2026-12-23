@@ -1,0 +1,11 @@
+.b24-cach { margin-top: 36px; }
+.b24-cach-nho { margin-top: 14px; }
+.b24-tin { min-height: 3em; margin: 4px 0 12px; font-size: 18px; }
+.b24-day + p + .seg, .b24-cach-nho + .seg { margin-top: 14px; }
+.b24-hai { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.b24-bang { margin-top: 10px; max-width: 620px; }
+.b24-bang th small { display: block; font-weight: 400; color: var(--led-ink-2); }
+.b24-phieu th, .b24-phieu td { background: var(--cell-2); }
+.b24-day { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 520px; margin: 8px 0 18px; }
+.b24-day span { padding: 7px 0; background: var(--cell); color: var(--led-ink-2); text-align: center; line-height: 1.2; }
+.b24-day .dung { background: var(--led-ink); color: #000; font-weight: 700; }

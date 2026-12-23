@@ -1,0 +1,8 @@
+.b32-ba { grid-template-columns: repeat(3, 1fr); }
+.b32-tr { white-space: nowrap; }
+.b32-ma { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.b32-ma button { display: grid; gap: 6px; align-content: start; padding: 14px; border: 2px solid transparent; border-radius: 3px; background: var(--cell); text-align: left; line-height: 1.45; }
+.b32-ma button:hover { border-color: var(--led-ink-2); }
+.b32-ma code { font: 600 15px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.b32-ma span { color: var(--led-ink-2); }
+@media (max-width: 760px) { .b32-ba { grid-template-columns: 1fr 1fr; } .b32-ba > :nth-child(3) { grid-column: 1 / -1; } .b32-ma { grid-template-columns: 1fr; } .b32-ma code { font-size: 14.5px; } }

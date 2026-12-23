@@ -1,0 +1,29 @@
+.b42-chon { justify-content: flex-start; }
+.b42-ba { grid-template-columns: repeat(3, 1fr); outline: none; }
+.b42-ke { margin-top: 20px; }
+.b42-tp, .b42-dai { display: grid; gap: 2px; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+.b42-tp li { display: grid; grid-template-columns: minmax(290px, 1.1fr) 2fr 100px; gap: 4px 18px; align-items: center; padding: 8px 14px; background: var(--cell); }
+.b42-tp > li > b { text-align: right; }
+.b42-ten, .b42-dai li > span:first-child { font-weight: 600; }
+.b42-tp small, .b42-dai small { display: block; font-size: 14.5px; font-weight: 400; color: var(--led-ink-2); }
+.b42-thanh { display: block; height: 16px; }
+.b42-thanh i { display: block; height: 16px; border-radius: 0 4px 4px 0; }
+.b42-thanh i.up { background: var(--up); }
+.b42-thanh i.down { background: var(--down); }
+.b42-dai li { display: grid; grid-template-columns: 200px 1fr 130px; gap: 16px; align-items: center; padding: 8px 14px; background: var(--cell); }
+.b42-ray { position: relative; display: block; height: 22px; }
+.b42-ray i { position: absolute; top: 6px; height: 10px; border-radius: 2px; background: #6d7579; }
+.b42-ray b { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border: 2px solid #000; border-radius: 50%; background: var(--led-ink); }
+.b42-so { text-align: right; }
+@media (max-width: 760px) {
+  .b42-ba { grid-template-columns: 1fr; }
+  .b42-chon .segments { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .b42-chon .segments label { min-height: 40px; display: grid; place-items: center; }
+  .b42-chon .segments label:nth-child(odd) { border-left: 0; }
+  .b42-chon .segments label:nth-child(n+3) { border-top: 1px solid var(--led-rule); }
+  .b42-tp li { grid-template-columns: 1fr auto; padding: 8px 12px; }
+  .b42-thanh { grid-column: 1 / -1; grid-row: 2; height: 10px; }
+  .b42-thanh i { height: 10px; }
+  .b42-dai li { grid-template-columns: 1fr auto; padding: 8px 12px; gap: 6px 12px; }
+  .b42-ray { grid-column: 1 / -1; grid-row: 2; }
+}

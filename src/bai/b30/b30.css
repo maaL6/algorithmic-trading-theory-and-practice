@@ -1,0 +1,8 @@
+.b30-luat { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.b30-luat li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.b30-luat small { display: block; font-size: 14px; color: var(--led-ink-2); }
+.b30-luat strong { font-size: 24px; font-stretch: 85%; font-variant-numeric: tabular-nums; }
+.b30-cot { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; align-items: end; height: 46px; border-bottom: 1px solid var(--led-ink-2); }
+.b30-cot i { background: var(--led-ink); }
+.b30-chu { max-width: 70ch; }
+.b30-hai { margin-top: 18px; }

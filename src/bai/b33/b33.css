@@ -1,0 +1,5 @@
+.b33-ba { grid-template-columns: repeat(3, 1fr); }
+.b33-ten { font: 600 .95em ui-monospace, Menlo, Consolas, monospace; }
+.b33-luat { margin: 8px 0 0; padding-left: 1.2em; list-style: disc; display: grid; gap: 4px; }
+.board .b33-bang td:not(:first-child), .board .b33-bang th:not(:first-child) { text-align: right; }
+@media (max-width: 760px) { .b33-ba { grid-template-columns: 1fr 1fr; } .b33-ba > :nth-child(3) { grid-column: 1 / -1; } }

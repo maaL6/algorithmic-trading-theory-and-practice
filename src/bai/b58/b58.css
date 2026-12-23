@@ -1,0 +1,6 @@
+.b58-chu { max-width: 72ch; }
+.b58-nut { align-self: flex-end; }
+.b58-hai { grid-template-columns: 1fr 1fr; }
+.b58-kq:focus { outline: none; }
+.b58-sau { margin-top: 18px; }
+@media (max-width: 760px) { .b58-sau { margin-top: 14px; } }

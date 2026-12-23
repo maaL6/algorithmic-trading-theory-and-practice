@@ -1,0 +1,12 @@
+.b01-o { font-weight: 400; color: var(--led-ink-2); }
+.b01-buoc { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--led-rule); }
+.board .b01-buoc > * + * { margin-top: 14px; }
+.b01-ma { margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--cell); font: 500 15.5px/1.75 ui-monospace, Menlo, Consolas, monospace; tab-size: 4; }
+.b01-ma b { color: #fff; font-weight: 700; }
+.b01-ma s { color: var(--led-ink-2); }
+.b01-ma i { color: var(--led-ink-2); font-style: normal; }
+.b01-doi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 760px) {
+  .b01-doi { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .b01-ma { font-size: 13.5px; padding: 12px; }
+}

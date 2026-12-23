@@ -1,0 +1,5 @@
+.b63-hai { grid-template-columns: repeat(2, 1fr); }
+.board .b63-cach { margin-top: 10px; }
+.b63-kq { outline: none; }
+.board .b63-lech td { background: var(--cell-2); }
+.b63-dau { margin-block: 18px; }

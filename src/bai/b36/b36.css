@@ -1,0 +1,21 @@
+.b36-ky { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; max-width: 560px; }
+.b36-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.b36-xin { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.b36-xin .btn { flex-direction: column; font-stretch: 84%; }
+.b36-xin small { font-weight: 500; font-size: 14px; color: var(--led-ink-2); }
+.b36-mo { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 14px; }
+.b36-mo > section { flex: 1 1 calc(50% - 1px); padding: 12px 14px; background: var(--cell); min-width: 0; }
+.b36-mo > .b36-rong { flex-basis: 100%; }
+.b36-mo h4 { margin: 0 0 4px; font-size: 16px; color: var(--led-ink-2); font-weight: 600; }
+.b36-dau { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+.b36-doan > * + * { margin-top: 12px; }
+.b36-ket { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px 28px; align-items: start; }
+.b36-ket > div > * + * { margin-top: 12px; }
+@media (max-width: 760px) {
+  .b36-xin { grid-template-columns: 1fr 1fr; }
+  .b36-xin .btn { min-height: 48px; padding-inline: 8px; font-size: 15.5px; }
+  .b36-mo > section { flex-basis: 100%; }
+  .b36-ket { grid-template-columns: minmax(0, 1fr); }
+  .b36-dau .btn { padding-inline: 8px; }
+}
+.b36-mo .nhat-ky th { background: var(--cell); }

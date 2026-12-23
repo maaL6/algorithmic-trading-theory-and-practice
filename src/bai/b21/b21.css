@@ -1,0 +1,11 @@
+.b21-viec { margin-top: 22px; }
+.b21-thang { display: block; }
+.board .b21-thang rect { fill: var(--down); }
+.b21-thang .b21-cho { stroke: var(--led-ink-2); stroke-width: 2; }
+.b21-thang .b21-ban { stroke: var(--led-ink); stroke-width: 3; }
+.b21-thang .b21-so { fill: var(--led-ink); font-size: 14px; font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.b21-thang .nho { font-size: 13px; font-stretch: 75%; }
+.b21-tin { min-height: 3em; font-size: 17px; }
+.b21-cot { margin: 16px 0 20px; max-width: 760px; }
+.board .b21-luoi th { text-align: right; }
+.board .b21-luoi th:first-child { text-align: left; }

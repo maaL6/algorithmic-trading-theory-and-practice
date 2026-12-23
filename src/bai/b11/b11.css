@@ -1,0 +1,20 @@
+.b11-cham { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; max-width: 520px; margin-bottom: 14px; }
+.b11-cham li { display: grid; place-items: center; min-height: 40px; border: 2px solid var(--led-rule); border-radius: 3px; font-size: 14.5px; font-stretch: 80%; font-weight: 650; }
+.b11-cham li.dau { background: var(--led-ink); border-color: var(--led-ink); color: #000; }
+.board .b11-cham li.that { background: var(--up); border-color: var(--up); color: #000; }
+.board .b11-cham li.may { background: transparent; border-color: var(--down); color: var(--down-text); }
+.b11-ba { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.b11-tiep { margin-top: 34px; }
+.b11-phieu { max-width: 760px; margin-top: 24px; padding: 22px 24px; background: var(--paper); border-radius: 3px; box-shadow: 0 1px 0 var(--rule); }
+.b11-phieu > h3 { font-size: 20px; }
+.b11-phieu > p { margin-top: 6px; }
+.b11-o { margin-top: 20px; }
+.b11-o label { display: block; margin-bottom: 6px; }
+.b11-loi { margin-top: 6px; padding-left: 12px; border-left: 2px dashed var(--ink-2); font-size: 16px; }
+.b11-o .fine { margin-top: 6px; }
+.b11-mau { font-size: 15.5px; color: var(--ink-2); }
+.b11-mau summary { cursor: pointer; padding: 8px 0; }
+.b11-mau p { padding: 0 0 4px 14px; color: var(--ink); }
+.b11-doc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 22px; padding-top: 18px; border-top: 2px dashed var(--rule); outline: none; }
+.b11-doc p { flex: 1 1 260px; }
+@media (max-width: 760px) { .b11-phieu { padding: 18px 16px; } }

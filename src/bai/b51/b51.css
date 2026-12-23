@@ -1,0 +1,10 @@
+.b51-chuyen { padding: 14px 16px 16px; background: var(--cell); outline: none; }
+.b51-chuyen > * + * { margin-top: 12px; }
+.b51-nut { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.b51-nut .btn { justify-content: flex-start; text-align: left; }
+.b51-qua { padding-bottom: 12px; border-bottom: 1px solid var(--led-rule); }
+.b51-dau { margin-top: 20px; }
+.b51-so { max-width: 74ch; }
+.b51-tat li { padding: 9px 0; border-top: 1px solid var(--rule); }
+.b51-tat li span { display: block; color: var(--ink-2); font-size: 16px; }
+@media (max-width: 760px) { .b51-nut { grid-template-columns: 1fr; } }

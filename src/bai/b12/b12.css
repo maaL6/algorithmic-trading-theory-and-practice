@@ -1,0 +1,46 @@
+.b12-ca > * + * { margin-top: 28px; }
+.b12-ca > .board { scroll-margin-top: 8px; }
+.b12-san { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 22px; margin-top: 20px; }
+.b12-san figcaption { min-height: 3.2em; font-size: 15.5px; color: var(--led-ink-2); }
+.b12-san figcaption b { color: var(--led-ink); }
+.b12-san figure > * + * { margin-top: 10px; }
+.b12-san .segments { width: 100%; }
+.b12-san .segments label { flex: 1 1 auto; min-height: 40px; display: grid; place-items: center; padding: 5px 6px; }
+.b12-gia { position: relative; background: var(--cell); }
+.b12-gia > div { width: var(--toi); }
+.b12-gia .spark { height: 104px; }
+.b12-gia > i { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #6d7579; }
+.b12-von { background: var(--cell); }
+.b12-von .spark { height: 62px; }
+.b12-dai { display: block; width: 100%; height: 26px; }
+.b12-dai .mua { fill: var(--led-ink); }
+.b12-dai .ban { fill: #6d7579; }
+.b12-dai line { stroke: var(--led-rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.b12-cham { white-space: nowrap; }
+.b12-viec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.b12-viec > div { padding: 11px 14px; background: var(--cell); }
+.b12-viec dt { font-size: 14.5px; color: var(--led-ink-2); }
+.b12-viec dd { font-weight: 700; font-size: 19px; line-height: 1.3; }
+.b12-hoc { margin-top: 14px; }
+.b12-diem { margin-top: 26px; max-width: 74ch; }
+.b12-diem caption { text-align: left; padding-bottom: 6px; font-size: 15.5px; color: var(--led-ink-2); }
+.b12-diem small { display: block; font-weight: 500; font-size: 14px; color: var(--led-ink-2); }
+.b12-diem p { margin-top: 12px; }
+.b12-nam { max-width: 74ch; }
+.b12-nam .ban th, .b12-nam .ban td { background: #3a3f42; }
+.b12-cach { margin-top: 12px; }
+.b12-them summary { cursor: pointer; min-height: 40px; padding: 8px 0; }
+.b12-them summary b { font-size: 19px; }
+.b12-them summary span { margin-left: 12px; font-size: 15.5px; color: var(--led-ink-2); }
+@media (max-width: 760px) {
+  .b12-them summary span { display: block; margin-left: 0; }
+  .b12-san { grid-template-columns: 1fr; gap: 30px; }
+  .b12-san figcaption { min-height: 0; }
+  .b12-gia .spark { height: 92px; }
+  .b12-viec { grid-template-columns: 1fr; }
+  .b12-viec > div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 12px; }
+  .b12-viec dd { font-size: 17px; text-align: right; }
+}
+@media (max-width: 360px) {
+  .b12-nam tbody th:first-child, .b12-diem tbody th:first-child { white-space: normal; }
+}

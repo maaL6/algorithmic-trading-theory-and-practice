@@ -1,0 +1,17 @@
+.b55-hoi { margin: 18px 0 8px; padding-inline: 24px; }
+.b55-ba { grid-template-columns: repeat(3, 1fr); }
+.b55-dau { margin-top: 0; padding-top: 0; border-top: 0; }
+.b55-keo { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 14px 32px; }
+.b55-keo .slider output { min-width: 2.6em; }
+.b55-hai { align-items: end; gap: 14px 32px; }
+.b55-pheu { display: grid; gap: 2px; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+.b55-pheu li { display: grid; grid-template-columns: 1fr 70px 120px; gap: 12px; padding: 7px 14px; background: var(--cell); }
+.b55-pheu i { font-style: normal; text-align: right; color: var(--led-ink-2); }
+.b55-pheu b { text-align: right; }
+@media (max-width: 760px) {
+  .b55-ba { grid-template-columns: 1fr 1fr; }
+  .b55-ba > :last-child { grid-column: 1 / -1; }
+  .b55-hoi { padding-inline: 16px; }
+  .b55-keo { grid-template-columns: 1fr; }
+  .b55-pheu li { grid-template-columns: 1fr 50px 84px; gap: 8px; padding: 7px 10px; }
+}

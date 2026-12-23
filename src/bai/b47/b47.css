@@ -1,0 +1,22 @@
+.b47-hoi:focus { outline: none; }
+.board .b47-ba { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.b47-vung { fill: var(--cell-2); }
+.b47-cot { fill: var(--led-ink); }
+.b47-truc { stroke: var(--led-ink-2); stroke-width: 1.5; }
+.b47-chu { font-size: 17px; font-weight: 700; }
+.b47-tin { margin-top: 8px; padding: 16px; background: var(--cell); }
+.b47-tin p > span { display: block; margin-bottom: 6px; color: var(--led-ink-2); }
+.b47-tin .actions { margin-top: 14px; }
+.b47-tin .actions .btn { flex: 1; }
+.b47-tin .hint { margin-top: 12px; }
+.b47-hai .slider { min-width: 240px; }
+.b47-hai .slider output { font-size: 22px; }
+.b47-bang { margin-top: 14px; }
+.b47-bang .b47-dau th, .b47-bang .b47-dau td { background: var(--cell-2); }
+.b47-bang td, .b47-bang th { white-space: nowrap; }
+.b47-hoi .verdict > * + * { margin-top: 14px; }
+@media (max-width: 760px) {
+  .b47-hai .slider { min-width: 100%; }
+  .b47-hai { gap: 2px; }
+  .b47-bang td, .b47-bang th { padding-inline: 5px; font-stretch: 75%; }
+}

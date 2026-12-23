@@ -1,0 +1,20 @@
+.b14-nen { position: relative; min-height: 40px; }
+.b14-nen svg { display: block; touch-action: pan-y; }
+.b14-doc { min-height: 1.6em; font-size: 15.5px; font-stretch: 88%; font-variant-numeric: tabular-nums; color: var(--led-ink-2); }
+.b14-len line, .b14-xuong line { stroke: var(--up); stroke-width: 1.4; }
+.b14-len rect { fill: var(--up); }
+.b14-xuong line { stroke: var(--down); }
+.b14-xuong rect { fill: var(--down); }
+.b14-che { fill: var(--cell); }
+.b14-muc { stroke: var(--led-ink); stroke-width: 1.6; }
+.b14-muc.tc { stroke: var(--tc); stroke-dasharray: 6 4; }
+.b14-muc.cham { stroke: #a9b0b3; stroke-dasharray: 2 5; stroke-width: 2.4; }
+.b14-dau path { fill: var(--led-ink); stroke: #000; stroke-width: 1.5; }
+.b14-ca > .board + * { margin-top: 28px; }
+.b14-o { max-width: 560px; }
+.b14-o td.dang, .b14-o th.dang { background: #3a3f42; }
+.b14-hai { display: flex; flex-wrap: wrap; gap: 14px 32px; }
+.b14-so { max-width: 620px; }
+.b14-loi > p + p { margin-top: 10px; }
+.b14-dau-bai { margin-top: 16px; }
+.b14-loi > .controls + p, .b14-loi > figure + p, .b14-loi > .two + p { margin-top: 16px; }

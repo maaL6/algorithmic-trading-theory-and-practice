@@ -1,0 +1,79 @@
+/* Ô viết và chạy Python, nằm trong .board. Cú pháp chỉ dùng sắc trung tính:
+   năm màu bảng điện dành cho giá, ở đây chỉ mượn xanh/đỏ cho đạt/chưa đạt. */
+.o-ma { --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", monospace; --cao-dong: 24px; margin: 18px 0; }
+.o-ma .board-head h3 { font-size: 18px; }
+.o-ma h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--led-ink-2); }
+.o-ma code { font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; }
+
+/* Khung cuộn ngang chứa cột số dòng và ô gõ. Ô gõ là textarea chữ trong suốt đè lên bản đã tô màu,
+   nên hai lớp phải cùng phông, cỡ, dòng, lề; không in đậm trong cú pháp kẻo lệch con trỏ. */
+.o-ma-cuon { display: flex; overflow-x: auto; background: var(--cell); border: 1px solid var(--led-rule); border-radius: 3px; }
+.o-ma-cuon:focus-within { outline: 2px solid var(--led-ink); outline-offset: 1px; }
+.o-ma-so, .o-ma-mau, .o-ma-viet textarea { font: 400 15px/var(--cao-dong) var(--mono); font-variant-ligatures: none; letter-spacing: 0; tab-size: 4; white-space: pre; }
+.o-ma-so { position: sticky; left: 0; z-index: 2; flex: none; min-width: 42px; padding: 10px 10px 10px 8px; background: var(--cell); border-right: 1px solid var(--led-rule); color: #7f878b; text-align: right; margin: 0; user-select: none; -webkit-user-select: none; }
+.o-ma-so .loi { color: #fff; font-weight: 700; }
+.o-ma-viet { position: relative; flex: 1 0 auto; display: grid; }
+.o-ma-viet > pre, .o-ma-viet > textarea { grid-area: 1 / 1; min-width: 100%; padding: 10px 24px 10px 12px; }
+.o-ma-mau { position: relative; margin: 0; color: #d5dadb; pointer-events: none; } /* position: để chữ nằm trên vạch báo lỗi */
+.o-ma-viet textarea { display: block; position: relative; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; background: none; color: transparent; -webkit-text-fill-color: transparent; caret-color: #fff; resize: none; overflow: hidden; outline: none; }
+.o-ma-viet textarea::selection { background: rgb(169 176 179 / .35); }
+.o-ma-vach { position: absolute; left: 0; right: 0; top: calc(10px + var(--dong) * var(--cao-dong)); height: var(--cao-dong); background: var(--cell-2); box-shadow: inset 3px 0 0 #fff; }
+.o-ma .khoa { color: #fff; text-decoration: underline; text-decoration-color: #5d6569; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.o-ma .chuoi { color: #c4bcae; }
+.o-ma .so { color: #b3c0c8; }
+.o-ma .chu-thich { color: #8b9397; }
+
+.o-ma-phim { margin-top: 8px; font-size: 14.5px; line-height: 1.45; color: var(--led-ink-2); }
+.o-ma-cham { display: none; }
+.o-ma-nut { margin-top: 14px; }
+.o-ma [aria-disabled="true"] { cursor: progress; opacity: .75; }
+
+.o-ma-tom { font-weight: 700; font-size: 18px; }
+.o-ma-tom:not(.dat, .chua) { font-weight: 400; font-size: 16px; color: var(--led-ink-2); }
+.o-ma-tom:not(:empty) { margin-top: 18px; }
+/* Đạt hay chưa đạt không phải lãi lỗ, nên không dùng màu bảng điện. */
+.o-ma-tom, .o-ma-ca b { color: var(--led-ink); }
+.o-ma-ca .dat b, .o-ma-ca .dat span { font-weight: 400; color: var(--led-ink-2); }
+.o-ma-ghi { margin-top: 6px; font-size: 16px; color: var(--led-ink-2); }
+.o-ma-loi { margin-top: 10px; }
+.o-ma-loi > p { max-width: 70ch; }
+.o-ma-loi .o-ma-dong, .o-ma-loi .o-ma-goc { margin-top: 6px; font-size: 16px; color: var(--led-ink-2); }
+.o-ma-dong code { color: var(--led-ink); }
+.o-ma details { margin-top: 8px; font-size: 15px; }
+.o-ma summary { padding: 6px 0; cursor: pointer; color: var(--led-ink-2); }
+.o-ma-kq pre, .o-ma-giai { padding: 10px 12px; overflow: auto; background: var(--cell); font: 400 14.5px/1.55 var(--mono); }
+.o-ma-kq pre { margin: 0; max-height: 320px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.o-ma-in { margin-top: 16px; }
+
+.o-ma-ca { display: grid; gap: 2px; margin-top: 12px; }
+.o-ma-ca li { padding: 10px 14px; background: var(--cell); }
+.o-ma-ca b { margin-right: 10px; }
+.o-ma-ca .dat { padding-block: 6px; }
+.o-ma-ca dl { display: flex; flex-wrap: wrap; gap: 2px 24px; margin-top: 4px; font-size: 15px; }
+.o-ma-ca dl div { display: flex; gap: 8px; min-width: 0; }
+.o-ma-ca dt { flex: none; color: var(--led-ink-2); }
+.o-ma-ca dd { min-width: 0; }
+
+.o-ma-giup { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--led-rule); }
+.o-ma-giup ol { display: grid; gap: 10px; margin-bottom: 14px; }
+.o-ma-giup li { max-width: 70ch; }
+.o-ma-giup li b { margin-right: 6px; }
+.o-ma-giup li code { display: inline-block; } /* kẻo gia[-n:] bị ngắt ngay sau dấu trừ */
+.o-ma-giai { margin: 14px 0 0; color: #d5dadb; }
+
+/* Bàn phím ảo không có phím Tab nên hiện hai nút thụt lề; chữ 16px để iPhone không tự phóng to khi chạm vào ô. */
+@media (pointer: coarse) {
+  .o-ma-so, .o-ma-mau, .o-ma-viet textarea { font-size: 16px; }
+  .o-ma-cham { display: flex; gap: 8px; margin-top: 8px; }
+  .o-ma-phim { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 760px) {
+  .o-ma { padding: 14px 12px; }
+  .o-ma .actions .btn { flex: 1 1 auto; width: auto; }
+  .o-ma-so { min-width: 34px; padding-inline: 4px 7px; }
+  .o-ma-viet > pre, .o-ma-viet > textarea { padding-inline: 9px 18px; }
+}
+@media (forced-colors: active) {
+  .o-ma-mau { display: none; }
+  .o-ma-viet textarea { color: CanvasText; -webkit-text-fill-color: CanvasText; }
+}
