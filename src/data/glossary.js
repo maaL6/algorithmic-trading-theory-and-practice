@@ -1,4 +1,4 @@
-// Giải thích cho người chưa từng giao dịch: [tên, một hoặc hai câu]. Tên và cách gọi theo docs/THUAT-NGU-ANH.md.
+// Giải thích cho người chưa từng giao dịch: [tên, một hoặc hai câu].
 // Bản tiếng Anh ở glossary.en.js phải có đúng các khóa này, cùng thứ tự. Riêng file này được nhắc cách gọi tiếng Việt cũ của một từ.
 export const TERMS = {
   lenh: ['Lệnh (order, trade)', 'Order là yêu cầu mua hoặc bán mà bạn gửi lên sàn. Còn khi nói lệnh thắng hay lệnh thua thì đó là trade, tức là trọn một lượt vào rồi ra, vì phải ra rồi mới biết lãi hay lỗ.'],

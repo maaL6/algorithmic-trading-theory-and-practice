@@ -1,5 +1,5 @@
 // Bản tiếng Việt giữ thuật ngữ bằng tiếng Anh, bản tiếng Anh không sót chữ Việt, và hai bản dùng chung được một file tiến độ.
-// CHIN_CHI=b03,b04 để chỉ kiểm vài bài. Bảng thuật ngữ: docs/THUAT-NGU-ANH.md.
+// CHIN_CHI=b03,b04 để chỉ kiểm vài bài.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';

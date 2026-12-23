@@ -104,7 +104,7 @@ export const CHAY = {
   khongMang: 'Python trong trang này không nối mạng.',
   khongMoDuoc: (vi) => `Chưa mở được Python. ${vi}`,
   fileHong: (ten) => `File py/${ten}.js bị hỏng.`,
-  khongDocFile: (ten) => `Không đọc được file py/${ten}.js. Bạn kiểm tra xem thư mục py có nằm cạnh app.js không.`,
+  khongDocFile: (ten) => `Không đọc được file py/${ten}.js. Bạn kiểm tra xem thư mục py có nằm cạnh vi.js không.`,
   trinhDuyetCu: 'Trình duyệt này quá cũ nên không chạy được Python. Cần Safari 16.4, Chrome 112, Firefox 113 trở lên.',
   napLau: 'Mở Python mất quá nhiều thời gian.',
   workerHong: 'Worker không chạy được.',

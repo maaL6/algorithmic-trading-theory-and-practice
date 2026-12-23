@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const dist = new URL('../dist/', import.meta.url), doc = (f) => readFileSync(new URL(f, dist), 'utf8');
-const co = existsSync(new URL('en.js', dist)) && existsSync(new URL('app.js', dist));
+const co = existsSync(new URL('en.js', dist)) && existsSync(new URL('vi.js', dist));
 const VIET = /[ăâđêôơưàằầèềìòồờùừỳáắấéếíóốớúứýảẳẩẻểỉỏổởủửỷãẵẫẽễĩõỗỡũữỹạặậẹệịọộợụựỵ]/i;
 // esbuild viết chữ có dấu thành \uXXXX hoặc để nguyên, tùy cài đặt: đổi hết về chữ rồi mới tìm.
 const chu = (s) => s.replace(/\\u\{([0-9a-f]+)\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi, (_, a, b, c) => String.fromCodePoint(parseInt(a ?? b ?? c, 16)));
@@ -21,9 +21,9 @@ test('bản tiếng Anh đã đóng gói không còn chữ Việt nào ngoài nh
   // Mã xử lý chữ có dấu (tìm trong từ điển, tô màu code) không phải chữ hiện ra.
   const that = loi.filter((x) => !/replace\(\/đ\/g|À-ỹ/.test(x));
   assert.equal(that.length, 0, `${that.length} chỗ, ví dụ:\n${that.slice(0, 40).join('\n')}`);
-  assert.ok(/<html lang="en"/.test(doc('en.html')));
-  assert.ok(!VIET.test(doc('en.html')), 'en.html còn chữ Việt');
+  assert.ok(/<html lang="en"/.test(doc('index.html')));
+  assert.ok(!VIET.test(doc('index.html')), 'index.html còn chữ Việt');
 });
 test('bản đóng gói mới hơn mã nguồn chính', { skip: !co && 'chưa đóng gói' }, () => {
-  for (const f of ['app.js', 'en.js']) assert.ok(statSync(new URL(f, dist)).mtimeMs >= statSync(new URL('../src/main.jsx', import.meta.url)).mtimeMs, `${f} cũ hơn src/main.jsx, hãy chạy npm run build`);
+  for (const f of ['vi.js', 'en.js']) assert.ok(statSync(new URL(f, dist)).mtimeMs >= statSync(new URL('../src/main.jsx', import.meta.url)).mtimeMs, `${f} cũ hơn src/main.jsx, hãy chạy npm run build`);
 });

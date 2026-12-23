@@ -45,7 +45,7 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': LOAI[extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f));
 });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
-const URL0 = `http://127.0.0.1:${srv.address().port}/${en && coCo('dist') ? 'en.html' : ''}`;
+const URL0 = `http://127.0.0.1:${srv.address().port}/${!en && coCo('dist') ? 'vi.html' : ''}`;
 const KEY = 'chin.tien-do.v1';
 const CO_MAY = { may: { viewport: { width: 1280, height: 860 } }, dt: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } };
 const ly = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);

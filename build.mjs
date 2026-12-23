@@ -1,4 +1,4 @@
-// node build.mjs                     đóng gói cả web vào dist/: bản tiếng Việt (index.html) và bản tiếng Anh (en.html)
+// node build.mjs                     đóng gói cả web vào dist/: bản tiếng Anh (index.html, mặc định) và bản tiếng Việt (vi.html)
 // node build.mjs --chi=b03,boss01 --ra=/đường/dẫn [--en]   chỉ đóng gói vài bài của một bản vào chỗ khác, để làm song song không đụng nhau
 import { build } from 'esbuild';
 import { cp, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
@@ -34,7 +34,7 @@ const tiengAnh = {
 };
 
 async function dongGoi(en) {
-  const ten = en ? 'en' : 'app';
+  const ten = en ? 'en' : 'vi';
   await build({
     entryPoints: { [ten]: 'src/main.jsx' },
     outdir: ra,
@@ -50,14 +50,15 @@ async function dongGoi(en) {
     logLevel: chi ? 'warning' : 'info',
     plugins: en ? [tiengAnh, gomBai] : [gomBai],
   });
-  const html = await readFile(en ? 'src/en.html' : 'src/index.html', 'utf8');
+  const html = await readFile(`src/${ten}.html`, 'utf8');
   // Bản làm thử chỉ có một thứ tiếng, nên mở thẳng ở địa chỉ gốc.
-  await writeFile(`${ra}/${en && !chi ? 'en' : 'index'}.html`, html);
+  await writeFile(`${ra}/${en || chi ? 'index' : 'vi'}.html`, html);
 }
 
 await rm(ra, { recursive: true, force: true });
 await mkdir(ra, { recursive: true });
 if (chi) await dongGoi(process.argv.includes('--en')); else { await dongGoi(false); await dongGoi(true); }
+if (!chi) await cp('src/_redirects', `${ra}/_redirects`); // địa chỉ /en cũ của bản tiếng Anh, chỉ Cloudflare Pages đọc
 await cp('src/fonts/LICENSE-EncodeSans.txt', `${ra}/fonts/LICENSE-EncodeSans.txt`);
 // Python (Pyodide) nặng và ít đổi: đóng gói một lần vào kho đệm rồi chép ra; bản làm thử chỉ trỏ tới kho.
 const kho = resolve('node_modules/.cache/chin');

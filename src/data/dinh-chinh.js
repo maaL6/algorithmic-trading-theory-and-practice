@@ -1,9 +1,9 @@
-// Chỉ ghi mục đã qua kiểm chứng độc lập (kiemChung = “dung-la-loi” trong docs/ban-do/*.json).
-// Mục còn nghi ngờ thì nằm lại trong các file JSON đó, không đưa lên web.
-// Đã bỏ mục “bitcoin Hàn Quốc 2017 đắt hơn 50%” (tr. 61) dù ch02b.json còn ghi “dung-la-loi”: sách ghi đúng.
+// Chỉ ghi mục đã qua kiểm chứng độc lập (kiemChung = “dung-la-loi”).
+// Mục còn nghi ngờ thì không đưa lên web.
+// Đã bỏ mục “bitcoin Hàn Quốc 2017 đắt hơn 50%” (tr. 61): sách ghi đúng.
 // Choi, Lehar, Stauffer (Hình 1, giá Korbit so với Bitstamp) cho đỉnh khoảng 54% vào cuối tháng 5/2017.
 // Lần kiểm trước dùng giá Upbit, sàn này chỉ có dữ liệu từ 25/9/2017 nên bỏ sót đỉnh đó.
-// Đối chiếu từng mục với bản tiếng Anh: docs/DINH-CHINH-EN.md. Bản đính chính tiếng Anh: dinh-chinh.en.js.
+// Đối chiếu từng mục với bản tiếng Anh. Bản đính chính tiếng Anh: dinh-chinh.en.js.
 export const ERRATA = [
   { page: '6', lesson: 2, wrong: 'Tỷ lệ thắng trên 50% và giao dịch đủ nhiều lần thì trung bình sẽ có lãi.',
     why: 'Điều này chỉ đúng khi lệnh thắng và lệnh thua to bằng nhau, và cũng chưa tính chi phí. Ví dụ bạn thắng 60%, nhưng mỗi lệnh thắng chỉ được 1 còn mỗi lệnh thua mất 2, thì trung bình mỗi lệnh vẫn lỗ 0,2.',

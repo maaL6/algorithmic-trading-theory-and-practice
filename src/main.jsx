@@ -53,7 +53,7 @@ function Shell() {
           ))}
         </nav>
         {/* Hai bản dùng chung tiến độ và chung đường dẫn, nên đổi tiếng vẫn ở đúng bài đang học, và ở đúng đoạn đang đọc. */}
-        <a class="doi-tieng" href={`${EN ? 'index' : 'en'}.html#/${route}`} lang={EN ? 'vi' : 'en'} hreflang={EN ? 'vi' : 'en'} onClick={() => ghiCho(route)}>{EN ? 'Tiếng Việt' : 'English'}</a>
+        <a class="doi-tieng" href={`${EN ? 'vi' : 'index'}.html#/${route}`} lang={EN ? 'vi' : 'en'} hreflang={EN ? 'vi' : 'en'} onClick={() => ghiCho(route)}>{EN ? 'Tiếng Việt' : 'English'}</a>
       </header>
       {!saved && <p class="warn unsaved">{EN ? <>Your browser is blocking saved data, perhaps because of private browsing. <a href="#/tien-do">Export a file</a> before you close this page, or your progress is gone.</>
         : <>Trình duyệt đang chặn lưu dữ liệu, có thể vì bạn mở ở chế độ ẩn danh. Đóng trang là mất tiến độ, nên hãy <a href="#/tien-do">xuất file</a> trước.</>}</p>}

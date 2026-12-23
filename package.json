@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test",
+    "test": "npm run test-en && npm run test-vi",
+    "test-vi": "node --test",
     "test-en": "NODE_OPTIONS=--import=$PWD/scripts/en-hook.mjs node --test",
     "serve": "python3 -m http.server 8090 --directory dist",
     "thu": "node scripts/thu.mjs --het --dist",

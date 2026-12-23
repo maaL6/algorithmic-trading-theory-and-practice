@@ -1,5 +1,5 @@
 // Máy chạy Python thật (Pyodide) trong một Worker, dùng được cả khi mở trang bằng file://.
-// Python nằm sẵn trong thư mục py/ cạnh app.js (scripts/dong-goi-py.mjs tạo ra), không tải gì từ mạng.
+// Python nằm sẵn trong thư mục py/ cạnh en.js và vi.js (scripts/dong-goi-py.mjs tạo ra), không tải gì từ mạng.
 // Mọi chữ hiện ra cho người học nằm ở chu.js và chu.en.js.
 import { EN } from '../core/lang.js';
 import { CHAY, KHUNG, LOI, kieu } from './chu.js';

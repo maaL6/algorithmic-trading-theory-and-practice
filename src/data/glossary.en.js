@@ -1,4 +1,4 @@
-// Explanations for someone who has never traded: [name, one or two sentences]. Names follow docs/THUAT-NGU-ANH.md.
+// Explanations for someone who has never traded: [name, one or two sentences].
 // Keys and their order must match glossary.js.
 export const TERMS = {
   lenh: ['Trade, order', 'A trade is one complete round: you get in, you get out, and only then do you know whether you made or lost money. An order is a single request to buy or sell that you send to the exchange.'],

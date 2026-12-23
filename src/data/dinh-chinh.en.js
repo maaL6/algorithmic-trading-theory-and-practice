@@ -1,6 +1,6 @@
 // Errata for the English edition. Page numbers are those printed in the English book.
 // Entries were recalculated, or checked against a source, before they were listed. Doubtful cases stay out.
-// docs/DINH-CHINH-EN.md shows how each one relates to the Vietnamese errata in dinh-chinh.js.
+// The Vietnamese edition has its own list in dinh-chinh.js: the two editions do not share every mistake.
 export const ERRATA = [
   { page: '6', lesson: 2, wrong: 'A strategy with “a winning expectation over 50%” makes money in the long run, as long as you place enough trades.',
     why: 'That only holds if your average win is as big as your average loss, and before costs. Win 60% of the time, make 1 on each win and lose 2 on each loss, and you lose 0.2 per trade on average.',
