@@ -8,6 +8,7 @@ An interactive course on algorithmic trading in Vietnam’s stock market. You gu
 - A roadmap that follows your progress, with missed questions coming back after 1, 3 and 7 days
 - A trading desk that takes your own algorithm through nine steps, from hypothesis to simulated live trading
 - Python exercises that run in the browser
+- Light and dark themes
 - No account needed: progress stays in your browser, and you can export it to a file
 
 ## Run it locally

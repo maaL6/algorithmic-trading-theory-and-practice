@@ -31,6 +31,12 @@ Both versions share the same code, routes and saved progress.
 - Question ids, right answers, validators and simulation numbers must be identical in both versions. `test/hai-tieng.test.js` checks this.
 - Page numbers point to the matching edition of the book. The two editions differ by a few pages, so look each one up.
 
+## Light and dark
+
+The theme follows the device until the learner presses the switch in the header, and that choice is stored under `chin.nen`. A short script in `src/en.html` and `src/vi.html` sets `data-nen` before the first paint, so the page never flashes.
+
+Both themes are sets of variables at the top of `src/styles/main.css`. The dark one is lacquer brown with a dove blue accent. Outside `.board`, use the variables instead of fixed colors, and keep the accent away from the five price board colors: a right answer must never look like a falling price.
+
 ## Saved progress
 
 Progress is stored in `localStorage` under `chin.tien-do.v1`. Everything read back is validated in `src/core/state.js`, and an invalid entry is dropped without losing the rest. Don’t rename the key, or existing learners lose their progress.
@@ -45,7 +51,7 @@ npm run thu-trang           # shared pages, export and import, language switch
 npm run thu-desk            # links between the lessons and the desk
 ```
 
-Run `npm run build` first. The `thu` scripts drive a real browser, so they need the Playwright browsers on your machine. Add `--webkit` to `npm run thu` for Safari’s engine.
+Run `npm run build` first. The `thu` scripts drive a real browser, so they need the Playwright browsers on your machine. Add `--webkit` to `npm run thu` for Safari’s engine, `--nen=toi` for the dark theme and `--tuong-phan` to report text that is hard to read.
 
 ## Deployment
 

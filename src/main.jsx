@@ -13,6 +13,7 @@ import TotNghiep from './pages/tot-nghiep.jsx';
 import TuDien from './pages/tu-dien.jsx';
 import { maTu } from './data/bai.js';
 import { EN } from './core/lang.js';
+import { useNen } from './core/nen.js';
 import MAN_HINH from '#man-hinh';
 
 const BAI_VIEWS = Object.fromEntries(Object.entries(MAN_HINH).map(([d, V]) => [maTu(d), V]));
@@ -37,6 +38,7 @@ function NotFound({ route }) {
 function Shell() {
   const route = useRoute();
   const { state, saved, today } = useApp();
+  const [nen, doiNen] = useNen(), toi = nen === 'toi';
   const due = dueCards(state.cards, today).length;
   const lesson = route.match(/^(bai|boss)\/([1-9]\d?)$/);
   const View = lesson ? BAI_VIEWS[lesson[1] === 'bai' ? lesson[2] : `boss-${lesson[2]}`] : Object.hasOwn(PAGES, route) ? PAGES[route] : null;
@@ -52,6 +54,7 @@ function Shell() {
             <a key={r} href={`#/${r}`} aria-current={r === route ? 'page' : undefined}>{name}{r === 'on-tap' && due > 0 && <b class="due">{due}</b>}</a>
           ))}
         </nav>
+        <button type="button" class="doi-nen" onClick={doiNen}>{EN ? (toi ? 'Light mode' : 'Dark mode') : (toi ? 'Nền sáng' : 'Nền tối')}</button>
         {/* Hai bản dùng chung tiến độ và chung đường dẫn, nên đổi tiếng vẫn ở đúng bài đang học, và ở đúng đoạn đang đọc. */}
         <a class="doi-tieng" href={`${EN ? 'vi' : 'index'}.html#/${route}`} lang={EN ? 'vi' : 'en'} hreflang={EN ? 'vi' : 'en'} onClick={() => ghiCho(route)}>{EN ? 'Tiếng Việt' : 'English'}</a>
       </header>

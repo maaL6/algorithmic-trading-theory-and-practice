@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import * as pw from 'playwright-core';
+import { tuongPhan } from './tuong-phan.mjs';
 
 const goc = resolve(new URL('..', import.meta.url).pathname);
 const co = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
@@ -32,6 +33,10 @@ async function trang(p, ten, kt, C, U) {
       await p.setViewportSize({ width: w, height: 860 }); await p.waitForTimeout(60);
       const x = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       kt(x <= 0, `#/${h} tràn ngang ${x}px ở bề rộng ${w}`);
+      if (w === 390 || w === 1280) for (const nen of ['dark', 'light']) {
+        await p.emulateMedia({ colorScheme: nen, reducedMotion: 'reduce' }); await p.waitForTimeout(60);
+        for (const x of await tuongPhan(p)) kt(false, `#/${h} chữ khó đọc, nền ${nen}, rộng ${w}: ${x}`);
+      }
       if (anh && (w === 390 || w === 1280)) await p.screenshot({ path: join(anh, `${ten}-${w}-${h.replace(/\W/g, '_') || 'nha'}.png`), fullPage: true });
     }
   }
@@ -135,22 +140,44 @@ async function doiTieng(p, ten, kt, C, U) {
   kt(truoc === 7 && await muc() === 7, `đổi thứ tiếng thì mất chỗ đang đọc: mục ${truoc} thành ${await muc()}`);
 }
 
+// Nền tối: theo máy khi chưa chọn, bấm thì đổi và nhớ, kể cả sang bản kia, và đặt xong trước khi vẽ.
+async function nenToi(p, ten, kt, C, U) {
+  const K = C === CHU.vi ? CHU.en : CHU.vi, nen = () => p.evaluate(() => document.documentElement.dataset.nen), ban = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const SANG = 'rgb(225, 229, 230)';
+  kt(await nen() === 'sang' && await ban() === SANG, 'máy để nền sáng mà web không sáng');
+  await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' }); await p.waitForTimeout(100);
+  kt(await nen() === 'toi' && await ban() !== SANG, 'máy chuyển sang nền tối mà web không đổi theo');
+  await p.locator('.doi-nen').click(); await p.waitForTimeout(80);
+  kt(await nen() === 'sang' && await ban() === SANG, 'bấm nút mà nền không đổi');
+  await p.reload(); await p.locator('h1').waitFor(); kt(await nen() === 'sang', 'tải lại thì quên nền đã chọn');
+  await p.locator('.doi-nen').click(); await p.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' }); await p.waitForTimeout(80);
+  kt(await nen() === 'toi', 'đã chọn nền tối mà vẫn chạy theo máy');
+  await p.addInitScript(() => { new MutationObserver((m, o) => { if (document.body) { window.__dau = document.documentElement.dataset.nen; o.disconnect(); } }).observe(document, { childList: true, subtree: true }); });
+  await p.goto(U.replace(C.tep, K.tep)); await p.locator('h1').waitFor();
+  kt(await nen() === 'toi', 'sang bản kia thì mất nền đã chọn');
+  kt(await p.evaluate(() => window.__dau) === 'toi', 'trang vẽ rồi mới đổi nền, sẽ nháy trắng');
+  kt((await doc(p)).desk.name === BAN.name, 'đổi nền thì mất tiến độ');
+}
+
 const viec = ['vi', 'en'].filter((l) => !co('chi') || co('chi') === l).flatMap((l) => ['chromium', 'webkit'].map((may) => [l, may]));
 const kq = await Promise.all(viec.map(async ([l, may]) => {
   const C = CHU[l], U = `file://${web}/${C.tep}`, ten = `${l}-${may}`, loi = [], kt = (dung, chu) => { if (!dung) loi.push(chu); };
   if (!EXE[may]) return { ten, loi: ['máy không có trình duyệt này'] };
-  const b = await pw[may].launch({ executablePath: EXE[may] });
-  try {
-    await Promise.all([trang, duChuong, loTrinh, xuatNhap, cuoiKhoa, doiTieng].map(async (viec) => {
+  // Mỗi việc một trình duyệt: nhiều cửa sổ ẩn danh mở file:// trong cùng một Chromium thì thỉnh thoảng mất localStorage khi tải lại.
+  const cho = [trang, duChuong, loTrinh, xuatNhap, cuoiKhoa, doiTieng, nenToi];
+  const lam = async () => {
+    for (let viec; (viec = cho.shift());) {
+      const b = await pw[may].launch({ executablePath: EXE[may] });
       const p = await (await b.newContext({ acceptDownloads: true, reducedMotion: 'reduce', locale: l === 'vi' ? 'vi-VN' : 'en-US' })).newPage();
       p.on('pageerror', (e) => loi.push(`lỗi trang: ${e.message}`)); p.on('console', (m) => m.type() === 'error' && loi.push(`lỗi console: ${m.text().slice(0, 160)}`));
       try {
         await p.goto(U); await p.waitForTimeout(300);
         await p.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(GOC)]); await p.reload(); await p.waitForTimeout(300);
         await viec(p, ten, kt, C, U);
-      } catch (e) { loi.push(`${viec.name} đứt giữa chừng: ${e.message.split('\n').slice(0, 3).join(' | ')}`); }
-    }));
-  } finally { await b.close(); }
+      } catch (e) { loi.push(`${viec.name} đứt giữa chừng: ${e.message.split('\n').slice(0, 3).join(' | ')}`); } finally { await b.close(); }
+    }
+  };
+  await Promise.all([lam(), lam(), lam()]);
   return { ten, loi: [...new Set(loi)] };
 }));
 rmSync(tam, { recursive: true });

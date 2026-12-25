@@ -1,7 +1,7 @@
 // Tự đi hết từng bài trên trình duyệt thật, cỡ máy tính và cỡ điện thoại cùng lúc.
 //   node scripts/thu.mjs b03 boss01 --anh=/thư/mục/ảnh      đóng gói riêng các bài đó rồi thử
 //   node scripts/thu.mjs --het --dist                        thử mọi bài trên dist đã đóng gói
-//   thêm --en để thử bản tiếng Anh (dùng noi-dung.en.js và thu.en.mjs), --webkit để chạy bằng nhân của Safari, --phieu=2 để chọn phương án thứ hai trong phiếu, --cham=3 khi máy đang bận
+//   thêm --en để thử bản tiếng Anh (dùng noi-dung.en.js và thu.en.mjs), --webkit để chạy bằng nhân của Safari, --nen=toi để chơi ở nền tối, --tuong-phan để đo chữ khó đọc ở từng bước, --phieu=2 để chọn phương án thứ hai trong phiếu, --cham=3 khi máy đang bận
 // Mỗi bài có src/bai/bNN/thu.mjs: export async function choi(p, h) để chơi hết phần mô phỏng,
 // và nếu phiếu đoán không phải dạng chọn một câu thì thêm export async function phieu(p, h).
 import { execFileSync } from 'node:child_process';
@@ -11,6 +11,7 @@ import { cpus, homedir, tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { tuongPhan } from './tuong-phan.mjs';
 
 const goc = resolve(new URL('..', import.meta.url).pathname);
 const co = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
@@ -138,7 +139,9 @@ async function thuBai(d, may, ctx) {
   const ghiChu = async (ten) => { if (!chuRa || may !== 'may') return;
     const t = await p.evaluate(() => { const d = [...document.querySelectorAll('main details:not([open])')]; d.forEach((e) => { e.open = true; }); const x = document.querySelector('main').innerText; d.forEach((e) => { e.open = false; }); return x; });
     appendFileSync(join(chuRa, `${d}.${en ? 'en' : 'vi'}.txt`), `\n######## ${ten}\n${t.replace(/\n{2,}/g, '\n')}\n`); };
-  const chup = async (ten, sel) => { await ghiChu(ten); if (!anh) return; const o = sel ? p.locator(sel).first() : null;
+  const chup = async (ten, sel) => { await ghiChu(ten);
+    if (coCo('tuong-phan')) for (const x of await tuongPhan(p)) loi.push(`chữ khó đọc: ${x} (${ten})`);
+    if (!anh) return; const o = sel ? p.locator(sel).first() : null;
     // Chụp hết bề ngang màn hình: trên điện thoại bảng điện rộng hơn khối chứa nó.
     const clip = o && (await o.count()) ? await o.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: 0, y: r.top + scrollY, width: document.documentElement.clientWidth, height: Math.max(1, r.height) }; }) : null;
     await p.screenshot({ path: join(anh, `${d}-${may}-${ten}.png`), fullPage: true, ...(clip ? { clip } : {}) }); };
@@ -217,7 +220,7 @@ const viec = ds.flatMap((d) => Object.keys(CO_MAY).map((may) => [d, may])), kq =
 const luong = Math.min(viec.length, Number(co('luong')) || Math.max(2, Math.min(6, Math.floor(cpus().length / 2))));
 await Promise.all(Array.from({ length: luong }, async () => {
   for (let v; (v = viec.shift());) {
-    const ctx = await br.newContext({ ...CO_MAY[v[1]], reducedMotion: 'reduce', locale: en ? 'en-US' : 'vi-VN' });
+    const ctx = await br.newContext({ ...CO_MAY[v[1]], reducedMotion: 'reduce', colorScheme: co('nen') === 'toi' ? 'dark' : 'light', locale: en ? 'en-US' : 'vi-VN' });
     kq.push(await thuBai(v[0], v[1], ctx));
     await ctx.close();
   }

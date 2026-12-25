@@ -27,7 +27,7 @@
 .b12-diem small { display: block; font-weight: 500; font-size: 14px; color: var(--led-ink-2); }
 .b12-diem p { margin-top: 12px; }
 .b12-nam { max-width: 74ch; }
-.b12-nam .ban th, .b12-nam .ban td { background: #3a3f42; }
+.b12-nam .ban th, .b12-nam .ban td { background: #3a3f42; --down-text: var(--down-sang); }
 .b12-cach { margin-top: 12px; }
 .b12-them summary { cursor: pointer; min-height: 40px; padding: 8px 0; }
 .b12-them summary b { font-size: 19px; }

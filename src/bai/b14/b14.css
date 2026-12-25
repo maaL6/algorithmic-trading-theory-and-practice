@@ -12,7 +12,7 @@
 .b14-dau path { fill: var(--led-ink); stroke: #000; stroke-width: 1.5; }
 .b14-ca > .board + * { margin-top: 28px; }
 .b14-o { max-width: 560px; }
-.b14-o td.dang, .b14-o th.dang { background: #3a3f42; }
+.b14-o td.dang, .b14-o th.dang { background: #3a3f42; --down-text: var(--down-sang); }
 .b14-hai { display: flex; flex-wrap: wrap; gap: 14px 32px; }
 .b14-so { max-width: 620px; }
 .b14-loi > p + p { margin-top: 10px; }
