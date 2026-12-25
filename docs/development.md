@@ -35,7 +35,7 @@ Both versions share the same code, routes and saved progress.
 
 The theme follows the device until the learner presses the switch in the header, and that choice is stored under `chin.nen`. A short script in `src/en.html` and `src/vi.html` sets `data-nen` before the first paint, so the page never flashes.
 
-Both themes are sets of variables at the top of `src/styles/main.css`. The dark one is lacquer brown with a dove blue accent. Outside `.board`, use the variables instead of fixed colors, and keep the accent away from the five price board colors: a right answer must never look like a falling price.
+Both themes are sets of variables at the top of `src/styles/main.css`. The dark one is neutral graphite with a white accent, so prices are the only thing in color. Outside `.board`, use the variables instead of fixed colors, and never borrow the five price board colors: a right answer must not look like a falling price.
 
 ## Saved progress
 

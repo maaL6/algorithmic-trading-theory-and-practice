@@ -14,13 +14,12 @@
   color-scheme: light;
   --gutter: 104px; --node-x: 66px; --rail-x: 16px; --node-y: 36px;
 }
-/* Nền tối: mặt bàn sơn mài màu cánh gián, nhấn xanh bồ câu. Màu nhấn phải tránh cả năm màu bảng điện,
-   kẻo đáp án đúng trông như giá giảm. Bảng điện vẫn đen tuyền nên chìm xuống như màn hình gắn vào bàn. */
+/* Nền tối: than chì trung tính, nhấn trắng. Cả trang không có màu nào ngoài năm màu bảng điện,
+   nên thứ duy nhất có màu là giá. Bảng điện vẫn đen tuyền như ở nền sáng. */
 :root[data-nen="toi"] {
-  --desk: #2b1813; --paper: #40271f; --ink: #f7ebe2; --ink-2: #d0b3a6; --rule: #694a3e;
-  --cell: #1d1512; --cell-2: #30241f; --led-rule: #46362f;
-  --nhan: #aac6ff; --nhan-ro: #c9dbff; --tren-nhan: #151d33; --khoi: #5a3d33; --tren-khoi: #f7ebe2; --tren-muc: #2b1813;
-  --ray: #805f51; --canh: #8a6759; --vien: #a17d6e; --bong: 0 1px 0 #694a3e;
+  --desk: #1d1f22; --paper: #2a2d31; --ink: #f1f2f3; --ink-2: #b0b5ba; --rule: #444a50;
+  --nhan: #f6f7f8; --nhan-ro: #fff; --tren-nhan: #17191b; --khoi: #3b4046; --tren-khoi: #f1f2f3; --tren-muc: #1d1f22;
+  --ray: #5b626a; --canh: #737b83; --vien: #8a929a; --bong: 0 1px 0 var(--rule);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }

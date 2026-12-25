@@ -31,7 +31,8 @@ async function trang(p, ten, kt, C, U) {
     await p.waitForTimeout(150);
     for (const w of [320, 390, 768, 1280]) {
       await p.setViewportSize({ width: w, height: 860 }); await p.waitForTimeout(60);
-      const x = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const do1 = () => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      let x = await do1(); if (x > 0) { await p.waitForTimeout(500); x = await do1(); } // biểu đồ cần một khung hình để vẽ lại theo bề rộng mới
       kt(x <= 0, `#/${h} tràn ngang ${x}px ở bề rộng ${w}`);
       if (w === 390 || w === 1280) for (const nen of ['dark', 'light']) {
         await p.emulateMedia({ colorScheme: nen, reducedMotion: 'reduce' }); await p.waitForTimeout(60);
