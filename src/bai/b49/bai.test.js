@@ -46,3 +46,12 @@ test('Bài 49: ván chơi dở', () => {
   assert.ok(ND.kiemVan({ ve: true, chon: [2, 4], xao: ['FPT-mot'], lat: true, ma: 'FPT', luat: 'mot', tien: false, dai: 250 }));
   assert.ok(!ND.kiemVan({ chon: [2, 2] }) && !ND.kiemVan({ xao: ['ABC-mot'] }));
 });
+
+test('Bài 49: cảnh giải thích dùng đúng phép xáo của phần thử', async () => {
+  const { GIAY, khung, kqXao, LAN, N, R } = await import('./canh.js');
+  const x = xao('FPT', 'mot'), k = kqXao();
+  assert.equal(LAN[0].lai, x.that); assert.equal(k.hon, x.hon); assert.equal(k.cot.filter((c) => c.k >= 0).reduce((s, c) => s + c.n, 0), x.hon);
+  for (const l of LAN) { assert.deepEqual([...l.r].sort(), [...R].sort()); assert.ok(x.ds.concat(x.that).includes(l.lai)); assert.ok(R.every((v, j) => l.r[l.cho[j]] === v)); assert.equal(l.giu.length, N); }
+  assert.ok(Math.abs(LAN[1].gia.at(-1) - LAN[0].gia.at(-1)) < 1e-6, 'xáo xong giá cuối kỳ không đổi');
+  assert.equal(khung(GIAY[0] + GIAY[1]).p, 1); assert.equal(khung(GIAY[0] + GIAY[1] + GIAY[2]).xao, 1);
+});

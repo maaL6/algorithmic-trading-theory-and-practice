@@ -38,3 +38,11 @@ test('b20: ván chơi lưu lại được và rác bị từ chối', () => {
   assert.ok(ND.kiemVan({ hoi: { btc: ['phi', 'tien'] }, ky: { btc: false, 'hai-san': true }, tre: [3600, 300], luat: 300 }));
   for (const x of [{ hoi: { btc: ['a'] } }, { hoi: { btc: ['phi', 'gio', 'ban'] } }, { ky: { x: true } }, { tre: [5] }, { luat: 7 }]) assert.ok(!ND.kiemVan(x));
 });
+
+test('b20: số lượt lỗ trong cảnh là của mô phỏng', async () => {
+  const C = await import('./canh.js'), [a, b, c] = C.GIAY;
+  for (const t of TRE) assert.equal(C.soLo(t), luot(t).lo);
+  assert.equal(C.khung(a + b + c).tau, 3600); assert.equal(C.khung(a + b + 2.6).tau, 300);
+  gan(C.GIA.hai[1], 100.5); gan(C.GIA.btc[1], 150); gan(C.DU, 0.002);
+  assert.equal(C.khung(a).tien, 1); assert.equal(C.khung(a + b).tien, 0); // tiền ở New York về tới nơi, tiền ở Hàn Quốc thì không
+});

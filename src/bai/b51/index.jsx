@@ -5,7 +5,9 @@ import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { GhiBan, TRUONG, useBan } from '../../ban/ban.jsx';
 import { num, signed } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { chay, CHAY_LIEU, congDon, DOAN, DUNG_OAN, KET, lenhBan, LOI_THE, MAU, motNam, N, NGUONG, nhieuNam, PHI, SEED, SO_NAM, SU, sut, tong } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b51.css';
 
@@ -46,7 +48,7 @@ function MotNam({ guess, play, keep, unlock, unlocked, read }) {
   const chon = play?.chon ?? [guess], k = chon.length, xong = k === SU.length, s = SU[k];
   const hop = useRef(null), ket = useRef(null);
   const l = useMemo(() => chay(X, chon), [chon.join()]);
-  const cum = congDon(l), t = l.length, tien = cum[t];
+  const cum = congDon(l), t = l.length, tien = cum[t], di = useTien(k, 900); // đường chạy tiếp từ chuyện vừa rồi tới chuyện kế tiếp
   // Dừng ở lần chạm ngưỡng thì thuật toán chỉ có 200 lệnh. Trong năm so với thuật toán để yên, hết năm so với desk làm đúng quy trình.
   const mayChay = xong && chon[6] === 'tat' ? SU[6].tai : t, moc = xong ? QUY_TRINH : DE_YEN, tenMoc = xong ? 'Làm đúng quy trình' : 'Để thuật toán tự chạy';
   const ban = lenhBan(chon), tay = chon.filter((c, i) => SU[i].loai !== 'hong' && (c === 'tat' || c === 'dao')).length;
@@ -82,7 +84,7 @@ function MotNam({ guess, play, keep, unlock, unlocked, read }) {
         </div>
         <figure class="solo">
           <figcaption>Lãi lỗ cộng dồn, tính bằng triệu đồng. <i class="key" />desk của bạn, <i class="key dash" />{tenMoc.toLowerCase()}. Vạch vàng là hòa vốn.</figcaption>
-          <LineChart height={220} label={`Sau ${t} lệnh, desk của bạn ${doi(tien)}, ${tenMoc.toLowerCase()} ${doi(moc[t])}.`}
+          <LineChart den={di === 1 ? undefined : giua(SU[k - 1].tai, t, di)} height={220} label={`Sau ${t} lệnh, desk của bạn ${doi(tien)}, ${tenMoc.toLowerCase()} ${doi(moc[t])}.`}
             series={[{ id: 'b', name: 'desk của bạn', tone: 'white', points: cum.map((v, i) => [i, v]) }, { id: 'q', name: tenMoc.toLowerCase(), tone: 'dash', points: moc.slice(0, t + 1).map((v, i) => [i, v]) }]}
             marks={xong ? [{ x: 200, label: 'chạm ngưỡng' }] : []} tipX={(v) => <em>Sau {num(v)} lệnh</em>}
             x={{ min: 0, max: N, ticks: [0, 50, 100, 150, 200, 250], fmt: (v) => num(v), label: 'Số lệnh' }}
@@ -164,6 +166,7 @@ export default function Bai51() {
         say: (g) => ({ tat: 'dừng thuật toán', dao: 'dừng thuật toán, đặt lệnh ngược lại', ghi: 'để thuật toán chạy, ghi vào sổ ý tưởng', nho: 'để thuật toán chạy, đặt lệnh nhỏ ở tài khoản khác' })[g],
       }}
       sim={(p) => <MotNam {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{

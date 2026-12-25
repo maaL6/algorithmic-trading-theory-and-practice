@@ -15,3 +15,4 @@
 .b07-luat .btn[aria-pressed="true"] { border-color: var(--led-ink); }
 .b07-luat small { flex: none; font-size: 14.5px; font-weight: 500; color: var(--led-ink-2); }
 @media (max-width: 760px) { .b07-thu { padding: 16px; } }
+.board .b07-ho { fill: none; stroke: #6d7579; stroke-width: 2; stroke-dasharray: 3 3; }

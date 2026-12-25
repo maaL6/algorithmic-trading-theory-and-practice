@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { chayDu, chayTuan, dat, DEM_XAU, KY_QUY, matKhiLoi, nguoi, soHopDong, THANG, THUA, tuan } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 test('b60: tiền ký quỹ khớp số liệu hiện nay', () => {
   assert.equal(KY_QUY * 1000, HIEN_NAY['tien-mo-mot-hop-dong'].so);
@@ -40,4 +41,14 @@ test('b60: số trong câu vận dụng và dữ liệu lưu', () => {
   assert.equal(30 + 7 * 0.5, 33.5); assert.equal(5 * 0.4, 2);
   assert.ok(ND.kiemVan({ nap: 36, ngay: 5, lan: [29, 31, 36], chot: 36, tuan: 12 }));
   assert.ok(!ND.kiemVan({ nap: 5 }) && !ND.kiemVan({ tuan: 3 }) && !ND.kiemPhieu(29.5));
+});
+
+const cuoiBuoc = () => CANH.GIAY.map((_, i) => CANH.khung(CANH.GIAY.slice(0, i + 1).reduce((a, b) => a + b)));
+test('b60: cảnh khớp mô phỏng', () => {
+  const [a, b, c] = cuoiBuoc();
+  assert.deepEqual([CANH.SAT, CANH.DEM], [29, 35]);
+  assert.equal(CANH.DUONG_SAT[a.sat][1], chayTuan(29)[0].cuoi / 1000); assert.ok(CANH.DUONG_SAT.at(-1)[1] < CANH.CAN && a.tuChoi === 1);
+  assert.equal(b.dem, 14); assert.ok(Math.abs(CANH.DUONG_DEM.at(-1)[1] - 29.4) < 1e-9 && CANH.DUONG_DEM.every(([, y]) => y >= CANH.CAN));
+  assert.deepEqual(CANH.BINH.map((x) => [x.tien, x.so, x.mat]), [[35, 1, 0.9], [120, 4, 3.6]]);
+  assert.ok(c.lenh.every((p) => p === 1) && c.lenh.length === 5 && c.mat === 1);
 });

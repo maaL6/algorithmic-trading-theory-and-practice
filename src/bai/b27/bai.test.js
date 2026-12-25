@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANG, BANG_DUNG, bangSau, cham, demNhieuBang, doLech, gio, haiKetQua, LOI, LUOT, mayLoc, mayTo, noiHai, NGUON_HAI, SAN, SO_BANG, THAM_CHIEU, TRAN } from './mo-phong.js';
 import { chayBan, HAT } from '../../sim/ban.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 const gan = (a, b, s = 0.051) => assert.ok(Math.abs(a - b) < s, `${a} khác ${b}`);
@@ -71,4 +72,12 @@ test('b27: lỗi còn sót làm bước 4 của desk lệch theo hai hướng', 
 test('b27: ván lưu', () => {
   assert.ok(ND.kiemVan({ xu: { 0: 'sua', 15: 'xoa' }, them: [3, 7], hoi: [0, 6], may: 'sd', chot: true, lan: 2 }));
   assert.ok(!ND.kiemVan({ xu: { 16: 'xoa' } }) && !ND.kiemVan({ xu: { 1: 'giu' } }) && !ND.kiemVan({ hoi: [1, 1] }) && !ND.kiemVan({ hoi: [1, 2, 3, 4, 5, 6, 7] }));
+});
+
+test('b27: cảnh cộng ra đúng 62 và −10,1, bước cuối trùng bảng đúng', () => {
+  const [a, b, c] = [5.5, 10.5, 16].map(C.khung);
+  gan(a.tong, haiKetQua(BANG).hoiQuy, 1e-9); gan(b.tong, a.tong, 1e-9); gan(c.tong, haiKetQua(BANG_DUNG).hoiQuy, 1e-9);
+  assert.equal(C.LENH.length, haiKetQua(BANG).lenh); assert.equal(C.LENH_DUNG.length, haiKetQua(BANG_DUNG).lenh);
+  assert.deepEqual(c.diem.filter((d) => d.o === 1).map((d) => [d.x, d.gia]), BANG_DUNG.map((d) => [d.phut, d.gia]));
+  assert.equal(BANG[C.GO].gia, 1130.4); assert.equal(noiHai(C.GO), 'gia');
 });

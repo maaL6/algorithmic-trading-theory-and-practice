@@ -86,3 +86,10 @@ test('Bài 12: dữ liệu ván chơi được nhận, rác bị từ chối', (
   assert.ok(ND.kiemVan(van));
   for (const hong of [{ luat: 'x' }, { da: ['x'] }, { giao: { 3: 'luoi' } }, { giao: { 0: 'x' } }, { bo: 200 }, { xep: { x: 'tin' } }, { la: 1 }]) assert.ok(!ND.kiemVan(hong), JSON.stringify(hong));
 });
+
+test('Bài 12: cảnh giải thích dùng đúng hai hình của phần thử, kết quả đảo chiều giữa hai năm', async () => {
+  const { GIAY, khung, NAMS } = await import('./canh.js');
+  for (const n of NAMS) for (const l of n.luat) { assert.ok(Math.abs(l.con - 100 * (1 + tranDau(seedGiua(n.k), n.k).kq[l.id].ret)) < 1e-9); assert.ok(Math.abs(l.von.at(-1)[1] - l.con) < 1e-6); assert.equal(l.von.length, NAM + 1); }
+  assert.deepEqual(NAMS.map((n) => n.luat.map((l) => Math.round(l.con))), [[63, 119, 123], [124, 58, 69]]);
+  assert.equal(khung(GIAY[0]).phien, HE); assert.equal(khung(GIAY[0] + GIAY[1]).phien, NAM);
+});

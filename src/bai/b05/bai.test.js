@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { batNgo, cuaBan, DE_XUAT, DIEM, DUNG, MAY, MAY_MOT_MINH, NHOM, SO_GUI } from './mo-phong.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 test('Bài 5: bảy phần mềm, bốn cái gửi lệnh khi vắng người, nhóm quyết định việc đó', () => {
@@ -37,4 +38,11 @@ test('Bài 5: hàm kiểm', () => {
   assert.ok(ND.kiemVan({ xep: { san: 'nn', lai: 'mm' }, vang: false, duyet: [true, false] }));
   assert.ok(!ND.kiemVan({ xep: { san: 'xx' } })); assert.ok(!ND.kiemVan({ xep: { la: 'nn' } })); assert.ok(!ND.kiemVan({ duyet: [1] }));
   assert.ok(ND.kiemPhieu(0) && ND.kiemPhieu(7) && !ND.kiemPhieu(8));
+});
+
+test('Bài 5: cảnh, có bạn thì bảy lệnh tới sàn, vắng bạn thì còn đúng bốn', () => {
+  const [a, b, c] = [4.5, 9.5, 15].map(C.khung);
+  assert.deepEqual([a.toi, b.toi, c.toi], [7, SO_GUI, SO_GUI]);
+  for (const m of b.may) assert.equal(m.phieu === 2, m.gui, m.id);
+  assert.deepEqual(c.may.map((m) => m.y), C.THU_TU.map((m) => C.XEP[m.id])); assert.equal(C.THU_TU.length, MAY.length);
 });

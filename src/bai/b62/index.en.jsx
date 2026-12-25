@@ -5,6 +5,7 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { num } from '../../core/format.js';
 import { ConDung } from '../b60/con-dung.jsx';
 import { dienBien, gio, lamDuoc, LUC_DAU, MOI_PHUT, PHIEU, sachSe, TEP, TOT_NHAT, TRONG, VIEC } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b62.css';
 
@@ -152,6 +153,7 @@ export default function Lesson62() {
         say: (g) => NOI[g],
       }}
       sim={(p) => <LoKhoa {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

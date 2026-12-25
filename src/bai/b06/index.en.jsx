@@ -4,9 +4,11 @@ import { Page, Stat, Term } from '../../ui/bits.jsx';
 import { Segments } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { STEPS } from '../../data/steps.js';
 import { CHO, CON, CUA, GIAY, IDS, lai, laiNam, loiTheThat, NHO, nhieuVan, sut, tienCuaBan, TRONG, van } from './mo-phong.js';
 import { SEED } from './seed.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b06.css';
 
@@ -76,7 +78,7 @@ const SU_THAT = {
   seu: 'It would make money if orders filled at the price it wants. Real fills were 0.7 points worse per trade than assumed, and only step 8 could measure that.',
   rua: 'The weakest file and a small edge, but the edge is real.',
 };
-function KetQua({ v, qd, guess, nhay, quayLai, lamLai, read }) {
+function KetQua({ tienDo, v, qd, guess, nhay, quayLai, lamLai, read }) {
   const ds = nhay ? giao(qd, nhay) : con(qd, 9), duoc = nhay ? (nhay === 8 ? GIAY : 0) : CHO;
   const vaoNho = nhay ? [] : con(qd, 8), phieu = guess === 'chia' ? IDS : [guess];
   const a = tienCuaBan(v, ds, duoc, vaoNho), b = tienCuaBan(v, phieu, 0);
@@ -94,7 +96,7 @@ function KetQua({ v, qd, guess, nhay, quayLai, lamLai, read }) {
       </div>
       <figure class="solo">
         <figcaption>Capital from next Monday on, in million VND. Simulation, 334 trading days. The yellow line is your starting capital.</figcaption>
-        <LineChart height={240} label={`You end with ${num(ca, 1)} million VND. With your first choice you would have ended with ${num(cb, 1)} million`}
+        <LineChart height={240} den={tienDo === 1 ? undefined : tienDo * 334} label={`You end with ${num(ca, 1)} million VND. With your first choice you would have ended with ${num(cb, 1)} million`}
           series={[{ id: 'a', name: 'yours', tone: 'white', points: a }, ...(cung ? [] : [{ id: 'b', name: 'first choice', tone: 'dash', points: b }])]}
           marks={duoc && ds.length ? [{ x: duoc, label: 'full capital in' }] : []} refs={[100]} tipX={(x) => <em>Day {num(x)}</em>}
           x={{ min: 0, max: 334, ticks: [0, 84, 167, 250, 334], fmt: (x) => num(x), label: 'Trading day' }}
@@ -131,6 +133,7 @@ function KetQua({ v, qd, guess, nhay, quayLai, lamLai, read }) {
 function BanDo({ guess, play, keep, unlock, unlocked, read }) {
   const v = useMemo(() => van(SEED), []);
   const qd = play?.qd ?? {}, cua = play?.cua ?? 4, nhay = play?.nhay ?? null;
+  const tienDo = useTien(nhay || cua === 9 ? `xong${nhay}` : null, 900); // the capital lines draw themselves when the result first appears
   const dang = nhay ? 9 : cua, hetCon = cua === 9 && con(qd, 9).length === 0;
   const hong = hetCon ? CUA.find((c) => con(qd, c + 1).length === 0) : null;
   const cho = useRef(null);
@@ -162,7 +165,7 @@ function BanDo({ guess, play, keep, unlock, unlocked, read }) {
                   <span class="step-name full"><b>{s.name}</b>{chu(s) && <span>{chu(s)}</span>}<small>Chapter {s.chapter}, {bai(s)}</small></span>
                 </div>
                 {mo && (cua === 9 || nhay
-                  ? <KetQua v={v} qd={qd} guess={guess} nhay={nhay} read={read} quayLai={() => { keep({ nhay: null }); toi(); }} lamLai={() => { keep({ cua: 4, qd: {}, nhay: null }); toi(); }} />
+                  ? <KetQua tienDo={tienDo} v={v} qd={qd} guess={guess} nhay={nhay} read={read} quayLai={() => { keep({ nhay: null }); toi(); }} lamLai={() => { keep({ cua: 4, qd: {}, nhay: null }); toi(); }} />
                   : <Cua g={cua} v={v} qd={qd} keep={keep} dong={dong} nhay={() => { keep({ nhay: cua, daNhay: [...(play?.daNhay ?? []), cua].slice(-5) }); toi(); }} />)}
               </li>
             );
@@ -209,6 +212,7 @@ export default function Lesson06() {
         say: (g) => (g === 'chia' ? 'an even split across all four' : `everything to ${CON[g].ten}`),
       }}
       sim={(p) => <BanDo {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{DAU[g]}</p>

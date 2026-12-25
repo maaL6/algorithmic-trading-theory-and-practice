@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { NGAY, NSC } from './gia-nsc.js';
 import { CHO_TOI, CUOI, DINH, HO_SO, hoa, kyVong, laiMotLan, laiNSC, nenMua, SO_LAN, TIN, trungBinh, tyLeLai, vanMay } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 const p1 = (x) => Math.round(x * 1000) / 10;
 const gan = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} khác ${b}`);
@@ -45,4 +46,10 @@ test('Bài 16: NSC, ngày và lãi lỗ theo phiên mua', () => {
 test('Bài 16: phiếu và ván chơi', () => {
   assert.ok(ND.kiemPhieu(83) && !ND.kiemPhieu(83.5) && !ND.kiemPhieu(101));
   assert.ok(ND.kiemVan({ tra: 41000, chon: ['mua', 'bo'], lan: 2, den: 12, ngay: 'khong' }) && !ND.kiemVan({ tra: 41001 }) && !ND.kiemVan({ ngay: 40 }));
+});
+
+test('Bài 16: cảnh giải thích, năm lần được bù vừa đúng một lần mất', () => {
+  assert.equal(CANH.LAN, 5); assert.equal(CANH.LAN * CANH.DUOC, CANH.MAT); gan(CANH.LAN / (CANH.LAN + 1), hoa(45000));
+  assert.deepEqual(CANH.CAN.map((x) => Math.round(x * 100)), [83, 70, 50]);
+  assert.deepEqual(CANH.khung(99).hang.map((h) => h.gia), CANH.GIA);
 });

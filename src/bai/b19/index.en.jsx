@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { money, num, pct, signedPct } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { cacKy, canMua, dapAn, DAY, DIEU_KIEN, G_MAU, ketQua, LUC, MA, PE_BQ, phanDaVao, QUY, SO_HD, SO_KY, theoThiTruong, tomTat, VON } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b19.css';
 
@@ -82,6 +84,7 @@ function ChonLuc({ guess, lan, g, keep }) {
   const da = lan.includes(luc), k = ketQua(luc, g), l = LUC[luc];
   const duong = useMemo(() => Array.from({ length: 71 }, (_, i) => { const t = -25 + i / 2; return [t, phanDaVao(t, g) * DAY * 100]; }), [g]);
   const cao = (t) => phanDaVao(t, g) * DAY * 100;
+  const p = useTien(lan.length, 900), den = p === 1 ? undefined : giua(-25, 10, p); // vừa bấm mua thì giá chạy dần ra
   const mo = lan.length >= 2, tot = Object.keys(LUC).reduce((a, b) => (ketQua(b, g).tb > ketQua(a, g).tb ? b : a));
   return (
     <div class="board b19-viec">
@@ -101,7 +104,7 @@ function ChonLuc({ guess, lan, g, keep }) {
           <figcaption>How far Ocean’s price is above where it started, leaving out the ups and downs of the whole market. The yellow dot is where you buy, and the other dot is where you sell. The official list comes out with 10 days to go.</figcaption>
           <LineChart height={250} label={`The price climbs to ${pct(DAY, 1)} above the start on the day the fund buys, then falls back. You buy when it is up ${num(cao(l.mua), 1)}% and sell when it is up ${num(cao(l.ban), 1)}%.`}
             series={[{ id: 'g', name: 'above the start', tone: 'white', points: duong, end: false }]}
-            dots={[{ x: l.mua, y: cao(l.mua), tone: 'tc', big: true }, { x: l.ban, y: cao(l.ban), tone: mau(k.dung), big: true }]}
+            dots={[{ x: l.mua, y: cao(l.mua), tone: 'tc', big: true }, { x: l.ban, y: cao(l.ban), tone: mau(k.dung), big: true }].filter((d) => den === undefined || d.x <= den)} den={den}
             marks={[{ x: -16, label: 'reports' }, { x: 0, label: 'fund buys' }]} tipX={(t) => <em>{t < 0 ? `${num(-t, 0)} days to go` : t > 0 ? `${num(t, 0)} days after` : 'The fund buys'}</em>}
             x={{ min: -25, max: 10, ticks: [-25, -10, 0, 10], fmt: (v) => num(v), label: 'Trading days from the day the fund buys' }}
             y={{ min: 0, max: 6, ticks: [0, 2, 4, 6], fmt: (v) => `${num(v)}%`, tip: (v) => `+${num(v, 1)}%` }} />
@@ -166,6 +169,7 @@ export default function Lesson19() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <Quy {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>In the simulation, {KE[g]} averages {signedPct(ketQua(g).tb, 1)} per rebalance. {g === 'som' ? 'That’s the best of the four.' : `Buying early averages ${signedPct(ketQua('som').tb, 1)}, even though 3 picks in 10 are wrong.`}</p>

@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { COC, GIAY_HET, HD, khoa, khoaNham, kichBan, lenhTruoc, matDungHinh, matKhiKhoa, matSau, MAT_HET, MAT_VONG, nhatKy, ROI, TOI_DA, VON, vongSau } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b03.css';
 
@@ -58,11 +60,12 @@ function Nhat({ kb, t, tay, khoaO, trong }) {
 const CHE = [{ v: 'that', ten: 'Real time' }, { v: 'buoc', ten: '3-second steps' }];
 
 // Part one: the learner watches the algorithm.
-function Canh({ guess, play, keep }) {
+function NgoiCanh({ guess, play, keep }) {
   const che = play?.che ?? (giamChuyenDong() ? 'buoc' : 'that');
   const luot = play?.luot ?? 1, dung = play?.dung ?? null, oan = play?.oan ?? null;
   const [bat, setBat] = useState(false);
   // After stopping too early, luot already points to the next morning, but the screen must keep the old one.
+  const tienDo = useTien(dung ? dung.luot : null, 900);
   const buoi = dung?.luot ?? (oan !== null && !bat ? Math.max(1, luot - 1) : luot);
   const kb = useMemo(() => kichBan(buoi), [buoi]);
   const [t, setT] = useDongHo(bat && che === 'that', 0);
@@ -112,7 +115,7 @@ function Canh({ guess, play, keep }) {
           <p><b>{dung.giay >= TOI_DA ? 'A full minute went by and it was still running, so the simulation stopped it for you.' : `The algorithm broke at ${gio(kb.hong)}, and you stopped it after ${giayChu(dung.giay)}.`}</b> In that time it bought high and sold low in {num(vongSau(dung.giay))} <Term k="vonggiaodich">{vongSau(dung.giay) === 1 ? 'round trip' : 'round trips'}</Term> at {num(MAT_VONG)} VND each. You lost <b class="down">{trieu(matSau(dung.giay))} VND</b> in total. {soVoiDoan(guess, dung.giay)}{che === 'buoc' && dung.giay < TOI_DA && ' In this mode the clock waits while you read. In real life, reading time costs money too.'}</p>
           <p style={{ marginTop: '10px' }}>That was with your eyes on the screen, knowing something would go wrong. Here is what the same bug costs if you’re busy with something else:</p>
           <div style={{ marginTop: '12px', maxWidth: '640px' }}>
-            <Bars label="Money lost by reaction time" max={VON / 1e6} fmt={(v) => `${num(v, v < 10 ? 1 : 0)} million`} rows={[
+            <Bars label="Money lost by reaction time" tien={tienDo} max={VON / 1e6} fmt={(v) => `${num(v, v < 10 ? 1 : 0)} million`} rows={[
               { id: 'ban', ten: 'You just now', note: giayChu(dung.giay), v: matSau(dung.giay) / 1e6, tone: 'down' },
               { id: 'nuoc', ten: 'Getting a drink', note: '2 minutes', v: matSau(120) / 1e6, tone: 'down' },
               { id: 'goi', ten: 'On the phone', note: '5 minutes', v: matSau(300) / 1e6, tone: 'down' },
@@ -214,7 +217,7 @@ function MoPhong(p) {
         <p>Start the algorithm and follow its log. At first it works fine: it buys, holds for a few seconds and sells, winning some and losing some. When you see it break, hit stop. Nobody will tell you when.</p>
       </div>
       <div class="board">
-        <Canh {...p} />
+        <NgoiCanh {...p} />
         {play?.dung && <DatChot {...p} />}
       </div>
       <p class="fine">All orders and prices are simulated.{play?.dung && <> The lesson assumes that every round trip buys at the <Term k="giacho">ask</Term> and sells at the bid, 0.3 points lower, and pays 0.4 points in tax and fees, on 3 contracts. The 0.4 is a round number, and lesson 32 works out the real cost.</>}{play?.chay2 && ' False alarms were counted over 2,000 normal days with about 50 round trips each and one 10-minute rush.'}</p>
@@ -239,6 +242,7 @@ export default function Bai03() {
         say: (g) => giayChu(g),
       }}
       sim={(p) => <MoPhong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>You guessed {giayChu(g)}. By then the algorithm has made {num(vongSau(g))} round trips and lost {trieu(matSau(g))} VND. Each one costs only 0.7 points. What hurts is how fast they repeat. The book warns that a loop like this can lose 99% of an account in just a minute (<Page n="9" />).</p>

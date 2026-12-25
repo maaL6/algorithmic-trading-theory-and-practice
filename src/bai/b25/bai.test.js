@@ -45,3 +45,11 @@ test('b25: thẻ và bảng bias', () => {
     assert.equal(LOAI_BIAS[h] === 'cx' ? 'cx' : 'nt', t.nhom, t.id);
   }
 });
+
+test('b25: cảnh giải thích dùng đúng số của phần thử', async () => {
+  const { GIAY, khung, LUOI, nghin, TANG } = await import('./canh.js');
+  const [a, b, c] = [GIAY[0], GIAY[0] + GIAY[1], GIAY[0] + GIAY[1] + GIAY[2]].map(khung), K = nghin();
+  assert.equal(a.n, 20); assert.equal(TANG, 13); assert.equal(b.n, 500); assert.ok(a.tb > 0 && b.tb < 0);
+  for (const n of [20, 100, 500]) { const i = LUOI.indexOf(n); assert.equal(K.sai[i], NGUOC[n]); assert.equal(K.cot[i].reduce((x, y) => x + y), SO_TT); assert.equal(K.cot[i].slice(K.cot[i].length / 2).reduce((x, y) => x + y), NGUOC[n]); }
+  assert.equal(c.moc, 500); assert.ok(Math.abs(c.sai - NGUOC[500] / SO_TT) < 1e-9);
+});

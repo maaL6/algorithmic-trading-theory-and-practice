@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { LessonShell } from '../../ui/lesson-shell.jsx';
 import { HienNay, Page, Stat, TableView, Term } from '../../ui/bits.jsx';
 import { Segments } from '../../ui/dieu-khien.jsx';
@@ -6,7 +6,9 @@ import { HeatMap, NhatKy } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { TY_LE } from '../../sim/ban.js';
 import { num, pct } from '../../core/format.js';
+import { useTron } from '../../core/nhip.js';
 import { A, COT, HANG, LAI, LUOT, MO_IT_NHAT, N, O_DINH, O_SACH, O_VUNG, SUT, THUOC, TONG, bang, diem, dongHang, hang, ke4, leoDoi, nhich, oCua, so, thaLeo, totNhat, uuTien } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b34.css';
 
@@ -24,17 +26,19 @@ function DoTham({ guess, play, keep, unlock, unlocked, read }) {
   const p = { mo: [], duong: [], o: null, doi: 0, thuoc: guess === 'chua' ? 'lai' : guess, ...play };
   const xongRef = useRef(null), chonRef = useRef(null);
   const daChot = p.chot !== undefined, t = p.thuoc, con = LUOT - p.mo.length;
-  const cells = useMemo(() => { const b = bang(t); return daChot ? b : b.map((r, i) => r.map((v, j) => (p.mo.includes(so(i, j)) ? v : null))); }, [t, daChot, p.mo]);
+  const [lan, setLan] = useState(0), soMo = Math.round(useTron(p.mo.length, lan, 900)); // quét cả hàng hay hill climbing thì các ô mở lần lượt
+  const hien = soMo < p.mo.length ? p.mo.slice(0, soMo) : p.mo;
+  const cells = useMemo(() => { const b = bang(t); return daChot ? b : b.map((r, i) => r.map((v, j) => (hien.includes(so(i, j)) ? v : null))); }, [t, daChot, p.mo, soMo]);
   const [lo, hi] = useMemo(() => { const f = bang(t).flat(); return [Math.min(...f), Math.max(...f)]; }, [t]);
   const luu = (x) => keep({ ...p, ...x });
-  const moThem = (ds, o) => luu({ mo: [...new Set([...p.mo, ...ds])], o, duong: [] });
+  const moThem = (ds, o) => { if (ds.length > 1) setLan(lan + 1); luu({ mo: [...new Set([...p.mo, ...ds])], o, duong: [] }); };
   const bam = (i, j) => {
     const k = so(i, j);
     if (daChot || p.mo.includes(k)) return luu({ o: k });
     if (con > 0) moThem([k], k);
   };
   const doiThuoc = (v) => luu({ thuoc: v, doi: p.doi + (daChot || v === t ? 0 : 1) });
-  const leo = () => { const r = leoDoi(t, p.o, p.mo, LUOT); luu({ mo: r.mo, duong: r.duong, o: r.duong.at(-1) }); };
+  const leo = () => { setLan(lan + 1); const r = leoDoi(t, p.o, p.mo, LUOT); luu({ mo: r.mo, duong: r.duong, o: r.duong.at(-1) }); };
   const [oi, oj] = p.o === null ? [null, null] : oCua(p.o);
   const chuaMo = (ds) => ds.filter((k) => !p.mo.includes(k));
   const dong = oi === null ? [] : A.map((_, j) => so(oi, j)), cot = oi === null ? [] : N.map((_, i) => so(i, oj));
@@ -45,7 +49,7 @@ function DoTham({ guess, play, keep, unlock, unlocked, read }) {
 
   const r0 = con === 0 && p.duong.length > 0 && ke4(p.duong.at(-1)).some((k) => !p.mo.includes(k));
   const marks = {};
-  p.duong.forEach((k) => { marks[oCua(k).join('-')] = 'b34-duong'; });
+  p.duong.filter((k) => hien.includes(k)).forEach((k) => { marks[oCua(k).join('-')] = 'b34-duong'; });
   if (daChot) { dongHang(t).forEach((k) => { marks[oCua(k).join('-')] = 'b34-dau'; }); marks[oCua(O_SACH).join('-')] = 'b34-sach'; marks[oCua(p.chot).join('-')] = 'b34-ban'; }
 
   return (
@@ -74,7 +78,7 @@ function DoTham({ guess, play, keep, unlock, unlocked, read }) {
           </div>
           <div class="b34-map">
             <HeatMap cells={cells} rowNames={N.map(String)} colNames={A.map((_, j) => alpha(j))} rowTitle="N" colTitle="α (%)" fmt={FMT[t]} lo={lo} hi={hi}
-              picked={p.o === null ? null : oCua(p.o)} onPick={bam} marks={marks} label={`Table of ${HANG} values of N by ${COT} values of α. Brighter means a better score`} />
+              picked={p.o === null || !(daChot || hien.includes(p.o)) ? null : oCua(p.o)} onPick={bam} marks={marks} label={`Table of ${HANG} values of N by ${COT} values of α. Brighter means a better score`} />
           </div>
         </div>
         {daChot && <KetQua p={p} guess={guess} xongRef={xongRef} />}
@@ -194,6 +198,7 @@ export default function Lesson34() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <DoTham {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]()}</p>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { normCdf } from '../../core/stats.js';
 import { MOC_CAN, NAM, NGUOI_SACH, SACH, doiThu, motDoi, pheu, tuBan, tyLeCan, vonAnToan, vonCan, vonToiThieu, xucXac } from './mo-phong.js';
+import * as C from './canh.js';
 import { chayHoSo } from '../../sim/ban.js';
 import { deskMoi } from '../../ban/truong.js';
 import ND from './noi-dung.js';
@@ -68,4 +69,11 @@ test('b55: phiếu và ván', () => {
   assert.ok(ND.kiemPhieu({ von: 3.75, can: 40 }) && !ND.kiemPhieu({ von: 4, can: 40 }) && !ND.kiemPhieu({ von: 5 }));
   assert.ok(ND.kiemVan({ doi: 2, nam: 20, van: true, von: 7.75, thay: true, chi: 25, lai: 15, dao: 0, he: 1.5, nguoi: 'nay' }));
   assert.ok(!ND.kiemVan({ dao: 80 }) && !ND.kiemVan({ nguoi: 'la' }));
+});
+const cuoiBuoc = (n) => C.khung(C.GIAY.slice(0, n).reduce((a, b) => a + b));
+test('b55: cảnh đảo thứ tự return khớp mô phỏng', () => {
+  const d = doiThu(0, { ...SACH, von: 3.75 });
+  assert.equal(C.VON, 3.75); assert.deepEqual(C.XUOI.von, d.von); assert.equal(C.XUOI.can, 15);
+  assert.deepEqual([...C.NGUOC.lai].reverse(), C.XUOI.lai); assert.equal(C.NGUOC.can, null); gan(C.NGUOC.von[NAM], 2.6, 0.05); gan(C.TB, 0.15, 0.005);
+  assert.equal(C.khung(C.GIAY[0] + C.GIAY[1] + 0.1).het, 40); assert.equal(cuoiBuoc(3).het, 5); assert.equal(cuoiBuoc(3).von, 7.5);
 });

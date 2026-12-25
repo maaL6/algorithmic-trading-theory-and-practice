@@ -74,3 +74,11 @@ test('b31: lượt chơi dở', () => {
   assert.ok(ND.kiemVan({ van: 1, n: 0, buoc: 0, quyet: null, loiThe: 0, daXong: 0 }));
   assert.ok(!ND.kiemVan({ n: 5000 }) && !ND.kiemVan({ quyet: 'x' }));
 });
+
+test('b31: cảnh giải thích là lượt 1 với 300 bộ', async () => {
+  const { DUONG, GIAY, khung, KHOE, LO, N, NHAT, TOP } = await import('./canh.js');
+  const { boKhoe, TONG, TRONG, xepHang } = await import('./mo-phong.js');
+  assert.equal(NHAT.j, xepHang(1, 300)[0].j); assert.equal(KHOE.j, boKhoe(1, 300).j); assert.equal(TOP.length, 20); assert.equal(LO, KHOE.dau.filter((x) => x.kin < 0).length);
+  const a = khung(GIAY[0]); assert.equal(a.thu, N); assert.equal(a.nhat, NHAT.j); assert.equal(khung(GIAY[0] + GIAY[1] + GIAY[2]).den, TONG);
+  const v = DUONG[NHAT.j].find((p) => p[0] === TRONG)[1]; assert.ok(Math.abs((v / TRONG) * 250 - NHAT.trong) < 1e-9, 'đường vẽ và số ghi trên hình là một');
+});

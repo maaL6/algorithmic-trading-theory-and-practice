@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { normal, rng } from '../../core/rng.js';
 import { buoiSang, cong, congKH, DUNG, HAT, ID_MA, KY_HAN, lenh, loi, MA, PHAN, rong, thieu, TONG_KH, traiDau } from './mo-phong.js';
 import ND from './noi-dung.js';
+import { GIAY, khung, LENH, TONG, XEP } from './canh.js';
 
 test('b57: cộng cả sàn, cộng theo danh sách cũ và cộng đúng rổ cho ba lệnh khác nhau', () => {
   assert.equal(cong(ID_MA), 320);
@@ -49,4 +50,10 @@ test('b57: ván lưu', () => {
   assert.ok(ND.kiemVan({ o: 2, chon: DUNG, nop: DUNG, chonK: ['m1'], nopK: null, phan: 0.6 }));
   assert.ok(ND.kiemVan({ chon: [] }));
   assert.ok(!ND.kiemVan({ chon: ['z'] }) && !ND.kiemVan({ chon: ['a', 'a'] }) && !ND.kiemVan({ o: 3 }) && !ND.kiemVan({ phan: 0.5 }));
+});
+
+test('b57: cuối mỗi bước, cân của cảnh giải thích chỉ đúng tổng và đúng lệnh', () => {
+  assert.deepEqual(TONG, [320, -70, -180]); assert.deepEqual(LENH, ['mua', 'ngoai', 'ban']);
+  assert.deepEqual([...XEP].sort(), [...ID_MA].sort());
+  let t = 0; GIAY.forEach((s, i) => { t += s; assert.ok(Math.abs(khung(t).tong - TONG[i]) < 1e-9); });
 });

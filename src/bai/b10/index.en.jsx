@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { banDuocTu, DICH, HAN_CS, motNam, NGAY, NGAY_NGAN, NHAT, PHI, PHI_NAY, PHIEU, tong, TT, tuan } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b10.css';
 
@@ -26,7 +28,7 @@ const ViSao = (id, cho, k) => {
 function XepCho({ guess, play, keep }) {
   const xep = play?.xep ?? PHIEU[guess], lan = play?.lan ?? [];
   const nay = lan.at(-1), chay = nay && giong(nay, xep) ? nay : null;
-  const t = chay ? tong(chay) : 0;
+  const t = chay ? tong(chay) : 0, p = useTien(nay && `${nay.a}/${nay.b}/${nay.c}`, 900); // vừa bấm chạy thì ba cột mọc dần
   return (
     <div class="board">
       <div class="board-head"><h3>Each algorithm gets 100 million VND</h3><span>Simulated algorithms, <Term k="truotgia">slippage</Term> not included</span></div>
@@ -36,7 +38,7 @@ function XepCho({ guess, play, keep }) {
       <div class="controls"><button type="button" class={`btn led ${chay ? '' : 'solid'}`} disabled={!!chay} onClick={() => keep({ xep, lan: [...lan.filter((l) => !giong(l, xep)), xep] })}>{chay ? 'Move an algorithm to run it again' : 'Run one year'}</button></div>
       {chay && (
         <div class="verdict">
-          <Bars label="Profit or loss of each algorithm after one year, in million VND" fmt={(v) => trieu(v)} rows={TT.map((x) => { const k = motNam(x.id, chay[x.id]); return { id: x.id, ten: x.ten, v: k.con, tone: tone(k.con), note: ViSao(x.id, chay[x.id], k) }; })} />
+          <Bars tien={p} label="Profit or loss of each algorithm after one year, in million VND" fmt={(v) => trieu(v)} rows={TT.map((x) => { const k = motNam(x.id, chay[x.id]); return { id: x.id, ten: x.ten, v: k.con, tone: tone(k.con), note: ViSao(x.id, chay[x.id], k) }; })} />
           <p class="hint">{TT.map((x) => [x, motNam(x.id, chay[x.id])]).filter(([, k]) => k.vong).map(([x, k]) => `${x.id.toUpperCase()} makes ${num(k.gop, 1)} million VND before costs and pays ${num(k.phi, 1)} million in taxes and fees${k.vi === 'cho-hang' ? `. Because it has to wait for the shares, it only manages ${vong(HAN_CS)}` : ''}.`).join(' ')}{chay.c === 'ps' && ' C has nothing to buy. A VN30 contract is the whole basket, so it can’t pick single companies.'}</p>
           <p class="b10-tong"><b>With {giong(chay, PHIEU[guess]) ? 'the setup you chose' : 'this setup'}, the desk {t < 0 ? 'loses' : 'makes'} {num(Math.abs(t), 1)} million VND.</b> {NHAT - t > 0.05 ? `The best setup beats it by ${num(NHAT - t, 1)} million.` : 'No other setup does better.'}{chay.a === 'ps' && ` A makes only ${num(TT[0].lai, 2)}% per round trip and pays ${num(PHI.ps, 2)}% in taxes and fees.`}</p>
         </div>
@@ -164,6 +166,7 @@ export default function Lesson10() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <BanGiao {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

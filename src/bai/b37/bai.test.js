@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cat, DAI, demDoi, DOI, GIA, DEM, KHAC, NAM, LAI, NHOM, SO_NAM, THE, tomTat, tuongLai, VET } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 test('b37: vết cắt 7/3 đạt, dời một năm về bên nào cũng trượt', () => {
   assert.equal(Math.round(cat(7).trong * 100), 5);
@@ -52,4 +53,11 @@ test('b37: thẻ khớp hàm kiểm dữ liệu', () => {
   assert.ok(ND.kiemVan({ thu: [7, 6, 9], mo: true, xep, cham: true, lan: 2 }));
   assert.ok(THE.every((x) => NHOM.some((n) => n.id === x.nhom)) && NHOM.every((n) => THE.some((x) => x.nhom === n.id)));
   assert.ok(!ND.kiemVan({ thu: [0] }) && !ND.kiemVan({ xep: { la: 'trong' } }));
+});
+
+test('b37: cảnh giải thích xếp đủ mười năm theo market regime, và đếm đúng số năm lỗ', () => {
+  assert.deepEqual(CANH.NHOM_NAM.map((g) => g.map((i) => i + 1)), [[1, 3, 8, 10], [4, 9], [2, 5, 6, 7]]);
+  assert.equal(new Set(CANH.CHO).size, 10); assert.ok(CANH.NHOM_NAM[2].every((i) => i < CANH.CHIA));
+  const { ds, tt } = CANH.nam11(), k = CANH.khung(99); assert.equal(k.giay, SO_NAM); assert.equal(CANH.khung(12.5).ngay, SO_NAM);
+  assert.equal(ds.filter((d) => d.ngay < 0).length, tt.ngay.lo); assert.equal(ds.filter((d) => d.sau !== null && d.sau < 0).length, tt.giay.lo);
 });

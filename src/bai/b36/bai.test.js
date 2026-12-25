@@ -47,3 +47,11 @@ test('b36: ván lưu', () => {
   assert.ok(ND.kiemVan({ boi: 1.5, ho: [{ xin: ['ve'], dau: 'chan' }, { xin: [] }], k: 10, nam: 3 }));
   assert.ok(!ND.kiemVan({ boi: 2 })); assert.ok(!ND.kiemVan({ ho: [{ xin: ['ve', 've'] }] })); assert.ok(!ND.kiemVan({ ho: [{}] })); assert.ok(!ND.kiemVan({ k: 21 }));
 });
+
+test('b36: cảnh giải thích đọc đúng Hình 14', async () => {
+  const { GIAY, HO, khung, LAI, NGOAI, SO, SUT, TE } = await import('./canh.js');
+  assert.deepEqual(LAI, [11.9, 11.8]); assert.deepEqual(SUT, [1.1, 8.9]); assert.equal(SO, 60);
+  assert.deepEqual(TE.map((x) => x.v), [-0.7, -4.1]); assert.equal(TE[1].ngay, 24);
+  assert.ok(Math.abs(NGOAI.duong[HO.tu - 1] - NGOAI.duong[HO.den - 1] - SUT[1]) < 1e-9);
+  assert.equal(khung(GIAY[0] + GIAY[1]).den, 60); assert.equal(khung(GIAY[0] + GIAY[1] + GIAY[2]).cot, 60);
+});

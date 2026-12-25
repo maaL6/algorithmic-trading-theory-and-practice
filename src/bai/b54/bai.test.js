@@ -4,6 +4,7 @@ import { normCdf } from '../../core/stats.js';
 import { rng, normal } from '../../core/rng.js';
 import { CAP, CAU, CU, ETF, HAO, KHACH, KY_SU, MOI, NEN_NHAN, QUY, SO_CAU, dayGia, gioTay, laiCu, lenhNham, nenLam, nuaNam, tienDay, tong, trung, zCu } from './mo-phong.js';
 import ND from './noi-dung.js';
+import { GIAY, KHACH2, khung, LAI_CAO, TIEN_BOT } from './canh.js';
 
 const gan = (a, b, s) => assert.ok(Math.abs(a - b) <= s, `${a} khác ${b}`);
 
@@ -40,4 +41,12 @@ test('b54: bảng chấm', () => {
   assert.ok(ND.kiemPhieu(['moi', 'quy', 'etf']) && !ND.kiemPhieu(['moi', 'moi', 'etf']) && !ND.kiemPhieu(['moi', 'quy']));
   assert.ok(ND.kiemVan({ dang: 'moi', hoi: { moi: ['so'] }, xep: { moi: 'nhan' }, ky: true, lai: 0.5, vong: 4, len: false, xuong: true }));
   assert.ok(!ND.kiemVan({ xep: { la: 'nhan' } }) && !ND.kiemVan({ vong: 99 }));
+});
+
+test('b54: số lệnh và số tiền trong cảnh giải thích khớp phần thử', () => {
+  const [moi, cu] = KHACH2, k = (t) => khung(t);
+  assert.deepEqual(k(GIAY[0]).lenh, [moi.tay, cu.tay]); assert.deepEqual(k(GIAY[0] + GIAY[1]).lenh, [moi.bot, cu.bot]);
+  assert.ok(Math.abs(moi.moi * moi.tay - nuaNam(0, MOI.tay) / 1e6) < 1e-9 && Math.abs(moi.moi * moi.bot - nuaNam(0, MOI.may) / 1e6) < 1e-9);
+  assert.ok(Math.abs(cu.moi * cu.tay - laiCu(CU.tay) / 1e6) < 1e-9 && Math.abs(cu.moi * cu.bot - laiCu(CU.may) / 1e6) < 1e-9);
+  assert.equal(k(99).lai, LAI_CAO); assert.equal(TIEN_BOT(LAI_CAO), nuaNam(LAI_CAO, MOI.may) / 1e6);
 });

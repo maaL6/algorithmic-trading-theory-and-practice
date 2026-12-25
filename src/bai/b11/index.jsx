@@ -5,7 +5,9 @@ import { Slider } from '../../ui/dieu-khien.jsx';
 import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { chayHieu, coHoi, hangThat, HIEU, motNam, MUC, O_PHIEU, soi, timHieu, trung } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b11.css';
 
@@ -22,7 +24,8 @@ function MotNam({ guess, play, keep }) {
   const dem = (k) => kq.filter((x) => x === k).length;
   const dau = kq ? dem('that') + dem('may') : 0;
   const song = () => { keep({ n, nam: [...nam, { n, s: nam.length + 1 }].slice(-60), mo: false }); nhin(); };
-  const cho = nay && !mo && dau > 0;
+  const cho = nay && !mo && dau > 0, duBa = da.length >= 3 && (mo || dau === 0);
+  const daCham = useTien(nam.length, 900), daVe = useTien(duBa, 900); // các ô được chấm lần lượt, rồi tới các thanh
   return (
     <div class="board">
       <div class="board-head"><h3>48 tuần thì nên thử mấy ý tưởng?</h3><span>Mô phỏng</span></div>
@@ -35,7 +38,7 @@ function MotNam({ guess, play, keep }) {
       {kq && (
         <div class="verdict" tabIndex={-1} ref={ref}>
           <ul class="b11-cham" aria-label={`${nay.n} ý tưởng của năm thứ ${nay.s}`}>
-            {kq.map((x, i) => { const k = x === 'truot' ? 'truot' : !mo ? 'dau' : x; return <li key={i} class={k} aria-label={{ truot: 'không đạt', dau: 'đạt backtest', that: 'tốt thật', may: 'đạt nhờ may' }[k]}>{{ truot: '', dau: 'đạt', that: 'tốt', may: 'may' }[k]}</li>; })}
+            {kq.map((x, i) => { const k = x === 'truot' ? 'truot' : !mo ? 'dau' : x; return <li key={i} class={i < daCham * nay.n ? k : 'truot'} aria-label={{ truot: 'không đạt', dau: 'đạt backtest', that: 'tốt thật', may: 'đạt nhờ may' }[k]}>{i < daCham * nay.n && { truot: '', dau: 'đạt', that: 'tốt', may: 'may' }[k]}</li>; })}
           </ul>
           <p>
             {dau === 0 ? <><b>Năm thứ {nay.s}: không ý tưởng nào đạt backtest.</b> Hết 48 tuần mà bạn chưa có gì để chạy.</>
@@ -52,10 +55,10 @@ function MotNam({ guess, play, keep }) {
           {da.length < 3 && (mo || dau === 0) && <p class="hint">{nay.n === guess ? 'Đây là một năm theo đúng cách bạn đã chọn.' : !da.includes(guess) ? 'Mức này khác với mức bạn đã chọn ở đầu bài.' : ''} Một năm có thể hên hoặc xui, nên bạn nhìn cả con số tính trên 100 năm. Bạn cần thử thêm {3 - da.length} mức khác nữa.</p>}
         </div>
       )}
-      {da.length >= 3 && (mo || dau === 0) && (
+      {duBa && (
         <figure class="solo">
           <figcaption>Cơ hội tìm được ít nhất một ý tưởng tốt trong một năm, theo số ý tưởng đem thử. Dòng nhỏ là số tuần tìm hiểu mỗi ý tưởng. Thanh vàng là mức bạn đã chọn ở đầu bài.</figcaption>
-          <Bars label="Cơ hội có ít nhất một ý tưởng tốt" max={0.6} fmt={(v) => pct(v)} rows={MUC.map((m) => ({ id: m, ten: yt(m), note: `${num(timHieu(m))} tuần`, v: coHoi(m), tone: m === guess ? 'tc' : 'white' }))} />
+          <Bars label="Cơ hội có ít nhất một ý tưởng tốt" tien={daVe} max={0.6} fmt={(v) => pct(v)} rows={MUC.map((m) => ({ id: m, ten: yt(m), note: `${num(timHieu(m))} tuần`, v: coHoi(m), tone: m === guess ? 'tc' : 'white' }))} />
         </figure>
       )}
     </div>
@@ -143,6 +146,7 @@ export default function Bai11() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <TimYTuong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

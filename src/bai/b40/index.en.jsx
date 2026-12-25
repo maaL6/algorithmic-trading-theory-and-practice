@@ -7,7 +7,9 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { ChayBuoc, GhiBan } from '../../ban/ban.jsx';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { num, pct, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { CHUONG, DOI, DONG_TAY, HO_SO, NGUONG_KHOP, PHUT, SEED, SO_BAN, TUAN, chayMay, daChay, deLai, doXau, keu, lanDau, loiGuiDoi, rutLai, suCo, sutTuDinh, thongKe, tong } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b40.css';
 
@@ -46,7 +48,7 @@ function VanHanh({ guess, play, keep, unlock, unlocked, read }) {
   const p = { ...MOI, ...play }, { t, nghi, tat } = p;
   const ket = useRef(null), bang = useRef(null);
   const so = daChay(MAY, t, nghi);
-  const xong = tat !== null || t >= TUAN;
+  const xong = tat !== null || t >= TUAN, chayDan = useTien(xong, 900);
   // The double-order bug hits the first week the algorithm runs from week 3 on.
   const tuanLoi = p.loi ? MAY.find((x) => x.t >= 3 && !nghi.includes(x.t)).t : null;
   const loiTien = p.loi && t >= tuanLoi ? loiGuiDoi(p.loi, MAY[tuanLoi - 1].l) : 0;
@@ -111,7 +113,7 @@ function VanHanh({ guess, play, keep, unlock, unlocked, read }) {
       </div>
       {xong && (
         <>
-          <BonChuong guess={guess} />
+          <BonChuong guess={guess} den={chayDan === 1 ? undefined : chayDan * TUAN} />
           <div class="board b40-ke">
             <div class="board-head"><h3>The same four methods on {num(SO_BAN)} other desks</h3><span>Simulated, shown per 1,000 desks</span></div>
             {!p.kieu ? <><p class="lead-in">The 12 weeks you just ran were picked because they show clearly what each alert does. One run doesn’t tell you much, so look at many desks.</p><button type="button" class="btn led solid" onClick={() => nap('khop')}>Run {num(SO_BAN)} desks</button></>
@@ -141,7 +143,7 @@ function Ket({ p, cong, guess, so, r }) {
   );
 }
 
-function BonChuong({ guess }) {
+function BonChuong({ guess, den }) {
   const cum = [[0, 0]], khop = MAY.map((x) => [x.t, (x.k / x.s) * 100]);
   let c = 0;
   for (const x of MAY) { c += x.l; cum.push([x.t, c]); }
@@ -152,12 +154,12 @@ function BonChuong({ guess }) {
       <div class="two">
         <figure>
           <figcaption>Total profit, million VND. The yellow line is break-even.</figcaption>
-          <LineChart height={220} label={`Total profit peaks at ${num(cum[DOI][1], 1)} million in week ${DOI} and is down to ${num(c, 1)} million by week 12.`} series={[{ id: 'l', name: 'million VND', tone: 'white', points: cum }]}
+          <LineChart den={den} height={220} label={`Total profit peaks at ${num(cum[DOI][1], 1)} million in week ${DOI} and is down to ${num(c, 1)} million by week 12.`} series={[{ id: 'l', name: 'million VND', tone: 'white', points: cum }]}
             marks={[{ x: DOI - 1, label: 'starts to break' }]} tipX={(v) => <em>End of week {v}</em>} x={xs} y={{ min: -3, max: 10, ticks: [0, 3, 6, 9], fmt: (v) => num(v), tip: (v) => signed(v, 1) }} refs={[0]} />
         </figure>
         <figure>
           <figcaption>Weekly fill rate. The yellow line is the 60% from the backtest.</figcaption>
-          <LineChart height={220} label={`Weekly fill rate: ${khop.map(([a, b]) => `week ${a} ${num(b)}%`).join(', ')}.`} series={[{ id: 'k', name: 'fill rate', tone: 'white', points: khop }]}
+          <LineChart den={den} height={220} label={`Weekly fill rate: ${khop.map(([a, b]) => `week ${a} ${num(b)}%`).join(', ')}.`} series={[{ id: 'k', name: 'fill rate', tone: 'white', points: khop }]}
             marks={[{ x: DOI - 0.5, label: 'starts to break' }]} tipX={(v) => <em>Week {v}</em>} x={xs} y={{ min: 0, max: 105, ticks: [0, 30, 60, 90], fmt: (v) => `${num(v)}%` }} refs={[60]} />
         </figure>
       </div>
@@ -223,6 +225,7 @@ export default function Lesson40() {
         say: (g) => ({ tuan: 'an alert after a losing week', dung: 'an alert at a 9 million drawdown', khop: 'an alert when the fill rate is below 42%', quy: 'checking profit after 12 weeks' })[g],
       }}
       sim={(p) => <VanHanh {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{

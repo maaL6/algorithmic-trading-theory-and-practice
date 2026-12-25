@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { banDuocTu, DICH, HAN_CS, motNam, NGAY, NGAY_NGAN, NHAT, PHI, PHI_NAY, PHIEU, tong, TT, tuan } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b10.css';
 
@@ -25,7 +27,7 @@ const ViSao = (id, cho, k) => {
 function XepCho({ guess, play, keep }) {
   const xep = play?.xep ?? PHIEU[guess], lan = play?.lan ?? [];
   const nay = lan.at(-1), chay = nay && giong(nay, xep) ? nay : null;
-  const t = chay ? tong(chay) : 0;
+  const t = chay ? tong(chay) : 0, p = useTien(nay && `${nay.a}/${nay.b}/${nay.c}`, 900); // vừa bấm chạy thì ba cột mọc dần
   return (
     <div class="board">
       <div class="board-head"><h3>Mỗi thuật toán được giao 100 triệu đồng</h3><span>Thuật toán mô phỏng, chưa tính <Term k="truotgia">slippage</Term></span></div>
@@ -35,7 +37,7 @@ function XepCho({ guess, play, keep }) {
       <div class="controls"><button type="button" class={`btn led ${chay ? '' : 'solid'}`} disabled={!!chay} onClick={() => keep({ xep, lan: [...lan.filter((l) => !giong(l, xep)), xep] })}>{chay ? 'Đổi chỗ một thuật toán để chạy lại' : 'Chạy một năm'}</button></div>
       {chay && (
         <div class="verdict">
-          <Bars label="Số tiền lãi hoặc lỗ của từng thuật toán sau một năm" fmt={(v) => trieu(v)} rows={TT.map((x) => { const k = motNam(x.id, chay[x.id]); return { id: x.id, ten: x.ten, v: k.con, tone: tone(k.con), note: ViSao(x.id, chay[x.id], k) }; })} />
+          <Bars tien={p} label="Số tiền lãi hoặc lỗ của từng thuật toán sau một năm" fmt={(v) => trieu(v)} rows={TT.map((x) => { const k = motNam(x.id, chay[x.id]); return { id: x.id, ten: x.ten, v: k.con, tone: tone(k.con), note: ViSao(x.id, chay[x.id], k) }; })} />
           <p class="hint">{TT.map((x) => [x, motNam(x.id, chay[x.id])]).filter(([, k]) => k.vong).map(([x, k]) => `${x.id.toUpperCase()} lãi ${num(k.gop, 1)} triệu trước phí và trả ${num(k.phi, 1)} triệu thuế phí${k.vi === 'cho-hang' ? `, vì phải chờ cổ phiếu về nên chỉ làm được ${HAN_CS} round trip` : ''}.`).join(' ')}{chay.c === 'ps' && ' C không có gì để mua, vì hợp đồng VN30 là cả rổ, không chọn riêng từng công ty được.'}</p>
           <p class="b10-tong"><b>Với cách xếp {giong(chay, PHIEU[guess]) ? 'bạn đã chọn' : 'này'}, cả desk {t < 0 ? 'lỗ' : 'lãi'} {num(Math.abs(t), 1)} triệu.</b> {NHAT - t > 0.05 ? `Cách xếp tốt nhất hơn cách này ${num(NHAT - t, 1)} triệu.` : 'Không còn cách xếp nào tốt hơn.'}{chay.a === 'ps' && ` A chỉ lãi ${num(TT[0].lai, 2)}% mỗi round trip mà phải trả ${num(PHI.ps, 2)}% thuế phí.`}</p>
         </div>
@@ -163,6 +165,7 @@ export default function Bai10() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <BanGiao {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

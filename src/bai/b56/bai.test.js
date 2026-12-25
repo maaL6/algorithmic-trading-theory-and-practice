@@ -5,6 +5,7 @@ import { KHUNG_PY, tenThieu } from '../../py/may.js';
 import { TEST } from './chu.js';
 import { DO, DUNG, GIA, HAO, KIEM, LOI_GIAI, MAT, MAU, N, NHIP, TU_CHOI, chayBot, docDo, lenhHop, taiKhoan, taoGia, tomTat } from './mo-phong.js';
 import ND from './noi-dung.js';
+import { BAN, DUT, KQ, LECH, MUA, NHO, SO_LENH, THAT, TU_CHOI1 } from './canh.js';
 
 const gan = (a, b, s) => assert.ok(Math.abs(a - b) <= s, `${a} khác ${b}`);
 let chayPy;
@@ -92,4 +93,11 @@ test('b56: phiếu và ván', () => {
   assert.ok(ND.kiemVan({ toi: 300, ma: LOI_GIAI, dat: true, cua: chayBot('dung').lenh, xem: 'ban' }));
   assert.ok(ND.kiemVan({ toi: 300, ma: LOI_GIAI, truot: 3 }) && !ND.kiemVan({ truot: 0 }) && !ND.kiemVan({ truot: 4 }));
   assert.ok(!ND.kiemVan({ toi: 5 }) && !ND.kiemVan({ cua: [[1]] }) && !lenhHop([[1, 0, 1]]));
+});
+
+test('b56: cảnh giải thích, bot gốc chỉ có hai lệnh, bot sửa dòng B nhớ lệch đúng một hợp đồng', () => {
+  assert.deepEqual([MUA, BAN, SO_LENH, DUT], [1, 21, 2, MAT[0]]);
+  assert.deepEqual([TU_CHOI1, LECH], [71, 77]); assert.ok(TU_CHOI.includes(TU_CHOI1));
+  for (let n = 0; n < THAT.length; n++) assert.equal(NHO[n] - THAT[n], n < TU_CHOI1 ? 0 : 1);
+  assert.equal(THAT[THAT.length - 1], tomTat(chayBot('b')).cuoi); assert.equal(KQ.lai, tomTat(chayBot('b')).lai);
 });

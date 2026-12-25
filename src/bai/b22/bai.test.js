@@ -4,6 +4,7 @@ import { loadPyodide } from 'pyodide';
 import { KHUNG_PY, tenThieu } from '../../py/may.js';
 import { CA_E, DO, KIEM, LOI_GIAI, MA, MAU, docDo, hoanDoi, nghichDao, phiNam, voiE } from './mo-phong.js';
 import ND from './noi-dung.js';
+import { E_CAO, E_LO, GIAY as GIAY_CANH, HANG2, khung } from './canh.js';
 
 const gan = (a, b, s = 0.0006) => assert.ok(Math.abs(a - b) < s, `${a} khác ${b}`);
 let chayPy;
@@ -72,4 +73,15 @@ test('b22: code giống nhau ở hai bản, nháp cũ dùng tên cũ thì bắt 
   // Phần lệnh, không tính docstring và ghi chú, không có chữ nào ngoài ASCII.
   const lenh = (s) => s.replace(/"""[\s\S]*?"""/g, '').replace(/#.*$/gm, '');
   for (const s of [MAU, LOI_GIAI]) assert.ok(/^[\x20-\x7e\n]*$/.test(lenh(s)));
+});
+
+test('b22: cuối mỗi bước của cảnh, cột mỗi mã nhận về đúng là điểm mà hàm cũ dùng', () => {
+  let t = 0;
+  for (const [i, e] of [CA_E[0], E_CAO, E_LO].entries()) {
+    t += GIAY_CANH[i];
+    const k = khung(t), tong = k.ma.reduce((s, x) => s + x.pe, 0), w = hoanDoi(voiE(e));
+    assert.ok(k.xong);
+    for (const a of k.ma) { const cho = k.ma.find((o) => o.toi === a.cot); assert.ok(Math.abs(cho.pe / tong - w[a.m]) < 1e-9 && Math.abs(k.w[a.m] - w[a.m]) < 1e-9); }
+  }
+  assert.equal(HANG2[0], 'E');
 });

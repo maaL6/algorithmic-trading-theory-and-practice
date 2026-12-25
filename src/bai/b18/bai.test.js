@@ -58,3 +58,11 @@ test('b18: ván chơi lưu lại được và rác bị từ chối', () => {
   assert.ok(ND.kiemVan({ tha: true, hd: 0, xem: 6, cap: [[3, 6], [10, 20]], co: [1, 4] }));
   for (const x of [{ tha: 1 }, { hd: 2 }, { cap: [[0, 5]] }, { cap: [[1]] }, { co: [3] }]) assert.ok(!ND.kiemVan(x));
 });
+
+test('b18: cảnh giải thích khớp công thức', async () => {
+  const { CAN, DUOC, GIAY, HOA, khung, LIEN, MAT, TRAM } = await import('./canh.js');
+  const a = khung(GIAY[0]), c = khung(GIAY[0] + GIAY[1] + GIAY[2]);
+  assert.deepEqual([a.thang, a.thua], [19, 1]); assert.equal(CAN, 34); assert.ok(Math.abs(CAN * DUOC - MAT) < 0.1);
+  assert.ok(Math.abs(LIEN - 0.36) < 0.005 && Math.abs(HOA - 0.9715) < 1e-9);
+  assert.ok(Math.abs(TRAM.mat - TRAM.duoc - TRAM.phi) < 1e-9, 'phần thiếu đúng bằng phí'); assert.equal(c.thuaTram, TRAM.thua);
+});

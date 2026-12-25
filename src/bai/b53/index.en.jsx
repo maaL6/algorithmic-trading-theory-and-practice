@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { HAN, KHOI, LUOT, P, SO_PHIEN, chayPhien, ghep, namPhien, xacSuatLech } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b53.css';
 
@@ -14,12 +16,13 @@ const nhieu = (n, mot) => `${num(n)} ${mot}${n === 1 ? '' : 's'}`;
 const thua = (n) => (n === 0 ? 'at 0, just as the software thinks' : `${n > 0 ? 'long' : 'short'} ${nhieu(Math.abs(n), 'contract')}`);
 
 function MotPhien({ i }) {
+  const chay = useTien(i, 900);
   const x = useMemo(() => chayPhien(i), [i]);
   return (
     <>
       <figure>
         <figcaption>Contracts actually in the account after each <Term k="vonggiaodich">round trip</Term>. The yellow line is what the software believes, which is always 0.</figcaption>
-        <LineChart height={210} label={`Session ${i + 1}: after ${LUOT} round trips the account holds ${signed(x.cuoi)} contracts.`}
+        <LineChart height={210} den={chay === 1 ? undefined : chay * LUOT} label={`Session ${i + 1}: after ${LUOT} round trips the account holds ${signed(x.cuoi)} contracts.`}
           series={[{ id: 'that', name: 'real account', tone: 'white', points: [[0, 0], ...x.sau.map((v, k) => [k + 1, v])] }]}
           tipX={(v) => <em>After {nhieu(v, 'round trip')}</em>} refs={[0]}
           x={{ min: 0, max: LUOT, ticks: [0, 5, 10, 15, 20], fmt: (v) => num(v), label: 'Round trips' }}
@@ -34,14 +37,14 @@ function MotPhien({ i }) {
   );
 }
 
-function TramPhien({ p, cach }) {
+function TramPhien({ p, cach, tien }) {
   const k = useMemo(() => namPhien(p / 100, cach), [p, cach]);
   const lo = Math.max(3, k.max);
   const rows = Array.from({ length: 2 * lo + 1 }, (_, i) => lo - i).map((v) => ({ id: v, ten: signed(v), v: k.dem[v] ?? 0, tone: v === 0 ? 'tc' : 'white' }));
   return (
     <figure>
       <figcaption>Contracts left in the account at the end of the session, counted over {SO_PHIEN} sessions. The yellow row is where the account matches the software.</figcaption>
-      <Bars label="Sessions by number of contracts left at the end" rows={rows} max={Math.max(40, k.dem[0] ?? 0)} fmt={(v) => nhieu(v, 'session')} />
+      <Bars label="Sessions by number of contracts left at the end" rows={rows} tien={tien} max={Math.max(40, k.dem[0] ?? 0)} fmt={(v) => nhieu(v, 'session')} />
     </figure>
   );
 }
@@ -97,7 +100,7 @@ function PhanMemMu({ guess, play: luu, keep, unlock, unlocked, read }) {
   const { phien, tram, p, cach } = play;
   const kq = useRef(null);
   const k = useMemo(() => namPhien(p / 100, cach), [p, cach]);
-  const goc = useMemo(() => namPhien(P, 'tin'), []);
+  const goc = useMemo(() => namPhien(P, 'tin'), []), moc = useTien(`${tram}/${cach}`, 900);
   const chay = () => { keep({ tram: true }); setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
   return (
     <>
@@ -123,7 +126,7 @@ function PhanMemMu({ guess, play: luu, keep, unlock, unlocked, read }) {
               <Segments label="Before each order, the software" value={cach} onChange={(v) => keep({ cach: v, ...(v === 'doc' ? { thuDoc: true } : {}) })} options={[{ v: 'tin', ten: 'Assumes fills' }, { v: 'doc', ten: 'Reads the account' }]} />
               <Slider label="Fill rate" min={80} max={100} value={p} fmt={(v) => `${v}%`} onInput={(v) => keep({ p: v })} />
             </div>
-            <TramPhien p={p} cach={cach} />
+            <TramPhien p={p} cach={cach} tien={moc} />
             <p class="hint" aria-live="polite">
               {cach === 'doc' ? <>Before each order, the software asks how many contracts the account holds and sends only what is missing. At the end of the session it keeps sending until the account is at 0.{p < 100 && ` About ${100 - p}% of orders still don’t fill, but the misses no longer pile up.`}</>
                 : k.lech ? <>Suppose someone resets the account to 0 every morning before starting the software. Over {SO_PHIEN} nights, {nhieu(k.qua, 'contract')} in total would still be held overnight by accident. If the price opens 10 points away the next morning, each of them makes or loses you 1 million VND, on a position you never chose to hold.{p >= 95 && p < 100 ? ' A better fill rate only makes the problem smaller.' : ''}</>
@@ -167,6 +170,7 @@ export default function Bai53() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <PhanMemMu {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO[g]} The signals were right the whole time. Only the <Term k="vithe">position</Term> was wrong.</p>

@@ -6,7 +6,9 @@ import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { money, num, pct, signedPct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { CACH, GAP, GIA, KHUNG, LENH, LENH_LA, SEED, SO_NGAY, THUONG, cham, ngay, nhieuNgay } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b41.css';
 
@@ -32,7 +34,7 @@ function DongKhung({ i, v, onInput }) {
 function ChiaLenh({ guess, play, keep, unlock, unlocked, read }) {
   const q = play?.q ?? CACH[guess], thu = play?.thu ?? [], dai = play?.dai, xem = play?.xem ?? [];
   const con = LENH - tong(q), moi = thu[thu.length - 1], daThu = thu.some((x) => bang(x, q));
-  const kq = useRef(null), sau = useRef(null);
+  const kq = useRef(null), sau = useRef(null), p = useTien(thu.length, 900);
   const dat = () => { keep({ q, thu: [...thu, q] }); setTimeout(() => { kq.current?.focus({ preventScroll: true }); kq.current?.scrollIntoView({ block: 'nearest' }); }, 0); };
   const nhieu = () => { keep({ dai: true, la: 'thuong', xem: ['thuong'] }); setTimeout(() => sau.current?.focus({ preventScroll: true }), 0); };
   const doi = (la) => { const x = [...new Set([...xem, la])]; keep({ la, xem: x }); if (x.includes('la') && x.includes('to')) unlock(); };
@@ -53,7 +55,7 @@ function ChiaLenh({ guess, play, keep, unlock, unlocked, read }) {
           <button type="button" class="btn led solid" disabled={con !== 0 || daThu} onClick={dat}>Mua theo cách này</button>
           <p class="hint b41-con" role="status">{con > 0 ? `Còn ${num(con)} nghìn cổ phiếu chưa chia.` : con < 0 ? `Bạn chia dư ${num(-con)} nghìn, hãy bớt lại.` : daThu ? 'Bạn đã thử cách này rồi, hãy đổi cách chia để thử tiếp.' : `Đã chia đủ ${num(LENH)} nghìn.`}</p>
         </div>
-        {moi && <KetNgay q={moi} thu={thu} guess={guess} r={kq} />}
+        {moi && <KetNgay q={moi} thu={thu} guess={guess} r={kq} p={p} />}
         {thu.length === 1 && <p class="hint">Giờ bạn đã biết giá của ngày hôm đó. Hãy thử thêm một cách chia khác trên đúng ngày này để so sánh.</p>}
         {thu.length >= 2 && !dai && <button type="button" class="btn led solid" onClick={nhieu}>Chạy {num(SO_NGAY)} ngày khác</button>}
       </div>
@@ -73,7 +75,7 @@ function ChiaLenh({ guess, play, keep, unlock, unlocked, read }) {
   );
 }
 
-function KetNgay({ q, thu, guess, r }) {
+function KetNgay({ q, thu, guess, r, p }) {
   const c = cham(HOM_NAY, q), mucY = [19_800, 20_000, 20_200, 20_400, 20_600, 20_800];
   const khop = c.khop.map((f, i) => (f === null ? null : { x: i + 1, y: f, big: q[i] >= 20 })).filter(Boolean);
   const lan = [...thu].reverse().filter((x, i, a) => a.findIndex((y) => bang(x, y)) === i);
@@ -87,7 +89,7 @@ function KetNgay({ q, thu, guess, r }) {
       <figure class="solo">
         <figcaption>Đường trắng là giá người khác mua bán ở năm khung giờ, chấm là giá bạn khớp, còn vạch vàng là VWAP cả ngày.</figcaption>
         <LineChart height={210} label={`Giá ở năm khung giờ: ${HOM_NAY.gia.map((g) => num(g)).join(', ')}. Bạn khớp trung bình ${num(c.tb)}, VWAP ${num(c.vwap)}.`}
-          series={[{ id: 'g', name: 'giá thị trường', tone: 'white', end: false, points: HOM_NAY.gia.map((g, i) => [i + 1, g]) }]} dots={khop} refs={[c.vwap]}
+          series={[{ id: 'g', name: 'giá thị trường', tone: 'white', end: false, points: HOM_NAY.gia.map((g, i) => [i + 1, g]) }]} dots={khop.filter((d) => d.x <= 1 + 4 * p)} den={p === 1 ? undefined : 1 + 4 * p} refs={[c.vwap]}
           tipX={(v) => <em>{KHUNG[v - 1]}{c.khop[v - 1] ? `, bạn khớp ${num(c.khop[v - 1])}` : ''}</em>}
           x={{ min: 1, max: 5, ticks: [1, 2, 3, 4, 5], fmt: (v) => String(v), label: 'Khung giờ' }} y={{ min: 19_800, max: 20_850, ticks: mucY, fmt: (v) => num(v) }} />
       </figure>
@@ -165,6 +167,7 @@ export default function Bai41() {
         say: (g) => ({ dau: 'dồn hết vào khung giờ đầu', deu: 'chia đều cho năm khung giờ', kl: 'chia theo khối lượng', cuoi: 'dồn hết vào khung giờ cuối' })[g],
       }}
       sim={(p) => <ChiaLenh {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{

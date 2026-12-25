@@ -34,3 +34,13 @@ test('b07: ván chơi do bài ghi ra thì đọc lại được', () => {
   assert.ok(ND.kiemVan({ den: 2, giao: [] })); assert.ok(ND.kiemVan({ den: 9, giao: Array(7).fill({ n: 'lai', c: true }), luat: ['dat', 'chot'] }));
   assert.ok(!ND.kiemVan({ den: 1 })); assert.ok(!ND.kiemVan({ giao: [{ n: 'x', c: true }] }));
 });
+test('b07: cảnh giải thích: cuối mỗi bước thư nằm đúng khay của luật, luật cuối đúng cả tám', async () => {
+  const { GIAY, khung, THEO } = await import('./canh.js');
+  let t = 0;
+  THEO.forEach((id, i) => {
+    t += GIAY[i]; const k = khung(t), l = LUAT.find((x) => x.id === id);
+    assert.deepEqual(k.thu.map((e) => e.o), THU.map((e) => (l.xep(e) === 'lenh' ? 1 : -1)));
+    assert.deepEqual(k.thu.filter((e) => e.nham).map((e) => e.id), saiCua(id)); assert.ok(k.cham); assert.equal(k.sai, saiCua(id).length);
+  });
+  assert.equal(khung(t).sai, 0);
+});

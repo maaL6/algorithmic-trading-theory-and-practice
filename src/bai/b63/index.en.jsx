@@ -6,6 +6,7 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { OMa } from '../../py/o-ma.jsx';
 import { num, signed } from '../../core/format.js';
 import { BIEN, chayBuoi, DUT, GIA_NAY, KIEM, LOI_GIAI, MAU, N, NAM_DONG, nhich, NHAT_KY, NHICH, SAN, SO, TRAN, VO_LY } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b63.css';
 
@@ -134,6 +135,7 @@ export default function Lesson63() {
         say: (g) => NOI[g],
       }}
       sim={(p) => <TrucMay {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

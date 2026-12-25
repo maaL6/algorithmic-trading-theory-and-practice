@@ -4,6 +4,7 @@ import { Page, Rich, Term } from '../../ui/bits.jsx';
 import { Segments } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { cho, LUAT, saiCua, THU } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b07.css';
 
@@ -126,6 +127,7 @@ export default function Lesson07() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <HopThu {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

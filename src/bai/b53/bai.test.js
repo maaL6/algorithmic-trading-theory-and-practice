@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BAN_DAU, DIEM, HAN, KHOI, MOI_BAN, chayPhien, ghep, namPhien, xacSuatLech } from './mo-phong.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 const gan = (a, b, s) => assert.ok(Math.abs(a - b) <= s, `${a} khác ${b}`);
@@ -51,4 +52,12 @@ test('b53: ghép bốn khối', () => {
 test('b53: ván đang chơi', () => {
   assert.ok(ND.kiemVan({ phien: 3, tram: true, p: 95, cach: 'doc', thuDoc: true, ghep: 'sp-p', nop: ['ssss', 'sssp'] }));
   assert.ok(!ND.kiemVan({ ghep: 'xxxx' }) && !ND.kiemVan({ p: 50 }) && !ND.kiemVan({ la: 1 }));
+});
+
+test('b53: cảnh kể đúng phiên đầu, tin thì lệch, đọc tài khoản thì về 0', () => {
+  const [a, b, c] = [6, 10.5, 16.5].map(C.khung);
+  assert.deepEqual([a.nghi, a.that, chayPhien(0).sau[0]], [0, 1, 1]);
+  assert.deepEqual([b.nghi, b.that], [0, chayPhien(0).cuoi]); assert.notEqual(b.that, 0);
+  assert.deepEqual([c.nghi, c.that, chayPhien(0, 0.9, 'doc').cuoi], [0, 0, 0]);
+  assert.equal(C.LECH, 77); assert.equal(namPhien(0.9, 'doc').lech, 0);
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { cacKy, canMua, dapAn, DAY, DIEU_KIEN, ketQua, kyGia, LUC, MA, PE_BQ, phanDaVao, PHI_HD, QUY, SO_HD, SO_KY, theoThiTruong, tomTat, truot, VON } from './mo-phong.js';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import ND from './noi-dung.js';
+import { DOT, GIAY, khung, VAO } from './canh.js';
 
 const gan = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} khác ${b}`);
 const luat = (id) => DIEU_KIEN.find((k) => k.id === id);
@@ -54,4 +55,12 @@ test('b19: số trong câu vận dụng', () => {
 test('b19: ván chơi lưu lại được và rác bị từ chối', () => {
   assert.ok(ND.kiemVan({ dau: { nui: 'dat', rung: 'gtgd' }, nop: true, lan: ['som', 'baocao'], g: 0.55, ho: 'co', xemHo: 'khong' }));
   for (const x of [{ dau: { x: 'dat' } }, { dau: { nui: 'gi' } }, { lan: ['mai'] }, { g: 2 }, { ho: 1 }]) assert.ok(!ND.kiemVan(x));
+});
+
+test('b19: cảnh giải thích lấy đúng số của mô phỏng', () => {
+  assert.deepEqual(DOT.map((d) => d.sai), [3, 1, 0]);
+  for (const d of DOT) gan(d.o.reduce((a, x) => a + x) / d.o.length, ketQua(d.id).tb);
+  for (const v of VAO) gan(v.gia + v.con, DAY * 100);
+  const cuoi = khung(GIAY.reduce((a, b) => a + b));
+  assert.ok(cuoi.hang.flat().every((x) => x === 1));
 });

@@ -4,6 +4,7 @@ import { loadPyodide } from 'pyodide';
 import { KHUNG_PY, tenThieu } from '../../py/may.js';
 import { BIEN, chayBuoi, DUT, GIA_NAY, KIEM, LOI_GIAI, MAU, N, NAM_DONG, NHAT_KY, NHICH, SAN, TRAN, VO_LY } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 let chayPy;
 before(async () => { chayPy = (await loadPyodide()).runPython(KHUNG_PY); });
@@ -65,4 +66,12 @@ test('b63: code giống nhau ở hai bản, nháp cũ dùng tên cũ thì bắt 
   // Phần lệnh, không tính docstring và ghi chú, không có chữ nào ngoài ASCII.
   const lenh = (s) => s.replace(/"""[\s\S]*?"""/g, '').replace(/#.*$/gm, '');
   for (const s of [MAU, LOI_GIAI]) assert.ok(/^[\x20-\x7e\n]*$/.test(lenh(s)));
+});
+
+const cuoiBuoc = () => CANH.GIAY.map((_, i) => CANH.khung(CANH.GIAY.slice(0, i + 1).reduce((a, b) => a + b)));
+test('b63: cảnh khớp mô phỏng', () => {
+  const [a, b, c] = cuoiBuoc();
+  assert.ok(a.hien.every(Boolean) && !CANH.khung(0).hien.some(Boolean)); assert.equal(b.cu, TRAN); assert.equal(b.cach, BIEN); assert.equal(CANH.TOI_DA, BIEN / N);
+  assert.deepEqual(c.cot, NAM_DONG.map((d) => d.doi)); assert.equal(CANH.SO_SAI, 4); assert.equal(CANH.LON.doi, 0.65);
+  for (const d of CANH.DONG) assert.equal(Math.abs(d.doi) > CANH.TOI_DA, d.sai, 'cột vượt vạch đúng ở những dòng có dấu ✕');
 });

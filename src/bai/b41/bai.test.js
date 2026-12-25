@@ -69,3 +69,10 @@ test('Ván chơi dở', () => {
   assert.ok(ND.kiemVan({ q: CACH.deu, thu: [CACH.dau, CACH.deu], dai: true, la: 'to', xem: ['thuong', 'la', 'to'] }));
   assert.ok(!ND.kiemVan({ q: [1, 2] }) && !ND.kiemVan({ thu: [[1, 2, 3, 4, 5]] }));
 });
+
+test('Cảnh: mức đẩy giá và trung bình 1.000 ngày là của mô phỏng', async () => {
+  const C = await import('./canh.js'), [a, b, c] = C.GIAY, cuoi = C.khung(a + b + c), t = nhieuNgay(CACH);
+  gan(C.khung(a).day[0], giaKhop(GIA, 60, 190) - GIA, 1e-6);
+  for (const v of C.khung(a + b).day) gan(v, giaKhop(GIA, 19, 190) - GIA, 1e-6); // chia theo khối lượng thì khung nào cũng bị đẩy như nhau
+  for (const d of cuoi.dong) { gan(d.cham, t[d.c].tb, 1e-12); gan(C.motNgay[d.c], cham(ngay(SEED), CACH[d.c]).soV, 1e-12); }
+});

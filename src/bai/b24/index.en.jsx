@@ -6,6 +6,7 @@ import { LineChart } from '../../ui/chart.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { E_BOT, GIA, KHOE, LAP, PHI, PHIEN, PHUT, SAU_PHIEU, SEED, SO_MO, VON, chay, chamMuc, coIt, haiTheGioi, hoa, matKhi, thi } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b24.css';
 
@@ -177,6 +178,7 @@ export default function Lesson24() {
         say: (g) => LAM[g],
       }}
       sim={(p) => <PhongTin {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

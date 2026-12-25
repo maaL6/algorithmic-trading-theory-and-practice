@@ -6,6 +6,8 @@ import { Bars, XepThe } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { BANG, DAO, DUNG, LECH, MOC, NGUOC, PHI, SEED, SO_TT, THE, congDon, quanSat, tb, tienLuat } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien, useTron } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b25.css';
 
@@ -27,6 +29,8 @@ const ghiSau = (tin, k) => { const m = MOC.filter((_, i) => tin[i] === k); retur
 function DuLieu({ guess, play, keep }) {
   const tin = play.tin ?? '', b = tin.length, xong = b === 4, i = Math.min(b, 3), n = MOC[i], kq = useRef(null);
   const d = useMemo(() => quanSat(SEED, -LECH), []);
+  // Mở thêm dữ liệu thì đường trung bình chạy tiếp từ mốc cũ, và các thanh ở phần kết dài dần ra.
+  const denN = Math.exp(useTron(Math.log(n), b, 900)), p = useTien(b, 900);
   const m = tb(d, n), tang = d.slice(0, n).filter((x) => x > 0).length, truoc = tin[b - 1];
   const chon = (k) => { keep({ ...play, tin: tin + k }); if (b === 3) setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
   const doi = [...tin].filter((x, j) => j && x !== tin[j - 1]).length;
@@ -40,7 +44,7 @@ function DuLieu({ guess, play, keep }) {
       <figure class="solo">
         <figcaption>Kết quả trung bình khi cộng dồn thêm từng lần. Vạch vàng là 0.</figcaption>
         <LineChart height={220} label={`Sau ${n} lần, trung bình là ${signed(m, 1)}%.`} refs={[0]}
-          series={[{ id: 'tb', name: 'trung bình', tone: 'white', points: congDon(d, n) }]} tipX={(x) => <em>{num(x)} lần</em>}
+          series={[{ id: 'tb', name: 'trung bình', tone: 'white', points: congDon(d, n) }]} den={denN < n - 0.5 ? denN : undefined} tipX={(x) => <em>{num(x)} lần</em>}
           x={{ min: 3, max: 500, log: true, ticks: [5, 20, 100, 500], fmt: num, label: 'Số lần đã xem' }}
           y={{ min: -2.4, max: 6, ticks: [-2, 0, 2, 4, 6], fmt: (x) => `${signed(x, 0)}%`, tip: (x) => `${signed(x, 1)}%` }} />
       </figure>
@@ -59,10 +63,10 @@ function DuLieu({ guess, play, keep }) {
           <p><b>Sự thật ở thị trường này: sau năm phiên tăng, giá quay đầu, trung bình −{num(LECH, 1)}%.</b> {doi ? `Bạn đã đổi ý ${doi === 1 ? 'một lần, và kết luận nào' : `${doi} lần, và lần nào`} cũng có sẵn một câu chuyện tâm lý nghe rất có lý.` : tin[0] === 'h' ? 'Bạn giữ một kết luận từ đầu tới cuối, dù 20 lần đầu cho thấy điều ngược lại.' : 'Bạn giữ một kết luận từ đầu tới cuối, dù số liệu về sau đã đổi hướng.'}</p>
           <p class="b25-cach-nho">{PHIEU[guess]}</p>
           <p class="b25-cach-nho">Giả sử bạn chốt luật theo một trong hai kết luận rồi chạy 100 lần, mỗi lần 100 triệu đồng. Trung bình bạn sẽ lãi hoặc lỗ:</p>
-          <Bars label="Tiền lãi hoặc lỗ theo từng luật" max={100} fmt={(v) => `${signed(v)} triệu`} rows={['q', 'h'].map((k) => ({ id: k, ten: k === 'q' ? 'Mua theo đà' : 'Bán ngược đà', note: ghiSau(tin, k), v: tienLuat(k), tone: tienLuat(k) > 0 ? 'up' : 'down' }))} />
+          <Bars label="Tiền lãi hoặc lỗ theo từng luật" max={100} tien={p} fmt={(v) => `${signed(v)} triệu`} rows={['q', 'h'].map((k) => ({ id: k, ten: k === 'q' ? 'Mua theo đà' : 'Bán ngược đà', note: ghiSau(tin, k), v: tienLuat(k), tone: tienLuat(k) > 0 ? 'up' : 'down' }))} />
           <p class="hint">Luật đúng hướng thì mỗi lần được {num(LECH, 1)}%, trừ {num(PHI, 2)}% thuế và phí cho một <Term k="vonggiaodich">round trip</Term> (<Page n="32" />) còn {num(LECH - PHI, 2)}%. Luật sai hướng thì mất cả hai khoản. Bài này coi như bạn được bán trước rồi mua lại sau, còn ngoài đời thì cổ phiếu Việt Nam chưa làm vậy được.</p>
           <p class="b25-cach-nho">Web chọn sẵn thị trường này vì 20 lần đầu của nó chỉ sai hướng. Chuyện đó có hiếm không? Đây là {num(SO_TT)} thị trường tạo ngẫu nhiên, một nửa còn tăng tiếp, một nửa quay đầu. Tỷ lệ thị trường cho kết luận sai:</p>
-          <Bars label="Tỷ lệ thị trường cho kết luận sai" max={0.5} fmt={(v) => pct(v, v < 0.01 ? 1 : 0)} rows={MOC.map((x) => ({ id: x, ten: `Xem ${num(x)} lần`, v: NGUOC[x] / SO_TT, tone: 'white' }))} />
+          <Bars label="Tỷ lệ thị trường cho kết luận sai" max={0.5} tien={p} fmt={(v) => pct(v, v < 0.01 ? 1 : 0)} rows={MOC.map((x) => ({ id: x, ten: `Xem ${num(x)} lần`, v: NGUOC[x] / SO_TT, tone: 'white' }))} />
           <p class="hint">Mức tăng giảm trung bình {num(LECH, 1)}% và dao động {DAO}% là số giả định.</p>
         </div>
       )}
@@ -145,6 +149,7 @@ export default function Bai25() {
         say: (g) => LAM[g],
       }}
       sim={(p) => <Phong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

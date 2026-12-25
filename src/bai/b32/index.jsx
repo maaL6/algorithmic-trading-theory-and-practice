@@ -6,7 +6,9 @@ import { LineChart } from '../../ui/chart.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { money, num, pct, signed, signedPct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { BAO_CAO_2, COC, DIEM, DONG, HOP_DONG, LAI_AO, LAI_NAM, LAI_VONG, LOI, NHIEU_NAM, PHI, PHIEN, RUNG, SO_BO, TRUOT, motVongTB, namTheo, quetSo, suaLoi, taiKhoan } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b32.css';
 
@@ -24,21 +26,21 @@ const DONG_LOI = {
 const Q = [{ v: 1, ten: '1 hợp đồng' }, { v: 100, ten: '100' }, { v: 500, ten: '500' }];
 const lay = (p) => ({ phi: p.phi, truot: p.truot, nhin: p.nhin, khop: p.khop, thanh: p.thanh, toc: p.toc, q: p.q });
 
-function DoThi({ dau, nay, tenDau, cao, tran }) {
+function DoThi({ dau, nay, tenDau, cao, tran, den }) {
   const cham = (a) => a.map((v, i) => [i, v]), cuoi = nay[nay.length - 1], buoc = tran > 200 ? 50 : 25;
   return (
-    <LineChart height={cao} label={`Tài khoản bắt đầu từ 100, cuối năm còn ${num(cuoi, 1)}. Theo ${tenDau} thì còn ${num(dau[dau.length - 1], 1)}.`}
+    <LineChart den={den} height={cao} label={`Tài khoản bắt đầu từ 100, cuối năm còn ${num(cuoi, 1)}. Theo ${tenDau} thì còn ${num(dau[dau.length - 1], 1)}.`}
       series={[{ id: 'nay', name: 'sau khi tính', tone: mau(cuoi - 100), points: cham(nay) }, { id: 'dau', name: tenDau, tone: 'dash', points: cham(dau) }]} tipX={(v) => <em>Phiên {num(v)}</em>}
       x={{ min: 0, max: PHIEN, ticks: [0, 125, 250], fmt: (v) => num(v), label: 'Phiên' }}
       y={{ min: 0, max: tran, ticks: Array.from({ length: Math.floor(tran / (buoc * 2)) + 1 }, (_, i) => i * buoc * 2), fmt: (v) => num(v), tip: (v) => num(v, 1) }} refs={[100]} />
   );
 }
-function MotVong({ c }) {
+function MotVong({ c, moc }) {
   const { khoan, con } = motVongTB(c);
   return (
     <figure class="solo">
       <figcaption>Lãi lỗ trung bình của một round trip, tính bằng <Term k="diem">điểm</Term>. Một điểm là 100.000 đồng.</figcaption>
-      <Bars label="Các khoản lãi lỗ trong một round trip, tính bằng điểm" fmt={(v) => signed(v, 2)} max={2.5} rows={[...khoan.map((k) => ({ id: k.id, ten: TEN[k.id], v: k.v, tone: mau(k.v) })), { id: 'con', ten: 'Còn lại', note: `${signed(Math.round(con * DONG / 100) * 100)} đồng`, v: con, tone: mau(con) }]} />
+      <Bars label="Các khoản lãi lỗ trong một round trip, tính bằng điểm" fmt={(v) => signed(v, 2)} tien={moc} max={2.5} rows={[...khoan.map((k) => ({ id: k.id, ten: TEN[k.id], v: k.v, tone: mau(k.v) })), { id: 'con', ten: 'Còn lại', note: `${signed(Math.round(con * DONG / 100) * 100)} đồng`, v: con, tone: mau(con) }]} />
     </figure>
   );
 }
@@ -46,7 +48,7 @@ function MotVong({ c }) {
 const MOI = { chang: 1, phi: false, truot: false, nhin: false, khop: false, thanh: false, toc: false, q: 1, mau: 'coc', dau: null, xong: false, chamPhi: false };
 function SuaBaoCao({ guess, play, keep, unlock, unlocked, read }) {
   const p = { ...MOI, ...play }, c = lay(p), hop = p.mau === 'hop' && p.chang === 1, von = hop ? HOP_DONG : COC;
-  const dauBang = useRef(null);
+  const dauBang = useRef(null), chay = useTien(p.dau, 900); // chọn dòng để sửa xong thì hai hình chạy dần ra
   const goc = p.chang === 1 ? { ...MOI, q: 1 } : BAO_CAO_2;
   const nay = useMemo(() => taiKhoan(c, von), [JSON.stringify(c), von]), dau = useMemo(() => taiKhoan(goc, von), [p.chang, von]);
   const { con } = motVongTB(c), nam = Math.max(-1, namTheo(con, von)), namGoc = namTheo(motVongTB(goc).con, von);
@@ -87,7 +89,7 @@ function SuaBaoCao({ guess, play, keep, unlock, unlocked, read }) {
           <>
             <figure class="solo">
               <figcaption>Tài khoản bắt đầu từ 100 (vạch vàng). Đường đứt là {p.chang === 1 ? 'báo cáo ban đầu' : 'báo cáo của trợ lý'}.</figcaption>
-              <DoThi dau={dau} nay={nay} tenDau="báo cáo" cao={p.chang === 1 ? 210 : 220} tran={p.chang === 1 ? 150 : Math.max(250, Math.ceil(Math.max(...nay) / 50) * 50)} />
+              <DoThi den={chay === 1 ? undefined : chay * PHIEN} dau={dau} nay={nay} tenDau="báo cáo" cao={p.chang === 1 ? 210 : 220} tran={p.chang === 1 ? 150 : Math.max(250, Math.ceil(Math.max(...nay) / 50) * 50)} />
             </figure>
             {p.chang === 1 && (
               <>
@@ -102,7 +104,7 @@ function SuaBaoCao({ guess, play, keep, unlock, unlocked, read }) {
                       : <p><b>Slippage còn tốn gấp đôi phí.</b> <Term k="lenhthitruong">Market order</Term> thường khớp ở giá xấu hơn giá bạn nhìn thấy. Sách ước tính mỗi round trip mất {num(TRUOT, 1)} điểm (<span class="b32-tr">tr. 112</span>), cộng cả năm là {money(TRUOT * DONG * PHIEN)}. Còn khi chỉ trừ phí, kết quả là −5%, {guess === 'am5' ? 'đúng như bạn đoán' : `trong khi bạn đoán ${DOAN[guess]}`}.</p>}
                   </div>
                 )}
-                <MotVong c={c} />
+                <MotVong c={c} moc={chay} />
                 {p.truot && (
                   <>
                     <div class="controls"><Segments label="Tính phần trăm trên số tiền nào?" value={p.mau} onChange={(v) => dat({ mau: v })} options={[{ v: 'coc', ten: 'Margin 28 triệu' }, { v: 'hop', ten: 'Hợp đồng 140 triệu' }]} /></div>
@@ -127,7 +129,7 @@ function SuaBaoCao({ guess, play, keep, unlock, unlocked, read }) {
                 </div>
                 {p.xong && <div class="controls"><Segments label="Chạy bao nhiêu hợp đồng một lúc?" value={p.q} onChange={(v) => dat({ q: v })} options={Q} /></div>}
                 {p.xong && <p class="hint">{p.q === 1 ? 'Với 1 hợp đồng thì có quên order book, kết quả cũng không sai đi.' : `Mua ${p.q} hợp đồng cùng lúc thì phải khớp qua ${Math.ceil(p.q / 30)} mức giá, nên mỗi round trip mất thêm ${num(2 * quetSo(p.q), 2)} điểm.`}</p>}
-                <MotVong c={c} />
+                <MotVong c={c} moc={chay} />
               </>
             )}
           </>
@@ -167,6 +169,7 @@ export default function Bai32() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <SuaBaoCao {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} Phép tính là 0,12% × 250 phiên = 30% tiền margin, nhiều hơn 25% lãi gộp (<Page n="111" />). Đây là cộng đơn giản, còn nếu giảm khối lượng dần theo vốn thì phí lấy khoảng 26%.</p>

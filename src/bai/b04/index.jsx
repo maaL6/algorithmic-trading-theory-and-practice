@@ -3,7 +3,9 @@ import { LessonShell } from '../../ui/lesson-shell.jsx';
 import { HienNay, Page, Stat, TableView, Term } from '../../ui/bits.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { DOI, HAN, haiNam, HET, KIEU, tinh, TOT, VIEC } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b04.css';
 
@@ -35,7 +37,7 @@ const namHai = (r, h) => (r.coKho && r.coSo
     : r.coSo ? `Log lệnh cho biết nó lỗ ở đâu, nhưng bạn không có dữ liệu cũ để backtest bản mới. Bạn phải dựng database rồi mới sửa được, mất tất cả ${h.sua} tuần.`
       : `Bạn không có log lệnh để biết nó lỗ ở đâu, cũng không có dữ liệu cũ để backtest bản mới. Bạn phải làm cả hai rồi mới sửa được, mất tất cả ${h.sua} tuần.`);
 
-function KetQua({ thuTu, kieu }) {
+function KetQua({ thuTu, kieu, p }) {
   const r = tinh(thuTu, kieu), h = haiNam(r, kieu), rt = tinh(TOT[kieu], kieu), ht = haiNam(rt, kieu);
   const bang = Math.abs(ht.tien - h.tien) < 0.05;
   return (
@@ -48,7 +50,7 @@ function KetQua({ thuTu, kieu }) {
       </div>
       <figure class="solo">
         <figcaption>Lãi lỗ cộng dồn trong hai năm, tính bằng triệu đồng. Số liệu mô phỏng.</figcaption>
-        <LineChart height={250} label={`Lãi lỗ cộng dồn hai năm. Cách của bạn: ${trieu(h.tien)}. Làm thuật toán trước, đủ việc: ${trieu(ht.tien)}.`}
+        <LineChart height={250} den={p === 1 ? undefined : p * HET} label={`Lãi lỗ cộng dồn hai năm. Cách của bạn: ${trieu(h.tien)}. Làm thuật toán trước, đủ việc: ${trieu(ht.tien)}.`}
           series={[{ id: 'ban', name: 'Cách của bạn', tone: 'white', points: h.duong }, ...(bang ? [] : [{ id: 'tot', name: 'Thuật toán trước, đủ việc', tone: 'dash', points: ht.duong }])]}
           tipX={(v) => <em>Tuần {num(v)}</em>} marks={[{ x: DOI, label: 'thị trường đổi' }]} refs={[0]}
           x={{ min: 0, max: HET, ticks: [0, 26, 52, 78, 104], fmt: (v) => num(v), label: 'Tuần' }}
@@ -66,7 +68,7 @@ function KetQua({ thuTu, kieu }) {
 function Xuong({ guess, play, keep, unlock, unlocked, read }) {
   const xong = play?.xong ?? [], n = xong.length;
   const dang = play?.dang ?? (n === 0 ? PHIEU[guess] : null);
-  const dauVan = useRef(null), ketQua = useRef(null);
+  const dauVan = useRef(null), ketQua = useRef(null), p = useTien(n, 900);
   const toi = (ref) => setTimeout(() => { ref.current?.focus({ preventScroll: true }); ref.current?.scrollIntoView({ block: 'start' }); }, 0);
   const choi = dang !== null, i = choi ? n : n - 1, kieu = kieuVan(i), thuTu = choi ? dang : xong[i];
   const r = tinh(thuTu, kieu), K = KIEU[kieu];
@@ -112,7 +114,7 @@ function Xuong({ guess, play, keep, unlock, unlocked, read }) {
         )}
         {!choi && (
           <section ref={ketQua} tabIndex={-1} aria-label="Hai năm sau">
-            <KetQua thuTu={thuTu} kieu={kieu} />
+            <KetQua thuTu={thuTu} kieu={kieu} p={p} />
             {n > 1 && <TableView title={`Bảng ${n} lượt đã chơi`} head={['Lượt', 'Thuật toán', 'Chạy sau tuần', 'Sau hai năm']} rows={xong.map((x, j) => { const q = tinh(x, kieuVan(j)); return [num(j + 1), KIEU[kieuVan(j)].ten, num(q.tong), trieu(haiNam(q, kieuVan(j)).tien)]; })} />}
             <div class="actions" style={{ marginTop: '16px' }}>
               {n >= 2 && <button type="button" class="btn led solid" onClick={read}>Xem giải thích</button>}
@@ -154,6 +156,7 @@ export default function Bai04() {
         say: (g) => ({ api: 'nối API trước', kho: 'dựng database trước', tt: 'định hình thuật toán trước', deu: 'làm song song cả năm việc' })[g],
       }}
       sim={(p) => <Xuong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{DAU[g]} Sách xếp thuật toán lên đầu vì mọi phần còn lại đều phải làm theo nó (<Page n="12" />). Chẳng hạn, thuật toán phái sinh cần từng lần khớp lệnh của một hợp đồng, còn thuật toán cổ phiếu cần báo cáo tài chính nhiều năm.</p>

@@ -7,3 +7,5 @@
 .b50-viec { display: grid; gap: 4px; }
 .b50-viec li { display: grid; grid-template-columns: 1.5em 1fr; }
 @media (max-width: 760px) { .b50-nut { grid-template-columns: 1fr; } }
+.board .b50-mo { fill: #6d7579; }
+.board .b50-chu { stroke: #000; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }

@@ -5,7 +5,10 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { num } from '../../core/format.js';
+import { em, giua, useTien } from '../../core/nhip.js';
+import { cho } from './canh.js';
 import { BANG, banKhop, biChe, catLoBat, doTruot, GIA_DINH, gop, LENH, lechXa, saiSo, SO_BAN, SO_LENH, TRUOT } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b48.css';
 
@@ -45,7 +48,10 @@ function BangThat({ guess, dong, keep }) {
 function HinhGop({ w, g, c }) {
   const [ref, wd] = useWidth(), W = Math.max(wd, 260), H = 280, m = { l: 62, r: 14, t: 14, b: 38 };
   const x = (t) => m.l + (t / 2) * (W - m.l - m.r), y = (v) => m.t + ((1082.75 - v) / 1.5) * (H - m.t - m.b);
-  const d = gop(w), lay = (ds) => ds.map((q, i) => `${i ? 'L' : 'M'}${x(q.t).toFixed(1)} ${y(q.gia).toFixed(1)}`).join('');
+  // Đổi cửa sổ gộp thì từng lần khớp trượt từ dòng cũ sang dòng mới của nó.
+  const p = em(useTien(w, 700)), luot = useRef({ w, tu: w });
+  if (luot.current.w !== w) luot.current = { w, tu: luot.current.w };
+  const cu = cho[luot.current.tu], d = p === 1 ? gop(w) : cho[w].map((q, i) => ({ t: giua(cu[i].t, q.t, p), gia: giua(cu[i].gia, q.gia, p) })), lay = (ds) => ds.map((q, i) => `${i ? 'L' : 'M'}${x(q.t).toFixed(1)} ${y(q.gia).toFixed(1)}`).join('');
   return (
     <div class="chart" ref={ref}>
       {wd > 0 && (
@@ -55,7 +61,7 @@ function HinhGop({ w, g, c }) {
           <line class="ref" x1={m.l} x2={W - m.r} y1={y(g)} y2={y(g)} /><line class="ref" x1={m.l} x2={W - m.r} y1={y(c)} y2={y(c)} />
           <text class="mark-label b48-chu" x={m.l + 4} y={y(g) - 6}>Bán {g1(g)}</text><text class="mark-label b48-chu" x={x(1)} y={y(c) + 16} text-anchor="middle">Stop-loss {g1(c)}</text>
           <path class="b48-that" d={lay(BANG)} />{BANG.map((q) => <circle key={q.id} class="b48-cham" cx={x(q.t)} cy={y(q.gia)} r="3.5" />)}
-          <path class="line white" d={lay(d)} />{d.map((q) => <circle key={q.t} class="dot white" cx={x(q.t)} cy={y(q.gia)} r="7" />)}
+          <path class="line white" d={lay(d)} />{d.map((q, i) => <circle key={i} class="dot white" cx={x(q.t)} cy={y(q.gia)} r="7" />)}
         </svg>
       )}
     </div>
@@ -187,6 +193,7 @@ export default function Bai48() {
         say: (g) => ({ 'ghi-sai': 'công ty chứng khoán ghi nhầm', 'bi-che': 'dữ liệu giá nhận được bị thiếu', 'dong-ho': 'đồng hồ hai bên lệch nhau', 'thao-tung': 'có người thao túng giá' })[g],
       }}
       sim={(x) => <Choi {...x} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO[g]} Nguyên nhân là <Term k="goptick">gộp tick</Term>: mọi lần khớp trong khoảng 2 giây được cộng lại thành một dòng (<Page n="187–188" />).</p>

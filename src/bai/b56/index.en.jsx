@@ -6,7 +6,9 @@ import { LineChart } from '../../ui/chart.jsx';
 import { OMa } from '../../py/o-ma.jsx';
 import { chayPython } from '../../py/may.js';
 import { num, signed } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { DO, DUNG, GIA, KIEM, LOI_GIAI, MAT, MAU, NHIP, chayBot, docDo, taiKhoan, tomTat } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b56.css';
 
@@ -36,7 +38,7 @@ const CHUYEN = {
 function PhatLai({ toi, keep, guess, dat }) {
   const n = Math.min(toi, 119), xa = toi > 21, gia = toi ? GIA[Math.min(toi, NHIP) - 1] : null;
   const tk = taiKhoan(GOC.lenh)[toi], dau = xa ? 21 : 1;
-  const ke = DUNG.find((d) => d > toi);
+  const ke = DUNG.find((d) => d > toi), p = useTien(toi, 900), truoc = DUNG[DUNG.indexOf(toi) - 1] ?? dau; // đường chạy tiếp từ chỗ dừng trước
   const day = (ds, het) => ds.slice(dau - 1, het).map((v, i) => [dau + i, v]);
   return (
     <div class="board">
@@ -45,7 +47,7 @@ function PhatLai({ toi, keep, guess, dat }) {
         <>
           <figure>
             <figcaption>VN30 futures price (solid line) and the average the bot works out (dotted line), in points.</figcaption>
-            <LineChart height={220} label={toi ? `Step ${toi}: price ${num(gia, 1)}${toi < 120 ? `, the bot’s average ${num(GOC.tb[n - 1], 1)}` : ', the bot has hung'}.` : 'The bot isn’t running yet.'}
+            <LineChart height={220} den={p === 1 ? undefined : giua(truoc, toi, p)} label={toi ? `Step ${toi}: price ${num(gia, 1)}${toi < 120 ? `, the bot’s average ${num(GOC.tb[n - 1], 1)}` : ', the bot has hung'}.` : 'The bot isn’t running yet.'}
               series={toi ? [{ id: 'gia', name: 'price', tone: 'white', points: day(GIA, toi) }, { id: 'tb', name: 'bot’s average', tone: 'dash', points: day(GOC.tb, n) }] : []}
               marks={toi >= 120 ? [{ x: 120, label: 'network drops' }] : []} tipX={(v) => <em>Step {num(v)}</em>}
               x={xa ? { min: 21, max: NHIP, ticks: [21, 100, 200, 300], fmt: (v) => num(v), label: 'Step' } : { min: 0, max: 25, ticks: [0, 5, 10, 15, 20, 25], fmt: (v) => num(v), label: 'Step' }}
@@ -166,6 +168,7 @@ export default function Bai56() {
         say: (g) => TEN_DONG[g],
       }}
       sim={(p) => <SuaBot {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

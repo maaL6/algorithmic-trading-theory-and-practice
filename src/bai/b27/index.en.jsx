@@ -8,6 +8,7 @@ import { useBan } from '../../ban/ban.jsx';
 import { chayBan, GIA_THUYET, HAT } from '../../sim/ban.js';
 import { money, num, signed } from '../../core/format.js';
 import { BANG, BANG_DUNG, bangSau, cham, demNhieuBang, gio, haiKetQua, LOI, LUAT_MAY, LUOT, matPhut7, mayLoc, mayTo, NGUON_HAI, noiHai, SAN, SO_BANG, THAM_CHIEU, TRAN } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b27.css';
 
@@ -197,6 +198,7 @@ export default function Bai27() {
         say: (g) => `it ${DAY[g]}`,
       }}
       sim={(p) => <DonBang {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

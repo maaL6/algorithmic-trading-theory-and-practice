@@ -8,7 +8,9 @@ import { ChayBuoc } from '../../ban/ban.jsx';
 import { OMa } from '../../py/o-ma.jsx';
 import { chayPython } from '../../py/may.js';
 import { num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { CHO, DO, KIEM, LOI_GIAI, LUAT, MAU, NHIEU_LENH, NHIP, SO_LENH, cham, chiCham, docDo, giaThat, lenhCua } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b33.css';
 
@@ -42,7 +44,7 @@ function KhopLenh({ guess, play, keep, unlock, unlocked, read }) {
   const p = { lenh: 0, mo: false, dem: false, chang: 1, cho: 'vang', ...play };
   const ds = useMemo(() => lenhCua('vang'), []), chi = useMemo(() => chiCham(ds), [ds]), o = chi[p.lenh];
   const mua = chi.filter((x) => x.that).length, c = cham(ds, LUAT.cham), t = cham(ds, LUAT.that);
-  const [dangDo, setDangDo] = useState(false);
+  const [dangDo, setDangDo] = useState(false), moDan = useTien(p.mo, 900);
   const dau = useRef(null), kq = useRef(null), ma = useRef(play?.ma ?? MAU);
   const toi = (ref) => setTimeout(() => { ref.current?.focus({ preventScroll: true }); ref.current?.scrollIntoView({ block: 'start' }); }, 0);
 
@@ -78,7 +80,7 @@ function KhopLenh({ guess, play, keep, unlock, unlocked, read }) {
               <>
                 <figure class="solo">
                   <figcaption>At exactly {num(X)} VND, in lots of 100 shares</figcaption>
-                  <Bars label="Queue and traded volume" fmt={(v) => num(v)} max={CHO.vang.cho} rows={[{ id: 'truoc', ten: 'Waiting ahead of you', v: o.truoc }, { id: 'khop', ten: 'Traded at this price', v: o.taiX }]} />
+                  <Bars label="Queue and traded volume" fmt={(v) => num(v)} tien={moDan} max={CHO.vang.cho} rows={[{ id: 'truoc', ten: 'Waiting ahead of you', v: o.truoc }, { id: 'khop', ten: 'Traded at this price', v: o.taiX }]} />
                 </figure>
                 <p class="verdict" aria-live="polite"><b>{o.that ? 'Your turn came, so this fill is real.' : `Your turn never came. When the price turned back up, ${num(o.truoc - o.taiX)} lots were still ahead of you.`}</b> Your report says you bought and are now {o.cuoi > 0 ? `up ${num(o.cuoi * CHO.vang.buoc)} VND a share` : o.cuoi < 0 ? `down ${num(-o.cuoi * CHO.vang.buoc)} VND a share` : 'breaking even'}.</p>
                 <button type="button" class="btn led solid" onClick={() => { keep({ dem: true }); toi(dau); }}>Count all {num(SO_LENH)} orders</button>
@@ -168,6 +170,7 @@ export default function Lesson33() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <KhopLenh {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} In the simulation the price only touched your order 161 times, and you got the stock once. At the same price, the earliest order is filled first. With just 50 lots ahead of you on average, you’d get about {NHIEU_LENH.choNgan} in 100.</p>

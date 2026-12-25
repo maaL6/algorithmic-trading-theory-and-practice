@@ -6,7 +6,9 @@ import { XepThe } from '../../ui/hinh.jsx';
 import { useBan } from '../../ban/ban.jsx';
 import { GIA_THUYET } from '../../sim/ban.js';
 import { money, num, pct, signed, signedPct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { cat, DAI, DEM, DOI, GHI_SO, GIA, KHAC, LAI, MUC, NAM, NGAN, NHOM, SO_NAM, TEN, THE, tomTat, tuongLai, VET } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b37.css';
 
@@ -39,13 +41,13 @@ function Dai({ k }) {
 }
 
 const MAU = [['up', 'có lãi'], ['down', 'lỗ'], ['b37-ngoai', 'đứng ngoài']];
-function Tuong({ ten, y, ds }) {
+function Tuong({ ten, y, ds, tien }) {
   const o = ds.slice().sort((a, b) => (b ?? -9) - (a ?? -9)).map((x) => (x === null ? 'b37-ngoai' : x < 0 ? 'down' : 'up'));
   const dem = MAU.map(([m, t]) => [m, t, o.filter((x) => x === m).length]).filter((x) => x[2]);
   return (
     <figure class="wall">
       <figcaption><b>{ten}</b> {y}</figcaption>
-      <div class="wall-grid" role="img" aria-label={dem.map(([, t, n]) => `${n} năm ${t}`).join(', ')}>{o.map((c, i) => <i key={i} class={c} />)}</div>
+      <div class="wall-grid" role="img" aria-label={dem.map(([, t, n]) => `${n} năm ${t}`).join(', ')}>{o.map((c, i) => <i key={i} class={i < o.length * tien ? c : 'b37-cho'} />)}</div>
       <ul class="legend">{dem.map(([m, t, n]) => <li key={m}><i class={`sw ${m}`} /><b>{n}</b> năm {t}</li>)}</ul>
     </figure>
   );
@@ -62,7 +64,7 @@ function NhinLai({ guess, tt }) {
 function Choi({ guess, play, keep, unlock, unlocked, read }) {
   const { thu = [7], mo = false, xep = {}, cham = false, lan = 0 } = play ?? {};
   const [k, setK] = useState(thu[thu.length - 1]);
-  const sau = useRef(null), the = useRef(null);
+  const sau = useRef(null), the = useRef(null), tien = useTien(mo, 900);
   const b = cat(k), tl = useMemo(() => (mo ? tuongLai() : null), [mo]);
   const tt = useMemo(() => tl && tomTat(tl), [tl]);
   const truot = thu.some((x) => !cat(x).dat), du = thu.length >= 3 && truot;
@@ -104,8 +106,8 @@ function Choi({ guess, play, keep, unlock, unlocked, read }) {
             <h3>Năm thứ 11 sẽ ra sao?</h3>
             <p>Chia dữ liệu kiểu nào cũng không trả lời được câu này, nên web mô phỏng {SO_NAM} năm thứ 11 khác nhau. Mỗi năm là một market regime, bốc thăm theo đúng tỷ lệ của mười năm qua: 4 phần tăng, 2 phần giảm, 4 phần đi ngang.</p>
             <div class="two">
-              <Tuong ten="Đưa tiền vào ngay ngày đầu." y="Mỗi ô là một năm." ds={tl.map((d) => d.ngay)} />
-              <Tuong ten={`Paper trading ${GHI_SO} phiên trước.`} y="Có lãi mới đưa tiền vào, lỗ thì đứng ngoài cả năm." ds={tl.map((d) => d.sau)} />
+              <Tuong ten="Đưa tiền vào ngay ngày đầu." y="Mỗi ô là một năm." tien={tien} ds={tl.map((d) => d.ngay)} />
+              <Tuong ten={`Paper trading ${GHI_SO} phiên trước.`} y="Có lãi mới đưa tiền vào, lỗ thì đứng ngoài cả năm." tien={tien} ds={tl.map((d) => d.sau)} />
             </div>
             <NhinLai guess={guess} tt={tt} />
             <p class="hint">Lãi trung bình của hai cách không chênh nhau nhiều: đưa tiền vào ngay được {signedPct(tt.ngay.tb, 1)} mỗi năm, paper trading trước được {signedPct(tt.giay.tb, 1)}. Paper trading chủ yếu giúp giảm số năm lỗ. Ở đây nó giảm được nhiều như vậy vì mỗi market regime kéo dài trọn một năm, còn ngoài đời thì thị trường có thể đổi ngay sau khi bạn đưa tiền vào.</p>
@@ -160,6 +162,7 @@ export default function Bai37() {
       }
       slip={{ kieu: 'chon', title: 'Sáng mai bạn đưa vào bao nhiêu tiền?', options: CHON, say: (g) => NOI[g] }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => {
         const t = tomTat(tuongLai());
         return (

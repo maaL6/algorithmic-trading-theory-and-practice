@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chayThu, GOI, MA_TT, NGAN_SACH, pe, Q, THUAT_TOAN, thua, tong } from './mo-phong.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 test('b26: đủ gói bắt buộc thì chạy, thiếu gói nào cũng hỏng', () => {
@@ -34,4 +35,11 @@ test('b26: P/E của mã Q trước và sau khi chia cổ phiếu thưởng 1:1'
 test('b26: ván lưu', () => {
   assert.ok(ND.kiemVan({ dang: 're', gio: { da: ['TT'], re: [] }, chay: { da: ['TT', 'NB'] }, lan: 3 }));
   assert.ok(!ND.kiemVan({ gio: { da: ['XX'] } }) && !ND.kiemVan({ gio: { la: ['TT'] } }) && !ND.kiemVan({ chay: { da: ['TT', 'TT'] } }));
+});
+
+test('b26: cảnh dừng, mua nhầm rồi chạy đúng, P/E 10, 5, 10', () => {
+  assert.deepEqual(C.RA, ['dung', 'nham', 'chay']); assert.deepEqual(C.PE, { truoc: 10, sai: 5, dung: 10 });
+  const [a, b, c] = [4, 10, 15].map(C.khung);
+  assert.deepEqual([a.xep, a.gia], [0, Q.giaCu]); assert.equal(pe(b.gia, b.lai), 5); assert.equal(pe(c.gia, c.lai), 10);
+  assert.deepEqual([b.gia, b.lai, c.gia, c.lai], [Q.giaMoi, Q.laiCu, Q.giaMoi, Q.laiMoi]);
 });

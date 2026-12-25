@@ -4,6 +4,7 @@ import { loadPyodide } from 'pyodide';
 import { KHUNG_PY, tenThieu } from '../../py/may.js';
 import { banChep, BAY, DO, docDo, duongGia, HAT, KIEM, LOI_GIAI, MAU, N0, SANG, SAU, sang, soHaiBan, TONG_CHEP, tongLai } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 let chayPy;
 before(async () => { chayPy = (await loadPyodide()).runPython(KHUNG_PY); });
@@ -94,4 +95,15 @@ test('b61: code giống nhau ở hai bản, nháp cũ dùng tên cũ thì bắt 
   // Phần lệnh, không tính docstring và ghi chú, không có chữ nào ngoài ASCII.
   const lenh = (s) => s.replace(/"""[\s\S]*?"""/g, '').replace(/#.*$/gm, '');
   for (const s of [MAU, LOI_GIAI]) assert.ok(/^[\x20-\x7e\n]*$/.test(lenh(s)));
+});
+
+const cuoiBuoc = () => CANH.GIAY.map((_, i) => CANH.khung(CANH.GIAY.slice(0, i + 1).reduce((a, b) => a + b)));
+test('b61: cảnh khớp mô phỏng', () => {
+  const [a, b, c] = cuoiBuoc(), h = soHaiBan();
+  // Lần cắt đầu tiên trong đoạn phóng to chính là lúc mỗi hàm mở vị thế thứ ba.
+  assert.deepEqual([a.cat, b.cat], [h.vongDung[2].t, h.vongChep[2].t]); assert.deepEqual([CANH.CAT_DUNG, CANH.CAT_SAI, CANH.SOM], [5157, 4990, 167]);
+  assert.ok(h.vongDung[2].h === -1 && h.vongChep[2].h === -1);
+  gan(CANH.LECH, 0.52, 0.005); gan(CANH.LECH_NHO, 52, 0.5);
+  assert.equal(CANH.HAI.trung, 0); assert.equal(CANH.TIN_NHO, 0); // câu dẫn nói “không trùng tín hiệu nào” và “không có tín hiệu nào”
+  assert.equal(c.p, 1); assert.deepEqual(CANH.nang(1).at(-1), banChep(20).sma.at(-1));
 });

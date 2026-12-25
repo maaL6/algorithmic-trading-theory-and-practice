@@ -53,3 +53,11 @@ test('b43: các phép tính trong câu vận dụng', () => {
   assert.equal(tron(1.75 * 15 - 0.75 * 3), 24); assert.equal(tron(1.75 * 6), 10.5);
   assert.equal(tron(0.1 * Math.sqrt(250), 1), 1.6); assert.equal(tron(Math.sqrt(250), 1), 15.8);
 });
+
+test('b43: cảnh giải thích, B vay thành D rồi thành mức lãi của C', async () => {
+  const { BC, GIAY, HANG, khung, LC, LD, NHU } = await import('./canh.js');
+  const [a, b, c] = [GIAY[0], GIAY[0] + GIAY[1], GIAY[0] + GIAY[1] + GIAY[2]].map(khung);
+  assert.equal(tron(LD), 2); assert.equal(LC, 3.35); assert.equal(tron(BC.lai), 0.6); assert.equal(tron(BC.sd), 0.27);
+  assert.equal(a.tia, 1); assert.equal(b.L, LC); assert.deepEqual(NHU, { C: 344, B: 9 });
+  assert.equal(HANG.filter((v) => v < c.sang).length, 9); assert.equal(c.doi, false);
+});

@@ -12,7 +12,7 @@ import { doan, em, ra } from '../src/core/nhip.js';
 const goc = new URL('../src/bai/', import.meta.url), gan = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} khác ${b}`);
 const co = readdirSync(goc).filter((d) => existsSync(new URL(`${d}/canh.js`, goc)));
 const C = Object.fromEntries(await Promise.all(co.map(async (d) => [d, await import(new URL(`${d}/canh.js`, goc))])));
-const CHU = Object.fromEntries(await Promise.all(co.map(async (d) => { const m = await import(new URL(`${d}/canh-chu.js`, goc)); return [d, m.CHU ?? m.chu(3)]; })));
+const CHU = Object.fromEntries(await Promise.all(co.map(async (d) => { const m = await import(new URL(`${d}/canh-chu.js`, goc)); return [d, m.CHU ?? (d === 'b45' ? m.chu(3) : m.chu({ guess: null, play: {} }))]; })));
 const cuoi = (d) => C[d].GIAY.reduce((a, s) => [...a, (a.at(-1) ?? 0) + s], []).map((t) => C[d].khung(t));
 const phang = (x) => (typeof x === 'number' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(phang) : []);
 
@@ -61,4 +61,13 @@ test('b29: gửi lại thì hai quầy có hai lệnh, hỏi trước thì quầ
   const [a, b, c] = cuoi('b29');
   assert.equal(a.im, 1); assert.deepEqual(b.hang.map((h) => h.lenh), [2, 2, 1]); assert.deepEqual(c.hang.map((h) => h.lenh), [1, 1, 1]);
   assert.equal(b.hang.filter((h) => h.lenh === 2).reduce((s, h) => s + SU_THAT[h.id].lan, 0), demMu('gui-lai').doi); assert.equal(TONG, 1000);
+});
+test('b24, b28, b30, b39, b42, b59: số trong cảnh là số của mô phỏng', async () => {
+  const m = async (d) => import(new URL(`${d}/mo-phong.js`, goc)), g = (d, i) => cuoi(d)[i];
+  const b24 = await m('b24'); gan(C.b24.MAT.cho.that, -16.2); assert.deepEqual(C.b24.CAN, [Math.round(b24.hoa(0.3) * 100), Math.round(b24.hoa(0.9) * 100)]); assert.equal(Math.round(g('b24', 2).o), C.b24.CAN[1]);
+  gan(g('b28', 1).lech, C.b28.LECH.dai, 0.1); assert.ok(C.b28.LECH.ngan < 0.5);
+  const b30 = await m('b30'); assert.equal(b30.MA[C.b30.NHAT_NHI], 'X1'); assert.equal(b30.MA[C.b30.KIP_NHAT], 'X2'); g('b30', 2).thanh.forEach((v, i) => gan(v, C.b30.KIP[i]));
+  assert.ok(C.b39.CUOI.cham < C.b39.CUOI.sua && C.b39.CUOI.sua < C.b39.CUOI.giay);
+  gan(C.b42.S.total, 5.7e6); gan(C.b42.LAT.reduce((s, a) => s + a.kl * a.them, 0), C.b42.S.delay + C.b42.S.trading); gan(C.b42.THIEU * C.b42.LO, C.b42.S.opportunity);
+  gan(C.b59.TONG_TY, -175); gan(C.b59.DAY, -12.9);
 });

@@ -7,6 +7,8 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { money, num, pct, signedPct } from '../../core/format.js';
 import { BO, HIEM, KIN, MA_THAT, NHIEU_VAN, O, SAU, SO_BO, TAU, TIEN, TOI_THIEU, TONG, TRO_LY, TRONG, boKhoe, cot, duongVon, lechNam, moiBo, tuongQuan, xepHang, xepLoai } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { giua, useTien, useTron } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b31.css';
 
@@ -16,11 +18,13 @@ const tenBo = (j) => { const b = BO[j]; return `nhìn lại ${b.nhin} phiên, ng
 const DOAN = { giu: 'gần bằng in-sample', nua: 'khoảng một nửa in-sample', khong: 'quanh 0%', lo: 'lỗ nặng' };
 
 // Mỗi bộ tham số đã thử là một ô, xếp vào cột theo mức lãi.
-function DongGach({ van, n, nhat }) {
+function DongGach({ van, n }) {
   const [ref, w] = useWidth();
-  const lai = moiBo(van).slice(0, n).map((x) => x.trong), c = cot(lai);
+  const daVe = Math.round(useTron(n, `${van}/${n}`, 900)); // vừa bấm thử thêm thì các ô xếp dần lên
+  const ds = moiBo(van).slice(0, daVe), nhat = ds.length ? ds.reduce((b, x) => (x.trong > b.trong ? x : b)) : null;
+  const lai = ds.map((x) => x.trong), c = cot(lai);
   const lo = -16, hi = 16, cao = 190, day = cao - 24, W = Math.max(w, 260), bw = W / (hi - lo);
-  const dinh = Math.max(12, ...c.values()), ky = (k) => (n * O * Math.exp(-((k * O) ** 2) / (2 * lechNam(TRONG) ** 2))) / (lechNam(TRONG) * Math.sqrt(2 * Math.PI));
+  const dinh = Math.max(12, ...c.values()), ky = (k) => (daVe * O * Math.exp(-((k * O) ** 2) / (2 * lechNam(TRONG) ** 2))) / (lechNam(TRONG) * Math.sqrt(2 * Math.PI));
   const u = Math.min(9, (day - 44) / dinh), x = (v) => (v / O - lo) * bw, o = nhat ? Math.floor(nhat.trong / O + 1e-9) : 0;
   const treo = day - Math.max(0, ...[...c].filter(([k]) => Math.abs(k - o) < 7).map(([, so]) => so)) * u - 22; // chữ nằm trên mọi cột quanh nó
   const chuong = Array.from({ length: 65 }, (_, i) => lo + i / 2).map((k, i) => `${i ? 'L' : 'M'}${((k - lo) * bw).toFixed(1)} ${(day - ky(k) * u).toFixed(1)}`).join('');
@@ -32,7 +36,7 @@ function DongGach({ van, n, nhat }) {
           {[...c].map(([k, so]) => (u >= 4
             ? Array.from({ length: so }, (_, i) => <rect key={`${k}-${i}`} class={k < 0 ? 'down' : 'up'} x={(k - lo) * bw + 1} width={Math.max(1, bw - 2)} y={day - (i + 1) * u + 1} height={u - 1} />)
             : <rect key={k} class={k < 0 ? 'down' : 'up'} x={(k - lo) * bw + 1} width={Math.max(1, bw - 2)} y={day - so * u} height={so * u} />))}
-          {n >= TOI_THIEU && <path class="line dash" d={chuong} />}
+          {daVe >= TOI_THIEU && <path class="line dash" d={chuong} />}
           {nhat && <g><line class="b31-chi" x1={(o - lo + 0.5) * bw} x2={(o - lo + 0.5) * bw} y1={day - c.get(o) * u - 3} y2={treo + 4} />
             <text class="mark-label" x={(o - lo + 0.5) * bw + (o > 8 ? 6 : 0)} y={treo} text-anchor={o > 8 ? 'end' : 'middle'}>bộ lãi nhất</text></g>}
         </svg>
@@ -41,13 +45,13 @@ function DongGach({ van, n, nhat }) {
   );
 }
 
-function DuongVon({ van, bo, den, cao = 220 }) {
+function DuongVon({ van, bo, den, toi, cao = 220 }) {
   const diem = useMemo(() => duongVon(van, bo.j, den), [van, bo.j, den]);
   const v = diem.map((d) => d[1]), buoc = 20, a = Math.floor((Math.min(...v) - 4) / buoc) * buoc, b = Math.ceil((Math.max(...v) + 4) / buoc) * buoc;
   const moc = den > TRONG + KIN ? [{ x: TRONG, label: '' }, { x: TRONG + KIN, label: 'một năm sau' }] : den > TRONG ? [{ x: TRONG, label: 'hết in-sample' }] : [];
   return (
     <LineChart height={cao} label={`Vốn của bộ ${tenBo(bo.j)}: 100 thành ${num(v[TRONG])} sau ${TRONG} phiên in-sample${den > TRONG ? `, ${num(v[TRONG + KIN])} khi hết phần out-of-sample` : ''}${den > TRONG + KIN ? `, ${num(v[den])} sau thêm một năm` : ''}.`}
-      series={[{ id: 'v', name: 'vốn', tone: 'white', points: diem }]} marks={moc} tipX={(x) => <em>Phiên {num(x)}</em>}
+      series={[{ id: 'v', name: 'vốn', tone: 'white', points: diem }]} den={toi} marks={moc} tipX={(x) => <em>Phiên {num(x)}</em>}
       x={{ min: 0, max: den, ticks: [0, TRONG, ...(den > TRONG ? [TRONG + KIN] : []), ...(den > TRONG + KIN ? [den] : [])], fmt: (x) => num(x), label: 'Phiên' }}
       y={{ min: a, max: b, ticks: Array.from({ length: Math.round((b - a) / buoc) + 1 }, (_, i) => a + i * buoc).filter((_, i, d) => d.length < 7 || i % 2 === 0), fmt: (y) => num(y), tip: (y) => num(y, 1) }} refs={[100]} />
   );
@@ -79,6 +83,8 @@ function ThuThuatToan({ guess, play, keep, unlock, read }) {
   const dau = useRef(null);
   const hang = useMemo(() => xepHang(van, n), [van, n]), nhat = hang[0];
   const khoe = useMemo(() => (buoc === 2 ? boKhoe(van, n) : null), [van, n, buoc]);
+  // Mở thêm một đoạn giá thì đường vốn chạy dần qua đoạn đó.
+  const pMo = useTien(`${van}/${buoc}/${quyet}`, 900), toi = (a, b) => (pMo === 1 ? undefined : giua(a, b, pMo));
   const dat = (patch) => keep({ ...MOI, ...play, ...patch });
   // Mỗi chặng thế chỗ chặng trước, nên đưa người học về đầu bảng để thấy kết quả mới.
   const sang = (patch) => { dat(patch); setTimeout(() => { dau.current?.focus({ preventScroll: true }); dau.current?.scrollIntoView({ block: 'start' }); }, 0); };
@@ -106,7 +112,7 @@ function ThuThuatToan({ guess, play, keep, unlock, read }) {
             </div>
             <figure class="solo">
               <figcaption>Mỗi ô là một bộ tham số, xếp vào cột theo mức lãi quy ra năm trên {TRONG} phiên đầu. Vạch vàng là hòa vốn.{n >= TOI_THIEU && ' Đường đứt là hình bạn sẽ thấy nếu kết quả chỉ do may rủi.'}</figcaption>
-              <DongGach van={van} n={n} nhat={nhat} />
+              <DongGach van={van} n={n} />
             </figure>
             <div class="controls">
               <div class="btn-row" role="group" aria-label="Thử thêm bộ tham số">
@@ -125,7 +131,7 @@ function ThuThuatToan({ guess, play, keep, unlock, read }) {
               <Stat label={`${KIN} phiên out-of-sample`} value={p0(nhat.kin)} tone={mau(nhat.kin)} note="quy ra một năm" />
               <Stat label="Bạn đã đoán" value={DOAN[guess]} />
             </div>
-            <figure class="solo"><figcaption>Vốn bắt đầu từ 100 (vạch vàng). Bên phải vạch đứng là phần out-of-sample.</figcaption><DuongVon van={van} bo={nhat} den={TRONG + KIN} /></figure>
+            <figure class="solo"><figcaption>Vốn bắt đầu từ 100 (vạch vàng). Bên phải vạch đứng là phần out-of-sample.</figcaption><DuongVon van={van} bo={nhat} den={TRONG + KIN} toi={toi(TRONG, TRONG + KIN)} /></figure>
             <div class="verdict">
               <p><b>{doanTrung ? 'Lượt này ra đúng như bạn đoán.' : 'Lượt này không ra như bạn đoán.'}</b> {van === 1 && nhat.trong >= HIEM.lai ? `Một bộ lãi tới ${pct(HIEM.lai)} khá hiếm: cứ 100 lượt thử 300 bộ thì chỉ khoảng ${HIEM.moi100} lượt gặp được. ` : 'Một lượt thì có may có rủi. '}Nếu chơi lại hàng nghìn lượt, mỗi lượt thử 300 bộ, thì bộ lãi nhất trung bình đạt {p0(NHIEU_VAN.trong300)} một năm khi chạy in-sample. Sang out-of-sample, trung bình các bộ đó chỉ còn {num(0)}%, và một nửa số lượt bị lỗ.</p>
               <div class="actions"><button type="button" class="btn led solid" onClick={() => sang({ buoc: 2 })}>Đi ăn trưa, để trợ lý ở lại</button></div>
@@ -153,7 +159,7 @@ function ThuThuatToan({ guess, play, keep, unlock, read }) {
               <Stat label="Out-of-sample" value={p0(khoe.kin)} tone={mau(khoe.kin)} note={`cao nhất trong ${TRO_LY} bộ`} />
               <Stat label="Một năm tiếp theo" value={p0(khoe.sau)} tone={mau(khoe.sau)} note={quyet === 'rot' ? `100 triệu thành ${money(TIEN * (1 + khoe.sau))}` : quyet === 'giay' ? 'paper trading nên bạn không mất đồng nào' : 'bạn vẫn còn đủ 100 triệu'} />
             </div>
-            <figure class="solo"><figcaption>Vốn của bộ trợ lý đề xuất, bắt đầu từ 100 (vạch vàng). Phần out-of-sample nằm giữa hai vạch đứng.</figcaption><DuongVon van={van} bo={khoe} den={TONG} /></figure>
+            <figure class="solo"><figcaption>Vốn của bộ trợ lý đề xuất, bắt đầu từ 100 (vạch vàng). Phần out-of-sample nằm giữa hai vạch đứng.</figcaption><DuongVon van={van} bo={khoe} den={TONG} toi={toi(TRONG + KIN, TONG)} /></figure>
             <div class="verdict">
               <p>Cứ 1.000 người rót tiền vào một bộ được chọn theo kiểu này thì sau một năm có khoảng {num(NHIEU_VAN.loMotNam)} người lỗ, và chỉ chừng {num(NHIEU_VAN.dat40)} người lãi được từ 40% trở lên. Đây là code bên trong thuật toán:</p>
               <pre class="b31-ma" tabIndex={0}>{MA_THAT}</pre>
@@ -205,6 +211,7 @@ export default function Bai31() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <ThuThuatToan {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} Kết quả của 300 đồng xu xếp thành hình quả chuông quanh số 0, giống Hình 08 (<Page n="106–107" />). Chọn bộ lãi nhất là lấy đúng mép phải, trong mô phỏng này khoảng 54% một năm. Càng thử nhiều thì con số đó càng cao.</p>

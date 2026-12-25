@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DOI, HO_SO, SEED, TUAN, chayMay, deLai, doXau, keu, kiemDoXau, khopHaiTuan, lanDau, loiGuiDoi, rutLai, suCo, sutTuDinh, thongKe, tong } from './mo-phong.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 const gan = (a, b, sai) => assert.ok(Math.abs(a - b) <= sai, `${a} không gần ${b}`);
@@ -73,4 +74,11 @@ test('Chuông và ván chơi dở', () => {
   assert.ok(ND.kiemVan({ t: 3, nghi: [3], qua: [2], soi: 2, tat: null, xem: [], suCo: 'dong' }));
   assert.ok(ND.kiemVan({ t: TUAN, nghi: [], qua: [2, 6], soi: 0, tat: 6, xem: ['khop', 'thang'], suCo: 'cho', loi: 'ke', kieu: 'khong' }));
   assert.ok(!ND.kiemVan({ t: 99 }) && !ND.kiemVan({ la: 1 }));
+});
+const cuoiBuoc = (n) => C.khung(C.GIAY.slice(0, n).reduce((a, b) => a + b));
+test('b40: cảnh fill rate và lãi lỗ khớp mô phỏng', () => {
+  const [a, b, c] = [1, 2, 3].map(cuoiBuoc);
+  assert.deepEqual([a.du, b.du, c.du], [DOI - 1, lanDau('khop', MAY), TUAN]); assert.ok(!a.bao && b.bao);
+  gan(b.hai, 12 / 39, 1e-9); gan(C.lai(6), tong(MAY.slice(0, 6)), 1e-9); gan(C.lai(TUAN), tong(MAY), 1e-9);
+  assert.deepEqual(c.o, MAY.map((x) => [x.s, x.k])); assert.ok(C.khopTu(0, 4) >= HO_SO.khop);
 });

@@ -33,3 +33,4 @@
   .b34-dai li > .b34-truc { grid-column: 1 / -1; grid-row: 2; }
   .b34-thang > span { grid-column: 1 / -1; }
 }
+.board .b34-vien { stroke: #000; }

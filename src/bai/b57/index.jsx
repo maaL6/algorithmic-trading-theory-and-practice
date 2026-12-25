@@ -6,6 +6,7 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { normal, rng } from '../../core/rng.js';
 import { num, pct, signed, signedPct } from '../../core/format.js';
 import { buoiSang, cong, congKH, DUNG, HAT, ID_KH, ID_MA, KY_HAN, lenh, loi, MA, NGUONG, PHAN, rong, SO_BUOI, thieu, TONG_KH, traiDau } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b57.css';
 
@@ -141,6 +142,7 @@ export default function Lesson57() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <LapCong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

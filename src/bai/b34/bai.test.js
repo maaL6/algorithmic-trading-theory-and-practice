@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { A, LAI, LUOT, N, O_DINH, O_SACH, O_VUNG, SUT, TONG, diem, dongHang, hang, ke4, leoDoi, nhich, oCua, so, tb9, thaLeo, totNhat, uuTien } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 import { TY_LE } from '../../sim/ban.js';
 
 const o = (n, a) => so(N.indexOf(n), A.indexOf(a));
@@ -62,4 +63,10 @@ test('b34: tỷ lệ gãy ở phần để lại cho bàn', () => {
 test('b34: ván lưu', () => {
   assert.ok(ND.kiemVan({ mo: [1, 2], duong: [], o: 2, doi: 0, thuoc: 'lai' })); assert.ok(ND.kiemVan({ mo: [3], duong: [3], o: 3, doi: 1, thuoc: 'sut', chot: 3, tc: 'sut', dem: 'minh' }));
   assert.ok(!ND.kiemVan({ mo: [1, 1] })); assert.ok(!ND.kiemVan({ mo: [175] })); assert.ok(!ND.kiemVan({ la: 1 }));
+});
+
+test('b34: cảnh giải thích đi đúng đường leo đồi trong phần thử', () => {
+  const l = leoDoi('lai', o(21, 0.3)); assert.deepEqual(CANH.LEO, l);
+  const k = CANH.khung(CANH.GIAY[0]); assert.deepEqual([...k.hien].sort(), [...l.mo].sort()); assert.deepEqual(k.nguoi, oCua(l.duong.at(-1))); assert.equal(k.chang, l.duong.length - 1); assert.ok(k.dung);
+  assert.equal([...CANH.DEN.values()].reduce((a, b) => a + b), TONG); assert.equal(CANH.DEN.size, 22); assert.equal(CANH.DEN.get(O_DINH), 20); assert.equal(CANH.daToi(O_DINH, CANH.khung(99).di), 20);
 });

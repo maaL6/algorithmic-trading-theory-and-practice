@@ -7,6 +7,8 @@ import { GhiBan } from '../../ban/ban.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { donBay, HO_SO, hon, sharpeCua, TEN, tungXu, tyLe, xep } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b43.css';
 
@@ -136,7 +138,7 @@ const CHOT = {
   D: 'D giỏi đúng bằng B, chỉ khác là dùng leverage gấp đôi. Nếu giao vốn cho B rồi tự đặt leverage 2 lần, bạn cũng có kết quả y như D mà vẫn giữ quyền quyết định. Còn leverage mấy lần là vừa thì bài 45 sẽ nói.',
 };
 function Buoc3({ guess, xu, chot, keep, unlock, read }) {
-  const [doan, setDoan] = useState(xu), ket = useRef(null);
+  const [doan, setDoan] = useState(xu), ket = useRef(null), pXu = useTien(xu, 900);
   return (
     <>
       <p class="lead-in">Hồ sơ C chỉ có 6 lệnh và thắng 4. Giả sử có 1.000 người chẳng biết gì về thị trường cũng vào 6 lệnh, lệnh nào cũng tung đồng xu để quyết định. <b>Bao nhiêu người sẽ thắng từ 4 lệnh trở lên?</b></p>
@@ -146,7 +148,7 @@ function Buoc3({ guess, xu, chot, keep, unlock, read }) {
           <p><b>{num(tungXu('C'))} người.</b> {xu === 340 ? 'Bạn đoán đúng.' : `Bạn đoán khoảng ${num(xu)}.`} Thắng 4 trên 6 lệnh tức là win rate 67%, nghe rất giỏi, nhưng cứ ba người tung xu thì có một người làm được như vậy.</p>
           <figure class="solo">
             <figcaption>Trong 1.000 người tung xu, số người thắng được bằng hoặc hơn từng hồ sơ</figcaption>
-            <Bars label="Số người tung xu thắng bằng hoặc hơn từng hồ sơ" max={350} fmt={(v) => num(v)} rows={TEN.map((k) => ({ id: k, ten: `Hồ sơ ${k}`, note: `${HO_SO[k].thang}/${HO_SO[k].lenh} lệnh`, v: tungXu(k) }))} />
+            <Bars label="Số người tung xu thắng bằng hoặc hơn từng hồ sơ" max={350} tien={pXu} fmt={(v) => num(v)} rows={TEN.map((k) => ({ id: k, ten: `Hồ sơ ${k}`, note: `${HO_SO[k].thang}/${HO_SO[k].lenh} lệnh`, v: tungXu(k) }))} />
           </figure>
           <div class="verdict">
             <p>Bạn đã xem xong cả ba câu hỏi. <b>Vậy bạn giao 1 tỷ đồng cho hồ sơ nào?</b></p>
@@ -201,6 +203,7 @@ export default function Bai43() {
         say: (g) => `hồ sơ ${g}, lãi ${p(HO_SO[g].lai)}`,
       }}
       sim={(x) => <Choi {...x} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} Chỉ nhìn return thì chưa đủ, phải hỏi thêm ba câu (<Page n="166" />).</p>

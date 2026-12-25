@@ -71,3 +71,10 @@ test('b17: ván chơi lưu lại được và rác bị từ chối', () => {
   assert.ok(ND.kiemVan({ em: [1, 5, 10], giu: 5, chieu: [999, 3] }) && ND.kiemVan({ em: [20] }));
   for (const x of [{ em: [] }, { em: [0] }, { em: [1], giu: 0.5 }, { chieu: [7] }]) assert.ok(!ND.kiemVan(x));
 });
+
+test('b17: cảnh lấy đúng khoảng cách, phí và phiên một chiều của mô phỏng', async () => {
+  const C = await import('./canh.js'), [a, b, c] = C.GIAY, s = C.so();
+  gan(C.khung(a).con, motVong(0.6), 1e-9); gan(C.khung(a + b).con, motVong(0.1), 1e-9); assert.equal(C.khung(a + b + c).phut, 240);
+  gan(s.xa.tong, trungBinh('em', 0.6, N).tong, 1e-9); gan(s.sat.tong, trungBinh('em', 0.1, N).tong, 1e-9);
+  assert.equal(s.chieu.om, -30); gan(s.chieu.dau.ho[240] + s.chieu.dau.treo[240], s.chieu.tong, 1e-9);
+});

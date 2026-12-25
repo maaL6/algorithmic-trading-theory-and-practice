@@ -73,3 +73,12 @@ test('Bài 3: hàm kiểm nhận đúng thứ bài ghi ra', () => {
   assert.ok(ND.kiemVan({ dung: null, luot: 3, oan: 6.2 }));
   assert.ok(!ND.kiemVan({ dung: { giay: 3 } })); assert.ok(!ND.kiemVan({ chot: { vong: 7, lo: 0 } }));
 });
+
+test('Bài 3: cảnh giải thích khớp mô phỏng và phần đặt giới hạn', async () => {
+  const { CAT, GIAY, khung, LAP, PHUT, VON_CON } = await import('./canh.js');
+  near(khung(GIAY[0]).mat, matSau(5) / 1e6, 1e-9); assert.equal(LAP.length, 12);
+  for (let i = 0; i < 12; i += 2) near(LAP[i][1] - LAP[i + 1][1], 0.3, 1e-9);
+  assert.deepEqual(PHUT.map((p) => Math.round(p.con * 10) / 10), [74.7, 49.7, 28.7]); near(VON_CON.at(-1)[1], (VON - MAT_HET) / 1e6, 1e-9);
+  assert.deepEqual(CAT.map((c) => [c.s, Math.round(c.mat * 100) / 100]), [[1, 0.21], [8, 1.68], [14.5, 3.15]]);
+  for (const c of CAT) near(VON_CON.findLast(([s]) => s <= c.s)[1], c.con, 0.22, 'điểm khóa nằm trên đường vốn');
+});

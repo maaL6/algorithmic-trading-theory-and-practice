@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANG1, BANG2, BAT, DOI, GIO, HIEM_1000, HIEM_10000, LECH, NGUONG, OAN, SO_BANG, SO_DAI, bang, daiDong, demBat, giaBang, gioCua, hiem, phanLen, quet, trongDai } from './mo-phong.js';
+import { DAI1, GIAY, GOM, HAI, khung, P1 } from './canh.js';
 
 test('b23: băng 1 có đúng 60 lệnh 300 cổ phiếu cách nhau 60 giây, máy tìm ra', () => {
   const ds = bang(BANG1.seed, BANG1.ke), len = ds.filter((x) => x.len);
@@ -55,4 +56,12 @@ test('b23: cách đếm nhanh khớp cách đếm từng cặp', () => {
 
 test('b23: bảng tỷ lệ bị bắt khi giấu lệnh', () => {
   DOI.forEach((doi, a) => LECH.forEach((lech, b) => assert.equal(demBat({ nhip: 60, co: 300, lech, doi }, 1000), BAT[a][b], `${a}-${b}`)));
+});
+
+test('b23: cảnh giải thích, cột thật còn ở giờ sau, cột tình cờ thì mất', () => {
+  assert.equal(P1, BANG1.ke.nhip); assert.equal(GOM.length, gioCua(bang(BANG1.seed, BANG1.ke), BANG1.ke.co).length);
+  const [that, nham] = HAI, q = quet(bang(BANG2.seed, null));
+  assert.equal(that.gio[0].dem, DAI1.dem); assert.equal(nham.gio[0].dem, q.dem); assert.deepEqual([nham.co, nham.P], [q.co, q.nhip]);
+  assert.ok(that.gio[1].dem >= 60 && nham.gio[1].dem < q.cho);
+  assert.equal(khung(GIAY[0] + GIAY[1]).P, P1); assert.equal(khung(99).sau, GIO);
 });

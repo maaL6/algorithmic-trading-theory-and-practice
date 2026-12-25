@@ -7,7 +7,9 @@ import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { ChayBuoc } from '../../ban/ban.jsx';
 import { TY_LE } from '../../sim/ban.js';
 import { num, pct, signed } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { BAN_SACH, choDu, deNghi, dinh, dung, GIEO, seedCua, sinh, TEN, TOI_DA, trieu } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND, { VAN_TOI_DA } from './noi-dung.js';
 import './b35.css';
 
@@ -26,7 +28,7 @@ function MayThemLuat({ guess, play, keep, unlock, unlocked, read }) {
   const { buoc } = useMemo(() => dung(d, van.chon), [d, van.chon]);
   const de = useMemo(() => (van.xong || van.chon.length >= TOI_DA ? null : deNghi(d, van.chon, van.bo)), [d, van]);
   const ca = useMemo(() => (van.xong ? dung(d, choDu(d, van.chon, van.bo)).buoc : buoc), [d, van, buoc]);
-  const xongRef = useRef(null), moRef = useRef(null);
+  const xongRef = useRef(null), moRef = useRef(null), tienVe = useTien(`${n}${van.xong}`, 900); // vừa bấm dừng thì hai đường chạy dần tới đủ số luật
   const sua = (x) => keep({ ...p, v: [...p.v.slice(0, n), { ...van, ...x }] });
   const toi = (r) => setTimeout(() => r.current?.focus({ preventScroll: true }), 0);
   const k = van.chon.length, cuoi = buoc[k - 1];
@@ -45,7 +47,7 @@ function MayThemLuat({ guess, play, keep, unlock, unlocked, read }) {
         <div class="b35-san">
           <figure>
             <figcaption><Term k="sharpe">Sharpe ratio</Term> by number of rules. {hien ? 'Solid line: training set. Dashed line: validation set.' : ''}</figcaption>
-            <LineChart height={250} label={k ? `Training Sharpe after ${luat(k)}: ${s2(cuoi.hl)}${hien ? `, validation Sharpe: ${s2(cuoi.hc)}` : ''}` : 'No rules added yet'}
+            <LineChart height={250} den={van.xong && tienVe < 1 ? giua(1, ca.length, tienVe) : undefined} label={k ? `Training Sharpe after ${luat(k)}: ${s2(cuoi.hl)}${hien ? `, validation Sharpe: ${s2(cuoi.hc)}` : ''}` : 'No rules added yet'}
               series={[{ id: 'hl', name: 'training', tone: 'white', points: diem(ca, 'hl') }, ...(hien ? [{ id: 'hc', name: 'validation', tone: 'dash', points: diem(ca, 'hc') }] : [])]}
               marks={van.xong ? [{ x: k, label: 'You stopped' }] : []} refs={[0]} tipX={(v) => <em>{luat(v)}</em>}
               x={X} y={{ min: -1.5, max: 5.5, ticks: [-1, 0, 1, 2, 3, 4, 5], fmt: (v) => num(v), tip: s2 }} />
@@ -180,6 +182,7 @@ export default function Lesson35() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <MayThemLuat {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]()}</p>

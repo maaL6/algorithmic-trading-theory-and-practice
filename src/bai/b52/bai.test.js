@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { BUOC, DOT, gio, GIU, NGUOI, nhieuNguoi, PHI, PHIEN_1, SO, TIN, TIN_MAU } from './mo-phong.js';
 import { batNham, BOM, CAU, CHAT, DAU_HIEU, DONG, LUOT, timDuoc } from './ho-so.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 const gan = (a, b, s = 0.05) => assert.ok(Math.abs(a - b) <= s, `${a} không gần ${b}`);
@@ -40,4 +41,12 @@ test('Bài 52: tiến độ lưu dở', () => {
   assert.ok(ND.kiemVan({ gia: 'cu', chay: true, tra: true, hoi: ['ai', 'saoke', 'tre', 'code'], danh: ['m1', 'a-tre2'], nop: true, bom: 'chua' }));
   assert.ok(ND.kiemVan({ gia: 'cu', chay: true, tra: true, hoi: [], danh: [], nop: undefined }));
   assert.ok(!ND.kiemVan({ hoi: ['ai', 'ai'] }) && !ND.kiemVan({ danh: ['zz'] }));
+});
+
+test('Bài 52: cảnh vẽ đúng tin mẫu và cộng ra đúng hai con số cuối', () => {
+  assert.equal(PHIEN_1.gia[C.LUI], TIN_MAU.khoe); assert.ok(C.LUI > C.DAU && C.LUI < TIN_MAU.t);
+  assert.deepEqual(C.GIA.at(-1), [TIN_MAU.t + GIU, TIN_MAU.ra]);
+  assert.deepEqual(C.HO.at(-1), [SO.tin, SO.nhom]); gan(C.BAN.at(-1)[1], SO.ban, 1e-9);
+  const [a, b, c] = [5.5, 10, 15].map(C.khung); assert.deepEqual([a.den, a.lui, b.den, c.theo], [TIN_MAU.t, 1, C.HET, SO.tin]);
+  gan(PHI * SO.tin, -SO.ban, 1); // “gần đúng bằng tiền phí”
 });

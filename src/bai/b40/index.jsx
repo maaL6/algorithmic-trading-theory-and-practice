@@ -7,7 +7,9 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { ChayBuoc, GhiBan } from '../../ban/ban.jsx';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { num, pct, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { CHUONG, DOI, DONG_TAY, HO_SO, NGUONG_KHOP, PHUT, SEED, SO_BAN, TUAN, chayMay, daChay, deLai, doXau, keu, lanDau, loiGuiDoi, rutLai, suCo, sutTuDinh, thongKe, tong } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b40.css';
 
@@ -46,7 +48,7 @@ function VanHanh({ guess, play, keep, unlock, unlocked, read }) {
   const p = { ...MOI, ...play }, { t, nghi, tat } = p;
   const ket = useRef(null), bang = useRef(null);
   const so = daChay(MAY, t, nghi);
-  const xong = tat !== null || t >= TUAN;
+  const xong = tat !== null || t >= TUAN, chayDan = useTien(xong, 900);
   // Tuần dính lỗi gửi đôi là tuần đầu tiên thuật toán chạy kể từ tuần 3.
   const tuanLoi = p.loi ? MAY.find((x) => x.t >= 3 && !nghi.includes(x.t)).t : null;
   const loiTien = p.loi && t >= tuanLoi ? loiGuiDoi(p.loi, MAY[tuanLoi - 1].l) : 0;
@@ -111,7 +113,7 @@ function VanHanh({ guess, play, keep, unlock, unlocked, read }) {
       </div>
       {xong && (
         <>
-          <BonChuong guess={guess} />
+          <BonChuong guess={guess} den={chayDan === 1 ? undefined : chayDan * TUAN} />
           <div class="board b40-ke">
             <div class="board-head"><h3>Vẫn bốn cách đó, trên {num(SO_BAN)} desk khác</h3><span>Mô phỏng, quy về 1.000 desk</span></div>
             {!p.kieu ? <><p class="lead-in">Chuỗi 12 tuần bạn vừa chạy được chọn sẵn để thấy rõ từng cảnh báo. Một chuỗi thì chưa nói lên được gì nhiều, nên bạn hãy xem kết quả trên nhiều desk.</p><button type="button" class="btn led solid" onClick={() => nap('khop')}>Chạy {num(SO_BAN)} desk</button></>
@@ -141,7 +143,7 @@ function Ket({ p, cong, guess, so, r }) {
   );
 }
 
-function BonChuong({ guess }) {
+function BonChuong({ guess, den }) {
   const cum = [[0, 0]], khop = MAY.map((x) => [x.t, (x.k / x.s) * 100]);
   let c = 0;
   for (const x of MAY) { c += x.l; cum.push([x.t, c]); }
@@ -152,12 +154,12 @@ function BonChuong({ guess }) {
       <div class="two">
         <figure>
           <figcaption>Lãi lỗ cộng dồn, triệu đồng. Vạch vàng là hòa vốn.</figcaption>
-          <LineChart height={220} label={`Lãi lỗ cộng dồn lên đỉnh ${num(cum[DOI][1], 1)} triệu ở tuần ${DOI}, tới tuần 12 còn ${num(c, 1)} triệu.`} series={[{ id: 'l', name: 'triệu đồng', tone: 'white', points: cum }]}
+          <LineChart den={den} height={220} label={`Lãi lỗ cộng dồn lên đỉnh ${num(cum[DOI][1], 1)} triệu ở tuần ${DOI}, tới tuần 12 còn ${num(c, 1)} triệu.`} series={[{ id: 'l', name: 'triệu đồng', tone: 'white', points: cum }]}
             marks={[{ x: DOI - 1, label: 'bắt đầu hỏng' }]} tipX={(v) => <em>Hết tuần {v}</em>} x={xs} y={{ min: -3, max: 10, ticks: [0, 3, 6, 9], fmt: (v) => num(v), tip: (v) => signed(v, 1) }} refs={[0]} />
         </figure>
         <figure>
           <figcaption>Fill rate mỗi tuần. Vạch vàng là mức 60% của backtest.</figcaption>
-          <LineChart height={220} label={`Fill rate mỗi tuần: ${khop.map(([a, b]) => `tuần ${a} ${num(b)}%`).join(', ')}.`} series={[{ id: 'k', name: 'fill rate', tone: 'white', points: khop }]}
+          <LineChart den={den} height={220} label={`Fill rate mỗi tuần: ${khop.map(([a, b]) => `tuần ${a} ${num(b)}%`).join(', ')}.`} series={[{ id: 'k', name: 'fill rate', tone: 'white', points: khop }]}
             marks={[{ x: DOI - 0.5, label: 'bắt đầu hỏng' }]} tipX={(v) => <em>Tuần {v}</em>} x={xs} y={{ min: 0, max: 105, ticks: [0, 30, 60, 90], fmt: (v) => `${num(v)}%` }} refs={[60]} />
         </figure>
       </div>
@@ -223,6 +225,7 @@ export default function Bai40() {
         say: (g) => ({ tuan: 'báo khi có một tuần lỗ', dung: 'báo khi drawdown tới 9 triệu', khop: 'báo khi fill rate dưới 42%', quy: 'xem lãi lỗ cuối quý' })[g],
       }}
       sim={(p) => <VanHanh {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{

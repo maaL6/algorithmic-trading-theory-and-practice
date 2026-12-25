@@ -22,3 +22,8 @@
 @media (max-width: 760px) {
   .canh { padding: 14px 12px; } .canh-chay { min-width: 92px; padding-inline: 10px; } .canh-buoc button { min-height: 36px; }
 }
+/* Màu trung tính dùng chung: xam là phần của người khác hay phần nền, xam2 đậm hơn, vien là khung đứt nét cho phần còn thiếu. */
+.canh-hinh .xam { fill: #4a5257; } .canh-hinh .xam2 { fill: #6d7579; }
+.canh-hinh rect.vien { fill: none; stroke: var(--led-ink-2); stroke-width: 2; stroke-dasharray: 5 5; } .canh-hinh rect.khung { fill: none; stroke: var(--led-ink-2); stroke-width: 2; }
+.canh-hinh rect.den { fill: #000; } .canh-hinh .toi { fill: #000; font-weight: 700; } .canh-hinh .nho { font-size: 13px; }
+.canh-hinh .mo { opacity: .35; }

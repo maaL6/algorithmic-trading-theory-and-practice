@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { money, num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { chayPhien, DICH, DIEM_DONG, GIUA, HAT, KHONG_CHAN, motVong, MUC, PHI, PHIEU, PHUT, SO_PHIEN, trungBinh } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b17.css';
 
@@ -24,7 +26,9 @@ function vach(lo, hi) {
   return { min: a, max: b, ticks };
 }
 
-function HaiBieuDo({ x, chu }) {
+// p: phiên đã chạy được bao nhiêu phần, 1 là chạy xong.
+function HaiBieuDo({ x, chu, p }) {
+  const den = p === 1 ? undefined : p * PHUT;
   const cong = x.dau.ho.map((h, i) => h + x.dau.treo[i]);
   const mt = [...x.dau.ho, ...x.dau.treo, ...cong];
   const diemCua = (a) => a.map((v, i) => [i, v]);
@@ -34,13 +38,13 @@ function HaiBieuDo({ x, chu }) {
       <figure>
         <figcaption>Money made, in points. The solid white line is what the spread brought in, after fees. The dashed line is the gain or loss on the contracts you were holding. The colored line is the two added together, and the yellow line is break-even.</figcaption>
         <LineChart height={250} label={`${chu}. The spread brought in ${signed(x.ho, 1)} points, the contracts held made ${signed(x.treo, 1)} points, total ${signed(x.tong, 1)} points.`}
-          series={[{ id: 'c', name: 'total', tone: mau(x.tong), points: diemCua(cong) }, { id: 'h', name: 'spread', tone: 'white', points: diemCua(x.dau.ho) }, { id: 't', name: 'contracts held', tone: 'dash', points: diemCua(x.dau.treo) }]}
+          series={[{ id: 'c', name: 'total', tone: mau(x.tong), points: diemCua(cong) }, { id: 'h', name: 'spread', tone: 'white', points: diemCua(x.dau.ho) }, { id: 't', name: 'contracts held', tone: 'dash', points: diemCua(x.dau.treo) }]} den={den}
           tipX={(v) => <em>Minute {num(v)}</em>} x={truc} y={{ ...vach(Math.min(...mt), Math.max(...mt)), fmt: (v) => num(v), tip: (v) => `${signed(v, 1)}` }} refs={[0]} />
       </figure>
       <figure>
         <figcaption>Contracts you were holding. Above the yellow line you were <Term k="vithemua">long</Term>, below it you were <Term k="vitheban">short</Term>.</figcaption>
         <LineChart height={250} label={`Contracts held over time, ${num(x.omMax)} at most and ${num(x.om)} at the end of the session.`}
-          series={[{ id: 'o', name: 'contracts', tone: 'white', points: diemCua(x.dau.om) }]}
+          series={[{ id: 'o', name: 'contracts', tone: 'white', points: diemCua(x.dau.om) }]} den={den}
           tipX={(v) => <em>Minute {num(v)}</em>} x={truc} y={{ ...vach(Math.min(...x.dau.om), Math.max(...x.dau.om)), fmt: (v) => num(v), tip: (v) => num(v) }} refs={[0]} />
       </figure>
     </div>
@@ -56,7 +60,7 @@ function BanChao({ guess, play, keep, unlock, unlocked, read }) {
   const tb = daChay ? trungBinh('em', d, KHONG_CHAN) : null;
   const tot = em.reduce((a, c) => (trungBinh('em', c / 10, KHONG_CHAN).tong > trungBinh('em', a / 10, KHONG_CHAN).tong ? c : a));
   const con = Math.max(0, 3 - em.length), datDich = trungBinh('em', tot / 10, KHONG_CHAN).tong >= DICH;
-  const tbPhieu = trungBinh('em', d0, KHONG_CHAN);
+  const tbPhieu = trungBinh('em', d0, KHONG_CHAN), p = useTien(em.length, 900);
 
   return (
     <>
@@ -86,7 +90,7 @@ function BanChao({ guess, play, keep, unlock, unlocked, read }) {
             <Stat label={`Average of ${SO_PHIEN} quiet sessions`} value={`${signed(tb.tong, 1)} points`} tone={mau(tb.tong)} note={`${tien(tb.tong)} per session`} />
             <Stat label="Losing sessions" value={`${num(tb.lo)}/${SO_PHIEN}`} note="at this distance" />
           </div>
-          <HaiBieuDo x={x} chu={`Quiet session, orders ${diem(d)} from the mid price`} />
+          <HaiBieuDo x={x} p={p} chu={`Quiet session, orders ${diem(d)} from the mid price`} />
         </>}
         <NhatKy label="Distances you’ve run in a quiet session" cot={['Distance', 'Fills per session', 'Round trip, after fees', `Average of ${SO_PHIEN} sessions`]}
           dong={[...em].sort((a, c) => a - c).map((c) => { const t = trungBinh('em', c / 10, KHONG_CHAN); return { id: c, tone: mau(t.tong), o: [`${diem(c / 10)}${c === b0 ? ' (your guess)' : ''}`, num(t.khop, t.khop < 10 ? 1 : 0), `${signed(motVong(c / 10), 2)} points`, `${signed(t.tong, 1)} points`] }; })} />
@@ -112,7 +116,7 @@ function PhienChieu({ d, chieu, keep, unlock, unlocked, read }) {
   const x = useMemo(() => chayPhien('chieu', d, tran, HAT.chieu, true), [d, tran]);
   const tb = da ? trungBinh('chieu', d, tran) : null;
   const chay = () => { const next = [...chieu, tran]; keep({ chieu: next }); if (next.length >= 2) unlock(); };
-  const an = trungBinh('em', d, KHONG_CHAN).tong;
+  const an = trungBinh('em', d, KHONG_CHAN).tong, p = useTien(chieu.length, 900);
   return (
     <div class="board b17-viec">
       <div class="board-head"><h3>Part 2: a one-sided session</h3><span>Prices and traders are simulated</span></div>
@@ -129,7 +133,7 @@ function PhienChieu({ d, chieu, keep, unlock, unlocked, read }) {
           <Stat label="Profit or loss this session" value={`${signed(x.tong, 0)} points`} tone={mau(x.tong)} note={tien(x.tong)} />
           <Stat label={`Average of ${SO_PHIEN} sessions like this`} value={`${signed(tb.tong, 0)} points`} tone={mau(tb.tong)} note={`${num(tb.lo)} of ${SO_PHIEN} lost money`} />
         </div>
-        <HaiBieuDo x={x} chu={`One-sided session, ${chuTran}`} />
+        <HaiBieuDo x={x} p={p} chu={`One-sided session, ${chuTran}`} />
         <p>The mid price went from {num(GIUA)} to {num(GIUA + x.gia, 1)}. The spread still brought in {signed(x.ho, 1)} points, but the contracts you were holding were on the wrong side of that move and lost {num(Math.abs(x.treo), 0)} points.</p>
       </>}
       {chieu.length > 0 && <NhatKy label="Limits you’ve run in the one-sided session" cot={['Limit', 'Held at the end', `Average of ${SO_PHIEN} sessions`, 'Wipes out']}
@@ -181,6 +185,7 @@ export default function Bai17() {
         say: (g) => PHIEU_CHU[g],
       }}
       sim={(p) => <BanChao {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => {
         const t = trungBinh('em', PHIEU[g], KHONG_CHAN);
         return (

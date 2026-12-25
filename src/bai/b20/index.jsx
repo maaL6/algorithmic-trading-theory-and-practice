@@ -4,7 +4,9 @@ import { HienNay, Page, Stat, Term } from '../../ui/bits.jsx';
 import { Slider } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { money, num, pct, signedPct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { CHET, CHO_PHEP, HO_SO, HOI, luot, NEN_KY, PHI_HD, rong, SO_LUOT, TEN_TRE, TRA_LOI, TRE, VON, xacSuatLo } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b20.css';
 
@@ -83,7 +85,7 @@ function TongKet({ ky, guess }) {
 function HaiLeg({ tre, luat, keep, unlock, unlocked, read }) {
   const [i, setI] = useState(TRE.indexOf(luat ?? tre[tre.length - 1] ?? 3600));
   const t = TRE[i], da = tre.includes(t), x = useMemo(() => luot(t), [t]), p = xacSuatLo(t);
-  const o = useMemo(() => x.a.map((v) => (v < 0 ? 'down' : 'up')), [x]);
+  const o = useMemo(() => x.a.map((v) => (v < 0 ? 'down' : 'up')), [x]), hien = useTien(tre.length, 900) * SO_LUOT; // vừa bấm chạy thì các ô hiện dần
   const chot = () => { keep({ luat: t }); unlock(); };
   const tien = (v) => money(Math.round((v * VON) / 1e5) * 1e5);
   return (
@@ -105,7 +107,7 @@ function HaiLeg({ tre, luat, keep, unlock, unlocked, read }) {
         </div>
         <figure class="wall">
           <figcaption>Mỗi ô là một lượt, xếp từ lượt lỗ nặng nhất tới lượt lãi nhiều nhất. Ô đỏ là lỗ, ô xanh là lãi.</figcaption>
-          <div class="wall-grid" role="img" aria-label={`${x.lo} lượt lỗ, ${SO_LUOT - x.lo} lượt lãi`}>{o.map((c, k) => <i key={k} class={c} />)}</div>
+          <div class="wall-grid" role="img" aria-label={`${x.lo} lượt lỗ, ${SO_LUOT - x.lo} lượt lãi`}>{o.map((c, k) => <i key={k} class={k < hien ? c : ''} />)}</div>
         </figure>
       </>}
       {tre.length > 0 && <NhatKy label="Các mức chậm đã chạy" cot={['Chậm', 'Xác suất lỗ', 'Trung bình', 'Lượt tệ nhất']}
@@ -145,6 +147,7 @@ export default function Bai20() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <Desk {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>Bạn đã chọn {DOAN[g]}. {g === 'hai-san' ? 'Đó là cơ hội duy nhất làm được trọn vẹn.' : `Cơ hội này vướng ở chỗ ${VUONG[g].toLowerCase()}.`}</p>

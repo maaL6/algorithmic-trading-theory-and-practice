@@ -6,6 +6,8 @@ import { Bars, XepThe } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { BANG, DAO, DUNG, LECH, MOC, NGUOC, PHI, SEED, SO_TT, THE, congDon, quanSat, tb, tienLuat } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien, useTron } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b25.css';
 
@@ -27,6 +29,8 @@ const ghiSau = (tin, k) => { const m = MOC.filter((_, i) => tin[i] === k); retur
 function DuLieu({ guess, play, keep }) {
   const tin = play.tin ?? '', b = tin.length, xong = b === 4, i = Math.min(b, 3), n = MOC[i], kq = useRef(null);
   const d = useMemo(() => quanSat(SEED, -LECH), []);
+  // Mở thêm dữ liệu thì đường trung bình chạy tiếp từ mốc cũ, và các thanh ở phần kết dài dần ra.
+  const denN = Math.exp(useTron(Math.log(n), b, 900)), p = useTien(b, 900);
   const m = tb(d, n), tang = d.slice(0, n).filter((x) => x > 0).length, truoc = tin[b - 1];
   const chon = (k) => { keep({ ...play, tin: tin + k }); if (b === 3) setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
   const doi = [...tin].filter((x, j) => j && x !== tin[j - 1]).length;
@@ -40,7 +44,7 @@ function DuLieu({ guess, play, keep }) {
       <figure class="solo">
         <figcaption>Running average as each case is added. The yellow line is zero.</figcaption>
         <LineChart height={220} label={`After ${n} cases, the average is ${signed(m, 1)}%`} refs={[0]}
-          series={[{ id: 'tb', name: 'average', tone: 'white', points: congDon(d, n) }]} tipX={(x) => <em>{num(x)} cases</em>}
+          series={[{ id: 'tb', name: 'average', tone: 'white', points: congDon(d, n) }]} den={denN < n - 0.5 ? denN : undefined} tipX={(x) => <em>{num(x)} cases</em>}
           x={{ min: 3, max: 500, log: true, ticks: [5, 20, 100, 500], fmt: num, label: 'Cases seen' }}
           y={{ min: -2.4, max: 6, ticks: [-2, 0, 2, 4, 6], fmt: (x) => `${signed(x, 0)}%`, tip: (x) => `${signed(x, 1)}%` }} />
       </figure>
@@ -59,10 +63,10 @@ function DuLieu({ guess, play, keep }) {
           <p><b>The truth about this market: after five up days the price turns back down, by {num(LECH, 1)}% on average.</b> {doi ? `You changed your mind ${doi === 1 ? 'once, and for both answers' : doi === 2 ? 'twice, and every time' : `${doi} times, and every time`} there was a sensible psychological story ready to back you up.` : tin[0] === 'h' ? 'You stuck to one answer throughout, even though the first 20 cases pointed the other way.' : 'You stuck to one answer throughout, even after the numbers had changed direction.'}</p>
           <p class="b25-cach-nho">{PHIEU[guess]}</p>
           <p class="b25-cach-nho">Suppose you turned one of the two answers into a rule and ran it 100 times, with 100 million VND each time. On average you would make or lose:</p>
-          <Bars label="Profit or loss of each rule, in millions of VND" max={100} fmt={(v) => `${signed(v)} million`} rows={['q', 'h'].map((k) => ({ id: k, ten: k === 'q' ? 'Buy in' : 'Bet against it', note: ghiSau(tin, k), v: tienLuat(k), tone: tienLuat(k) > 0 ? 'up' : 'down' }))} />
+          <Bars label="Profit or loss of each rule, in millions of VND" max={100} tien={p} fmt={(v) => `${signed(v)} million`} rows={['q', 'h'].map((k) => ({ id: k, ten: k === 'q' ? 'Buy in' : 'Bet against it', note: ghiSau(tin, k), v: tienLuat(k), tone: tienLuat(k) > 0 ? 'up' : 'down' }))} />
           <p class="hint">The right rule earns {num(LECH, 1)}% each time. Take away {num(PHI, 2)}% in taxes and fees for a <Term k="vonggiaodich">round trip</Term> (<Page n="31" />) and {num(LECH - PHI, 2)}% is left. The wrong rule loses both amounts. We pretend here that you can sell first and buy back later, which you can’t yet do with Vietnamese stocks.</p>
           <p class="b25-cach-nho">This market was picked because its first 20 cases point the wrong way. How unusual is that? Here are {num(SO_TT)} randomly generated markets. In half of them the price keeps rising, and in the other half it turns back. This is how many lead you to the wrong answer:</p>
-          <Bars label="Share of markets that point to the wrong answer" max={0.5} fmt={(v) => pct(v, v < 0.01 ? 1 : 0)} rows={MOC.map((x) => ({ id: x, ten: `${num(x)} cases`, v: NGUOC[x] / SO_TT, tone: 'white' }))} />
+          <Bars label="Share of markets that point to the wrong answer" max={0.5} tien={p} fmt={(v) => pct(v, v < 0.01 ? 1 : 0)} rows={MOC.map((x) => ({ id: x, ten: `${num(x)} cases`, v: NGUOC[x] / SO_TT, tone: 'white' }))} />
           <p class="hint">The {num(LECH, 1)}% average move and the {DAO}% swings are made-up numbers.</p>
         </div>
       )}
@@ -145,6 +149,7 @@ export default function Lesson25() {
         say: (g) => LAM[g],
       }}
       sim={(p) => <Phong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { FPT, NGAY } from './gia-fpt.js';
 import { choiTay, CUOI, da, DUNG, luat, NGUONG, NS, PHI, phongThu, SO_LAN, THEO, VE } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 const p1 = (x) => Math.round(x * 1000) / 10;
 
@@ -52,4 +53,10 @@ test('Bài 14: câu lãi mỏng hơn phí', () => {
   assert.equal(Math.round(100 * (0.3 - 0.35)), -5); assert.equal(Math.round(100 * 0.35), 35); assert.equal(100 * 0.3, 30);
   assert.ok(ND.kiemVan({ den: 61, moc: [23, 41], doan: 'lo', n: 20, nguong: 0.05, theo: 0.15, thay: true }));
   assert.ok(!ND.kiemVan({ moc: [30, 25] }) && !ND.kiemVan({ den: 70 }) && !ND.kiemVan({ n: 7 }));
+});
+
+test('Bài 14: cảnh giải thích dùng đúng lệnh của luật N = 10 và N = 20', () => {
+  assert.deepEqual(CANH.NHIN.map((n) => [n.N, n.mua, n.ban, p1(n.ret)]), [[10, 80050, 90660, 12.9], [20, 85670, 83310, -3.1]]);
+  for (const n of CANH.NHIN) { const k = luat(n.N, CANH.NGUONG_MUA); assert.equal(k.lenh.length, 1); assert.equal(k.ret, n.ret); }
+  assert.equal(CANH.khung(CANH.GIAY[0]).tin, CANH.NGUOI); assert.equal(CANH.khung(99).nay, CUOI);
 });

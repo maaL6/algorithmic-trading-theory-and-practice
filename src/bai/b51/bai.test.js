@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { binomTail } from '../../core/stats.js';
 import { chay, CHAY_LIEU, congDon, DOAN, DUNG_OAN, lenhBan, MAU, MDD, motNam, N, NGUONG, nhieuNam, SEED, SU, sut, tong } from './mo-phong.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 const X = motNam(SEED), gan = (a, b, s = 0.05) => assert.ok(Math.abs(a - b) <= s, `${a} không gần ${b}`);
@@ -38,4 +39,11 @@ test('Bài 51: hai kiểu sai ở lần chạm ngưỡng', () => {
 test('Bài 51: câu 8 trên 12', () => gan(binomTail(12, 8, 0.5), 0.194, 0.001));
 test('Bài 51: tiến độ lưu dở', () => {
   assert.ok(ND.kiemVan({ chon: ['tat', 'dao', 'ghi', 'nho', 'tat', 'ghi', 'tat'], nam: true }) && !ND.kiemVan({ chon: ['x'] }));
+});
+const cuoiBuoc = (n) => C.khung(C.GIAY.slice(0, n).reduce((a, b) => a + b));
+test('Bài 51: cảnh cắt lệnh khớp mô phỏng', () => {
+  assert.deepEqual(C.SO.map((s) => Math.round(s.bo * 10) / 10), [-5.1, 6.5, 2.9, 5, -2.2]);
+  gan(C.SO.reduce((a, s) => a + s.bo, 0), C.LO_MUON, 1e-9); gan(C.LO_MUON, tong(chay(X, MAU.quyTrinh)) - tong(chay(X, MAU.tat)), 1e-9);
+  gan(C.SUT, sut(congDon(X.slice(0, 200))), 1e-9); assert.ok(C.SUT > NGUONG && C.QT[200] < C.VACH); gan(C.THEM, tong(X, 200), 1e-9);
+  assert.equal(cuoiBuoc(1).den, 30); assert.equal(cuoiBuoc(2).den, 200); assert.equal(cuoiBuoc(3).sau, N);
 });

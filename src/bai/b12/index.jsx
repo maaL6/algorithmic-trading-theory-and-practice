@@ -7,7 +7,9 @@ import { XepThe } from '../../ui/hinh.jsx';
 import { GhiBan, useBan, veThiTruong } from '../../ban/ban.jsx';
 import { useApp } from '../../core/app.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { boGiau, daSoLai, GIAO, HE, KIEU, KIEUS, lai, loat, LUAT, mayChon, MAY_LON, N, NAM, namLa, PHI, phanVi, SO_TT, seedGiua, soBo, THUOC, tranDau } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND, { THE } from './noi-dung.js';
 import './b12.css';
 
@@ -22,10 +24,11 @@ const trieu = (r) => `${num(100 * (1 + r))} triệu`;
 const mau = (r) => (r > 0 ? 'up' : 'down');
 
 // Vị thế từng phiên: vạch lên là long, vạch xuống là short.
-function DaiLenh({ pos, chon, nhan }) {
+const hienToi = (p) => (p === 1 ? undefined : { clipPath: `inset(0 ${100 * (1 - p)}% 0 0)` }); // hình chạy dần từ trái sang
+function DaiLenh({ pos, chon, nhan, p = 1 }) {
   const w = 300 / pos.length;
   return (
-    <svg class="b12-dai" viewBox="0 0 300 20" preserveAspectRatio="none" role="img" aria-label={nhan}>
+    <svg class="b12-dai" style={hienToi(p)} viewBox="0 0 300 20" preserveAspectRatio="none" role="img" aria-label={nhan}>
       {Array.from(pos, (p, i) => (p ? <rect key={i} class={p > 0 ? 'mua' : 'ban'} x={i * w} width={w} y={p > 0 ? 10 - 10 * p : 10} height={10 * Math.abs(p)} /> : null))}
       <line x1="0" x2="300" y1="10" y2="10" />
       {chon !== undefined && <rect class="chon" x={chon * w - 0.6} width="1.2" y="0" height="20" />}
@@ -43,8 +46,8 @@ const GiaNho = ({ gia, toi = gia.length, moc = [], nhan, bien: [lo, hi] }) => {
     </div>
   );
 };
-const VonNho = ({ equity, nhan, bien: [lo, hi] }) => {
-  return <div class="b12-von"><Spark values={equity} lo={lo} hi={hi} tone={mau(equity[equity.length - 1] - 1)} label={nhan} /></div>;
+const VonNho = ({ equity, nhan, bien: [lo, hi], p = 1 }) => {
+  return <div class="b12-von" style={hienToi(p)}><Spark values={equity} lo={lo} hi={hi} tone={mau(equity[equity.length - 1] - 1)} label={nhan} /></div>;
 };
 
 // Nút bấm nằm dưới ba hình, nên trên điện thoại phải đưa người học về đầu bảng để thấy kết quả.
@@ -85,6 +88,7 @@ function SanDau({ play, keep, dauTien, vao, thuGon, dau }) {
   const du = KIEUS.filter((k) => doan[k]).length;
   const dung = KIEUS.filter((k) => (doan[k] === 'lai') === daSoLai(luat, k)).length;
   const tiep = LUAT.find((l) => l !== luat && !play.da.includes(l));
+  const tienDo = useTien(`${play.da.length}/${dem}`, 900);
   const tran = KIEUS.map((k) => tranDau(dem ? ((seedGiua(k) + dem * 7) % SO_TT) + 1 : seedGiua(k), k));
   const bienGia = thang(tran.map((t) => t.gia)), bienVon = thang(tran.map((t) => t.kq[luat].equity));
   const doi = (l) => { keep({ luat: l }); setDem(0); };
@@ -105,8 +109,8 @@ function SanDau({ play, keep, dauTien, vao, thuGon, dau }) {
               <GiaNho gia={tt.gia} bien={bienGia} nhan={`Giá mô phỏng một năm, kiểu ${KIEU[k].ten.toLowerCase()}, từ ${num(tt.gia[0])} tới ${num(tt.gia[NAM - 1])} điểm`} />
               {xong ? (
                 <>
-                  <DaiLenh pos={kq.pos} nhan={`Vị thế của ${ten(luat)} theo từng phiên`} />
-                  <VonNho equity={kq.equity} bien={bienVon} nhan={`100 triệu thành ${trieu(kq.ret)}`} />
+                  <DaiLenh p={tienDo} pos={kq.pos} nhan={`Vị thế của ${ten(luat)} theo từng phiên`} />
+                  <VonNho p={tienDo} equity={kq.equity} bien={bienVon} nhan={`100 triệu thành ${trieu(kq.ret)}`} />
                   <p>Ở hình này, 100 triệu thành <b class={mau(kq.ret)}>{trieu(kq.ret)}</b>.</p>
                   <p>Trên {SO_TT} thị trường: <b class={mau(n - SO_TT / 2)}>{num(n)} lãi, {num(SO_TT - n)} lỗ</b>. <span class="b12-cham">{trung ? '✓ Bạn đoán trúng.' : `✕ Bạn đoán đa số ${doan[k] === 'lai' ? 'lãi' : 'lỗ'}.`}</span></p>
                 </>
@@ -171,7 +175,7 @@ const CHON = [...LUAT, 'ngoai'];
 const NGAN = { 'quan-tinh': 'Momentum', 'hoi-quy': 'Mean reversion', luoi: 'Grid', ngoai: 'Đứng ngoài' };
 function GiauTen({ play, keep, dau }) {
   const bo = play.bo ?? 0, giao = play.giao ?? {}, chay = play.chay;
-  const ds = useMemo(() => boGiau(soBo(bo)), [bo]);
+  const ds = useMemo(() => boGiau(soBo(bo)), [bo]), tienDo = useTien(chay, 900);
   const bien = thang(ds.map((t) => (chay ? t.gia : t.gia.slice(0, HE))));
   const du = Object.keys(giao).length, kq = ds.map((t, i) => (giao[i] === 'ngoai' ? 0 : t.kq[giao[i]] ?? 0)), tong = kq.reduce((a, b) => a + b, 0);
   const may = mayChon();
@@ -185,7 +189,7 @@ function GiauTen({ play, keep, dau }) {
           return (
             <figure key={`${bo}-${i}`}>
               <figcaption><b>Thị trường {i + 1}{chay && ':'}</b> {chay && <>{KIEU[t.doan[0].kieu].ten.toLowerCase()}{d ? <>, tới phiên {d.tu} thì đổi thành <b>{KIEU[d.kieu].ten.toLowerCase()}</b></> : ' từ đầu tới cuối'}.</>}</figcaption>
-              <GiaNho gia={t.gia} bien={bien} toi={chay ? NAM : HE} moc={chay && d ? [HE, d.tu] : [HE]} nhan={chay ? 'Giá cả năm' : `Giá ${HE} phiên đầu, phần sau chưa mở`} />
+              <GiaNho gia={t.gia} bien={bien} toi={chay ? Math.round(giua(HE, NAM, tienDo)) : HE} moc={chay && d ? [HE, d.tu] : [HE]} nhan={chay ? 'Giá cả năm' : `Giá ${HE} phiên đầu, phần sau chưa mở`} />
               {chay ? (
                 <>
                   <p>Bạn chọn {ten(giao[i])}: <b class={kq[i] ? mau(kq[i]) : 'tc'}>{signed(kq[i] * 100)} triệu</b>.</p>
@@ -315,6 +319,7 @@ export default function Bai12() {
         say: (g) => (g === 'chia' ? 'chia đều cho cả ba luật' : `giao hết cho ${ten(g)}`),
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

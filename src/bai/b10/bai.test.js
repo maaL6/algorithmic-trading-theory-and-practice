@@ -33,3 +33,11 @@ test('b10: câu ai trả nhiều phí hơn', () => { gan(200 * PHI.ps, 24); gan(
 test('b10: ván chơi do bài ghi ra thì đọc lại được', () => {
   assert.ok(ND.kiemVan({ xep: PHIEU.b, lan: [PHIEU.b], ban: [5, 9], hut: null, quay: 10, v: 1000, l: 0.3, cuu: true })); assert.ok(!ND.kiemVan({ ban: [2] }));
 });
+
+test('b10: cảnh dùng đúng số của tuần và của cả năm', async () => {
+  const C = await import('./canh.js'), cuoi = C.khung(C.GIAY.reduce((a, b) => a + b));
+  // Đoạn cầm cổ phiếu phải bán đúng những buổi bán được, và mỗi tuần A làm 10 round trip phái sinh.
+  assert.ok(hopLe(C.TUAN.cs.map(([, ra]) => Math.floor(ra)))); assert.equal(C.TUAN.ps.length, 500 / 50);
+  gan(C.PHI_TUAN.cs, 0.7); gan(C.PHI_TUAN.ps, 1.2); gan(C.NAM.a.con, -20); gan(C.NAM.b.con, 13);
+  assert.equal(cuoi.a, 500); assert.equal(cuoi.b, 100); assert.ok(C.khung(C.GIAY[0]).roi.ps.every((r) => r === 1));
+});

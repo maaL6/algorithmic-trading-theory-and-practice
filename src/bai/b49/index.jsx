@@ -7,6 +7,8 @@ import { useBan } from '../../ban/ban.jsx';
 import { NgauNhien } from '../../pages/ban.jsx';
 import { num, pct, signedPct } from '../../core/format.js';
 import { chayLuat, chiaCot, cuoi, DEM, DOAN_BUA, duong, giaCua, KHUNG, loai, NHAN_RA, SAU, SO_MA, SO_XAO, THAT, TRAM, xao } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b49.css';
 
@@ -14,18 +16,18 @@ const MOI = { chon: [], xao: [] };
 const tone = (x) => (x > 0.0005 ? 'up' : x < -0.0005 ? 'down' : 'tc');
 const DoanSo = (p) => <Slider min={0} max={100} step={1} label="Số mã tăng hoặc giảm hơn 15%, trong 100 mã" fmt={(v) => `${num(v)} mã`} {...p} />;
 
-function Duong({ gia, lop, lo, hi, class: c }) {
+function Duong({ gia, lop, lo, hi, p = 1, class: c }) {
   const y = (v) => 58 - ((v - lo) / (hi - lo)) * 56;
-  const d = gia.map((v, i) => `${i ? 'L' : 'M'}${((i / (gia.length - 1)) * 200).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  const d = gia.slice(0, Math.max(2, Math.ceil(gia.length * p))).map((v, i) => `${i ? 'L' : 'M'}${((i / (gia.length - 1)) * 200).toFixed(1)} ${y(v).toFixed(1)}`).join('');
   return <svg class={c} viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><line class="ref" x1="0" x2="200" y1={y(100)} y2={y(100)} /><path class={`line ${lop}`} d={d} /></svg>;
 }
 
-function Tuong({ guess }) {
+function Tuong({ guess, p }) {
   const xa = Math.abs(guess - DEM.tong);
   return (
     <>
       <div class="b49-tuong" role="img" aria-label={`Biểu đồ của 100 mã ngẫu nhiên: ${DEM.up} mã tăng hơn 15%, ${DEM.down} mã giảm hơn 15%, ${100 - DEM.tong} mã ở giữa.`}>
-        {TRAM.map((r, i) => <Duong key={i} class="b49-o" gia={duong(r)} lop={loai(r)} lo={52} hi={160} />)}
+        {TRAM.map((r, i) => <Duong key={i} class="b49-o" gia={duong(r)} lop={loai(r)} lo={52} hi={160} p={p} />)}
       </div>
       <ul class="legend"><li><i class="sw" style={{ background: 'var(--up)' }} /><b>{DEM.up}</b> tăng hơn 15%</li><li><i class="sw" style={{ background: 'var(--down)' }} /><b>{DEM.down}</b> giảm hơn 15%</li><li><i class="sw" style={{ background: 'var(--led-ink)' }} /><b>{100 - DEM.tong}</b> ở giữa</li></ul>
       <p class="verdict"><b>Bạn đoán {num(guess)} mã, kết quả là {DEM.tong} mã.</b> {xa <= 8 ? 'Bạn đoán rất sát.' : guess < DEM.tong ? 'Con số này cao hơn bạn nghĩ.' : 'Con số này thấp hơn bạn nghĩ, nhưng vẫn là rất nhiều.'} Đằng sau những mã này không có công ty nào, cũng chẳng có tin tức gì, vậy mà nhiều biểu đồ trông như đang kể một câu chuyện. Lô 100 mã này cũng không có gì đặc biệt: web đã sinh thử 20.000 mã thì tỷ lệ vẫn quanh 40%.</p>
@@ -60,7 +62,7 @@ function SauHinh({ p, keep }) {
 }
 
 const LUAT_CHU = { mot: 'Hôm nay giá tăng thì mua, giữ sang phiên sau', muoi: 'Mười phiên vừa rồi giá tăng thì mua, giữ sang phiên sau', giam: 'Hôm nay giá giảm thì mua, giữ sang phiên sau' };
-function BangXao({ ma, luat }) {
+function BangXao({ ma, luat, p }) {
   const x = useMemo(() => xao(ma, luat), [ma, luat]);
   const [ref, w] = useWidth();
   const cot = chiaCot(x), W = Math.max(w, 240), H = 170, b = W / cot.length, cao = Math.max(...cot.map((c) => c.n));
@@ -70,7 +72,7 @@ function BangXao({ ma, luat }) {
       <figcaption>Kết quả của luật này sau {num(SO_XAO)} lần xáo thứ tự phiên. Vạch vàng là kết quả trên giá thật, các cột trắng là những lần xáo cho kết quả bằng hoặc cao hơn.</figcaption>
       <div ref={ref}>
         {w > 0 && <svg width={W} height={H + 24} role="img" aria-label={`${x.hon} trên ${num(SO_XAO)} lần xáo cho kết quả bằng hoặc cao hơn ${signedPct(x.that, 1)}`}>
-          {cot.map((c, i) => <rect key={c.k} class={`b49-cot ${c.k >= 0 ? 'b49-hon' : ''}`} x={i * b + 1} width={Math.max(1, b - 2)} y={H - (c.n / cao) * (H - 24)} height={(c.n / cao) * (H - 24)} />)}
+          {cot.map((c, i) => <rect key={c.k} class={`b49-cot ${c.k >= 0 ? 'b49-hon' : ''}`} x={i * b + 1} width={Math.max(1, b - 2)} y={H - (c.n / cao) * (H - 24) * p} height={(c.n / cao) * (H - 24) * p} />)}
           <line class="b49-moc" x1={sx(x.that)} x2={sx(x.that)} y1={4} y2={H} />
           {[-0.2, 0, 0.2].filter((v) => sx(v) > 20 && sx(v) < W - 20).map((v) => <text key={v} class="tick" x={sx(v)} y={H + 18} text-anchor="middle">{signedPct(v)}</text>)}
         </svg>}
@@ -81,7 +83,7 @@ function BangXao({ ma, luat }) {
 
 function LuatThat({ p, keep, unlock, unlocked, read }) {
   const ma = p.ma ?? 'FPT', luat = p.luat, khoa = `${ma}-${luat}`, daXao = p.xao.includes(khoa);
-  const ket = useRef(null);
+  const ket = useRef(null), pXao = useTien(p.xao.length, 900); // vừa xáo thì các cột cao dần
   const thu = (tien) => { keep({ ...p, ma, tien, xao: [...p.xao, khoa] }); unlock(); setTimeout(() => ket.current?.focus({ preventScroll: true }), 0); };
   const r = daXao ? xao(ma, luat) : null, lai = luat && chayLuat(THAT[ma], luat).lai;
   return (
@@ -98,7 +100,7 @@ function LuatThat({ p, keep, unlock, unlocked, read }) {
       </>}
       {daXao && (
         <div class="verdict b49-xet" tabIndex={-1} ref={ket}>
-          <BangXao ma={ma} luat={luat} />
+          <BangXao ma={ma} luat={luat} p={pXao} />
           <p><b>Có {num(r.hon)} trên 1.000 lần xáo cho kết quả bằng hoặc cao hơn {signedPct(lai, 1)}.</b> {lai > 0
             ? `${p.tien ? 'Bạn đã giao tiền cho một khoản lãi mà giá bị xáo lung tung cũng khá thường xuyên làm ra được.' : 'Bạn chưa giao tiền là đúng, vì giá bị xáo lung tung cũng khá thường xuyên làm ra được khoản lãi này.'} Trong thống kê, người ta thường đòi dưới 50 lần mới coi là có dấu hiệu của một pattern.`
             : 'Luật này bị lỗ, và phần lớn các lần xáo còn cho kết quả tốt hơn.'}</p>
@@ -123,14 +125,14 @@ function SoPhien({ p, keep }) {
 }
 
 function ThatHayMay({ guess, play, keep, unlock, unlocked, read }) {
-  const p = { ...MOI, ...play };
+  const p = { ...MOI, ...play }, pVe = useTien(p.ve, 900); // vừa sinh 100 mã thì các đường chạy dần
   return (
     <>
       <div class="lead"><h2>Giá thật hay giá ngẫu nhiên?</h2><p>Đầu tiên bạn xem giá hoàn toàn ngẫu nhiên trông như thế nào. Sau đó bạn thử phân biệt nó với giá của cổ phiếu thật.</p></div>
       <div class="board">
         <div class="board-head"><h3>100 mã, mỗi mã 60 phiên</h3><span>Giá mô phỏng, hoàn toàn ngẫu nhiên</span></div>
         {!p.ve ? <><p class="lead-in">Mỗi phiên, chương trình rút một con số ngẫu nhiên để giá tăng hoặc giảm. Phần lớn các lần, con số này nằm trong khoảng ±2,3% và không bao giờ vượt quá ±7%, đúng bằng <Term k="biendo">biên độ</Term> của HOSE. Chương trình không hề nhìn lại các phiên trước.</p><button type="button" class="btn led solid" onClick={() => keep({ ...p, ve: true })}>Sinh 100 mã ngẫu nhiên</button></>
-          : <Tuong guess={guess} />}
+          : <Tuong guess={guess} p={pVe} />}
       </div>
       {p.ve && <SauHinh p={p} keep={keep} />}
       {p.lat && <LuatThat {...{ p, keep, unlock, unlocked, read }} />}
@@ -168,6 +170,7 @@ export default function Bai49() {
         say: (g) => `${num(g)} trên 100 mã`,
       }}
       sim={(p) => <ThatHayMay {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>Bạn đoán {num(g)}, kết quả là {DEM.tong}. {g < DEM.tong - 8 ? 'Mỗi phiên giá chỉ nhích một chút, nhưng sau 60 phiên thì có thể đã đi rất xa.' : 'Giá ngẫu nhiên vẫn thường đi xa như vậy.'} Sách cũng cho xem ba biểu đồ, hỏi mã nào sẽ tăng, rồi mới tiết lộ cả ba đều là mô phỏng (<Page n="192–194" />).</p>

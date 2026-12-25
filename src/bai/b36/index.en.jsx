@@ -7,6 +7,8 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { ChayBuoc } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { BOI, CHAN_LAI, cuoi, daoDong, HO_SO, haiMuoi, pKet, pMot, SEED_THU, SO_THU, sutCua, tangNhan, tySut } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { giua, useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b36.css';
 
@@ -30,26 +32,26 @@ const LY_DO = {
 };
 const HAI20 = haiMuoi(SEED_THU).map(cuoi).sort((a, b) => b - a);
 
-function DuongVon({ h }) {
+function DuongVon({ h, pVe }) {
   const all = [...h.trong.duong, ...h.ngoai.duong];
   const lo = Math.floor((Math.min(...all) - 0.5) / 2) * 2, hi = Math.ceil((Math.max(...all) + 0.5) / 2) * 2, n = h.trong.duong.length - 1, tu = h.toi ? 0 : 1; // Figure 14 counts from day 1, the simulated runs start from the capital on day 0
   const ticks = []; for (let t = Math.ceil(lo / 4) * 4; t <= hi; t += 4) ticks.push(t);
   return (
     <>
       <LineChart height={230} label={`Two equity curves: in-sample ends at ${st(cuoi(h.trong))}, out-of-sample at ${st(cuoi(h.ngoai))}`} refs={[0]} tipX={(v) => <em>Day {num(v)}</em>}
-        series={[{ id: 't', name: 'in-sample', tone: 'dash', points: diem(h.trong.duong, tu) }, { id: 'n', name: 'out-of-sample', tone: 'white', points: diem(h.ngoai.duong, tu) }]}
+        series={[{ id: 't', name: 'in-sample', tone: 'dash', points: diem(h.trong.duong, tu) }, { id: 'n', name: 'out-of-sample', tone: 'white', points: diem(h.ngoai.duong, tu) }]} den={pVe === 1 ? undefined : giua(tu, n + tu, pVe)}
         x={{ min: tu, max: n + tu, ticks: [tu, 20, 40, n + tu], fmt: (v) => num(v), label: 'Trading day' }} y={{ min: lo, max: hi, ticks, fmt: (v) => num(v), tip: st }} />
       <p class="hint">Dashed line: in-sample. Solid line: out-of-sample. In millions of VND.</p>
     </>
   );
 }
 
-function Chung({ id, h, boi }) {
+function Chung({ id, h, boi, pVe }) {
   const a = sutCua(h.trong.duong), b = sutCua(h.ngoai.duong), c = daoDong(h.trong.lai), d = daoDong(h.ngoai.lai);
   return (
     <section class={id === 've' || id === 'kieu' ? 'b36-rong' : ''}>
       <h4>{CHUNG.find((x) => x.id === id).ten}</h4>
-      {id === 've' && <DuongVon h={h} />}
+      {id === 've' && <DuongVon h={h} pVe={pVe} />}
       {id === 'sut' && <p>{t1(a)} in-sample and <b>{t1(b)}</b> out-of-sample, or <b>{lan(b / a)}</b> as deep. You set your threshold at {tenBoi(boi)}.</p>}
       {id === 'dao' && <p>On a typical day, profit strayed {num(c, 2)} million from its average in-sample and <b>{num(d, 2)} million</b> out-of-sample. That is <b>{lan(d / c)}</b> as much.</p>}
       {id === 'kieu' && <KieuThiTruong h={h} />}
@@ -73,6 +75,7 @@ function DuyetThuatToan({ guess, play, keep, unlock, unlocked, read }) {
   const n = p.ho.length - 1, h = HO_SO[n], ho = p.ho[n], daDau = ho.dau !== undefined, het = n === HO_SO.length - 1 && daDau;
   const kqRef = useRef(null), hoRef = useRef(null);
   const toi = (r) => setTimeout(() => r.current?.focus({ preventScroll: true }), 0);
+  const pVe = useTien(`${n}/${daDau || ho.xin.includes('ve')}`, 900); // vừa mở hai equity curve thì vẽ dần từng ngày
   const sua = (x) => keep({ ...p, ho: [...p.ho.slice(0, n), { ...ho, ...x }] });
   const con = 3 - ho.xin.length, che = KHONG_GHI[h.id] ?? [];
   const dong = (dau) => { sua({ dau }); if (n === HO_SO.length - 1) unlock(); toi(kqRef); };
@@ -98,12 +101,12 @@ function DuyetThuatToan({ guess, play, keep, unlock, unlocked, read }) {
           {!daDau && <div class="b36-xin">{CHUNG.map((c) => (
             <button key={c.id} type="button" class="btn led" disabled={!con || ho.xin.includes(c.id) || che.includes(c.id)} onClick={() => sua({ xin: [...ho.xin, c.id] })}>{c.ten}{che.includes(c.id) ? <small>not in the book</small> : ho.xin.includes(c.id) ? <small>shown below</small> : null}</button>
           ))}</div>}
-          {ho.xin.length > 0 && <div class="b36-mo">{ho.xin.map((id) => <Chung key={id} id={id} h={h} boi={p.boi} />)}</div>}
+          {ho.xin.length > 0 && <div class="b36-mo">{ho.xin.map((id) => <Chung key={id} id={id} h={h} boi={p.boi} pVe={pVe} />)}</div>}
           {!daDau && <div class="b36-dau">
             <button type="button" class="btn led solid" onClick={() => dong('qua')}>Send it to paper trading</button>
             <button type="button" class="btn led solid" onClick={() => dong('chan')}>Block it</button>
           </div>}
-          {daDau && <KetLuan h={h} ho={ho} boi={p.boi} guess={guess} kqRef={kqRef}>
+          {daDau && <KetLuan h={h} ho={ho} boi={p.boi} guess={guess} kqRef={kqRef} pVe={pVe}>
             {!het && <button type="button" class="btn led solid" onClick={() => { keep({ ...p, ho: [...p.ho, { xin: [] }] }); toi(hoRef); }}>Review algorithm {n + 2}</button>}
           </KetLuan>}
           {het && <TongKet p={p} />}
@@ -129,14 +132,14 @@ const SAU = {
   h4: { qua: 'It lost in paper trading and was dropped there. No real money was lost, but it took up three months.', chan: 'By blocking it, you avoided three months of pointless paper trading.' },
 };
 const TE = HO_SO[0].ngoai.lai, TE_NHAT = Math.min(...TE); // lai[i] is the profit of day i + 2 in Figure 14
-function KetLuan({ h, ho, boi, guess, kqRef, children }) {
+function KetLuan({ h, ho, boi, guess, kqRef, pVe, children }) {
   const dung = ho.dau === h.dung, vuot = tySut(h) > boi, thay = h.khoa.find((k) => ho.xin.includes(k));
   return (
     <div class="verdict b36-doan" tabIndex={-1} ref={kqRef}>
       <p><b>You {DAU[ho.dau]}. {dung ? 'The evidence supports that.' : h.dung === 'qua' ? 'That was a mistake: this one deserved to pass.' : 'That was a mistake: this one should have been stopped.'}</b> {VI_SAO[h.id](h)}</p>
       {h.id === 'h1' && <p>The worst out-of-sample day was day {TE.indexOf(TE_NHAT) + 2}, which <b class="down">lost about {t1(-TE_NHAT)}</b>. You had guessed {SAY[guess]}.</p>}
       <p>{thay ? `You checked what mattered here: ${CAN[thay]}.` : `What mattered here was ${CAN[h.khoa[0]]}, and you didn’t check it.`} Going by your {tenBoi(boi)} threshold alone, this algorithm would have been {vuot ? 'blocked' : 'let through'}, because its drawdown was {lan(tySut(h))} the in-sample one.</p>
-      {!ho.xin.includes('ve') && <DuongVon h={h} />}
+      {!ho.xin.includes('ve') && <DuongVon h={h} pVe={pVe} />}
       {h.id === 'h2' && !ho.xin.includes('kieu') && <KieuThiTruong h={h} />}
       {h.toi ? <p>The next 60 sessions: <b class={cuoi(h.toi) >= 0 ? 'up' : 'down'}>{st(cuoi(h.toi))}</b> on 100 million VND. {SAU[h.id][ho.dau]} <span class="hint">{h.loXau ? `${tangNhan(h.toi)[0].ngay} of those days were trending. In 1,000 reruns with other seeds, ${num(h.loToi)} lost money. With as few trending days as in the out-of-sample period, ${num(h.loXau)} did.` : `In 1,000 reruns with other seeds, ${num(h.loToi)} lost money.`}</span></p>
         : <p class="hint">The book doesn’t say what happened to this algorithm afterwards.</p>}
@@ -206,6 +209,7 @@ export default function Lesson36() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <DuyetThuatToan {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} Both runs end near the same profit, but they get there very differently (<Page n="127–128" />).</p>

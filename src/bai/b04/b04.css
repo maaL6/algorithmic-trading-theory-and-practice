@@ -23,3 +23,4 @@
   .b04-lich li, .b04-truc { grid-template-columns: 128px 1fr; gap: 8px; }
   .b04-lich li { font-stretch: 80%; font-size: 16px; line-height: 1.2; }
 }
+.board .b04-chot { fill: var(--led-ink); }

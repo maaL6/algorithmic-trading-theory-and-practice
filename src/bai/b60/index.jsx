@@ -5,6 +5,7 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { num, signed } from '../../core/format.js';
 import { chayDu, chayTuan, dat, KY_QUY, matKhiLoi, MAX, MIN, NGAY, NGAY_LOI, NGAY_NGAN, nguoi, NGUOC, SO_NGUOI, SO_TUAN, soHopDong, THANG, THUA, VONG_NGAY } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import { ConDung } from './con-dung.jsx';
 import './b60.css';
@@ -125,6 +126,7 @@ export default function Bai60() {
         say: (g) => `nạp ${num(g)} triệu đồng`,
       }}
       sim={(p) => <ChayThu {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU(g)} Sách khuyên chỉ để tiền vừa đủ mở tối đa 1 hợp đồng (<Page n="239" />). Nhờ vậy, dù hệ thống lỗi thế nào thì nó cũng không mở được nhiều hợp đồng hơn mức tài khoản cho phép. Nhưng bạn hãy cộng thêm một khoản đệm. Thua cả 14 lệnh đầu là mất 5,6 triệu, nên nạp khoảng 35 triệu là yên tâm.</p>

@@ -4,9 +4,11 @@ import { HienNay, Page, Stat, TableView, Term } from '../../ui/bits.jsx';
 import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { useTron } from '../../core/nhip.js';
 import { FPT, NGAY, NGAY_HIEN } from './gia-fpt.js';
 import { BieuDoNen } from './nen.jsx';
 import { choiTay, CUOI, da, DUNG, luat, MUOI_NAM, NGUONG, NS, PHI, phongThu, SO_LAN, THEO, VE } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 
 const mau = (x) => (x > 0.0005 ? 'up' : x < -0.0005 ? 'down' : 'tc');
@@ -19,14 +21,15 @@ const PHIEU = { mua: 'buy the next day', khong: 'stay out', cho: 'wait for 76,00
 function ChoiTay({ guess, play, keep }) {
   const den = play.den ?? DUNG, moc = play.moc ?? [], k = choiTay(moc, den), het = den === CUOI;
   const cuoi = k.lenh[k.lenh.length - 1], choVe = k.giu && den + 1 - cuoi.t0 < VE;
-  const di = (n) => keep({ den: Math.min(CUOI, den + n) });
+  const [lan, setLan] = useState(0), denVe = Math.round(useTron(den, lan, 900)); // mở nhiều phiên một lúc thì nến hiện dần
+  const di = (n) => { if (n > 1) setLan(lan + 1); keep({ den: Math.min(CUOI, den + n) }); };
   const khop = () => keep({ moc: [...moc, den + 1], den: den + 1 });
   const treo = k.giu ? cuoi.ban / cuoi.mua - 1 : 0;
   return (
     <section class="board">
       <div class="board-head"><h3>Part 1: you do the trading</h3><span>FPT, {NGAY_HIEN[den]} 2022, {CUOI - den} {CUOI - den === 1 ? 'day' : 'days'} left</span></div>
       <p class="lead-in">The chart above stops at 28 March, and you chose to {PHIEU[guess]}. Now go through the days one at a time and trade as you go. Orders fill at the next day’s opening price. Shares you buy don’t reach your account until the afternoon of the second day after you buy them. Here you can only sell at the open, so the earliest you can sell is the morning of the third day. Every <Term k="vonggiaodich">round trip</Term> costs {pct(PHI, 2)} in taxes and fees.</p>
-      <NenFPT den={den} dau={dauLenh(k.lenh)} che="not shown yet" />
+      <NenFPT den={denVe} dau={dauLenh(k.lenh).filter((d) => d.t <= denVe)} che="not shown yet" />
       <div class="stats">
         <Stat label="Your 100 million VND" value={`${num(100 * (1 + k.ret), 1)} million`} tone={mau(k.ret)} note={k.giu ? 'including the shares you hold' : 'all in cash'} />
         <Stat label="Holding" value={k.giu ? 'FPT' : 'Cash'} note={k.giu ? `bought at ${num(cuoi.mua)}` : moc.length ? `${moc.length / 2} ${moc.length === 2 ? 'round trip' : 'round trips'} done` : 'nothing bought yet'} />
@@ -156,6 +159,7 @@ export default function Bai14() {
         say: (g) => PHIEU[g],
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

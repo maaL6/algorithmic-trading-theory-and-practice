@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { money, num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { chayPhien, DICH, DIEM_DONG, GIUA, HAT, KHONG_CHAN, motVong, MUC, PHI, PHIEU, PHUT, SO_PHIEN, trungBinh } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b17.css';
 
@@ -22,7 +24,9 @@ function vach(lo, hi) {
   return { min: a, max: b, ticks };
 }
 
-function HaiBieuDo({ x, chu }) {
+// p: phiên đã chạy được bao nhiêu phần, 1 là chạy xong.
+function HaiBieuDo({ x, chu, p }) {
+  const den = p === 1 ? undefined : p * PHUT;
   const cong = x.dau.ho.map((h, i) => h + x.dau.treo[i]);
   const mt = [...x.dau.ho, ...x.dau.treo, ...cong];
   const diemCua = (a) => a.map((v, i) => [i, v]);
@@ -32,13 +36,13 @@ function HaiBieuDo({ x, chu }) {
       <figure>
         <figcaption>Tiền kiếm được, tính bằng điểm. Đường liền màu trắng là phần thu từ spread, đã trừ phí. Đường đứt là lãi lỗ của số hợp đồng đang giữ. Đường màu là tổng của hai phần đó, còn vạch vàng là hòa vốn.</figcaption>
         <LineChart height={250} label={`${chu}. Phần thu từ spread là ${signed(x.ho, 1)} điểm, lãi lỗ của số hợp đồng đang giữ là ${signed(x.treo, 1)} điểm, tổng cộng ${signed(x.tong, 1)} điểm.`}
-          series={[{ id: 'c', name: 'tổng', tone: mau(x.tong), points: diemCua(cong) }, { id: 'h', name: 'spread', tone: 'white', points: diemCua(x.dau.ho) }, { id: 't', name: 'đang giữ', tone: 'dash', points: diemCua(x.dau.treo) }]}
+          series={[{ id: 'c', name: 'tổng', tone: mau(x.tong), points: diemCua(cong) }, { id: 'h', name: 'spread', tone: 'white', points: diemCua(x.dau.ho) }, { id: 't', name: 'đang giữ', tone: 'dash', points: diemCua(x.dau.treo) }]} den={den}
           tipX={(v) => <em>Phút {num(v)}</em>} x={truc} y={{ ...vach(Math.min(...mt), Math.max(...mt)), fmt: (v) => num(v), tip: (v) => `${signed(v, 1)}` }} refs={[0]} />
       </figure>
       <figure>
         <figcaption>Số hợp đồng đang giữ. Phía trên vạch vàng là đang <Term k="vithemua">long</Term>, phía dưới là đang <Term k="vitheban">short</Term>.</figcaption>
         <LineChart height={250} label={`Số hợp đồng đang giữ theo thời gian, nhiều nhất là ${num(x.omMax)}, cuối phiên là ${num(x.om)}.`}
-          series={[{ id: 'o', name: 'hợp đồng', tone: 'white', points: diemCua(x.dau.om) }]}
+          series={[{ id: 'o', name: 'hợp đồng', tone: 'white', points: diemCua(x.dau.om) }]} den={den}
           tipX={(v) => <em>Phút {num(v)}</em>} x={truc} y={{ ...vach(Math.min(...x.dau.om), Math.max(...x.dau.om)), fmt: (v) => num(v), tip: (v) => num(v) }} refs={[0]} />
       </figure>
     </div>
@@ -54,7 +58,7 @@ function BanChao({ guess, play, keep, unlock, unlocked, read }) {
   const tb = daChay ? trungBinh('em', d, KHONG_CHAN) : null;
   const tot = em.reduce((a, c) => (trungBinh('em', c / 10, KHONG_CHAN).tong > trungBinh('em', a / 10, KHONG_CHAN).tong ? c : a));
   const con = Math.max(0, 3 - em.length), datDich = trungBinh('em', tot / 10, KHONG_CHAN).tong >= DICH;
-  const tbPhieu = trungBinh('em', d0, KHONG_CHAN);
+  const tbPhieu = trungBinh('em', d0, KHONG_CHAN), p = useTien(em.length, 900);
 
   return (
     <>
@@ -84,7 +88,7 @@ function BanChao({ guess, play, keep, unlock, unlocked, read }) {
             <Stat label={`Trung bình ${SO_PHIEN} phiên yên ắng`} value={`${signed(tb.tong, 1)} điểm`} tone={mau(tb.tong)} note={`${tien(tb.tong)} mỗi phiên`} />
             <Stat label="Số phiên bị lỗ" value={`${num(tb.lo)}/${SO_PHIEN}`} note="với cùng khoảng cách này" />
           </div>
-          <HaiBieuDo x={x} chu={`Phiên yên ắng, đặt lệnh cách mid price ${diem(d)}`} />
+          <HaiBieuDo x={x} p={p} chu={`Phiên yên ắng, đặt lệnh cách mid price ${diem(d)}`} />
         </>}
         <NhatKy label="Các khoảng cách đã chạy trong phiên yên ắng" cot={['Khoảng cách', 'Khớp mỗi phiên', 'Một round trip, trừ phí', `Trung bình ${SO_PHIEN} phiên`]}
           dong={[...em].sort((a, c) => a - c).map((c) => { const t = trungBinh('em', c / 10, KHONG_CHAN); return { id: c, tone: mau(t.tong), o: [`${diem(c / 10)}${c === b0 ? ' (bạn đoán)' : ''}`, `${num(t.khop, t.khop < 10 ? 1 : 0)} lần`, `${signed(motVong(c / 10), 2)} điểm`, `${signed(t.tong, 1)} điểm`] }; })} />
@@ -110,7 +114,7 @@ function PhienChieu({ d, chieu, keep, unlock, unlocked, read }) {
   const x = useMemo(() => chayPhien('chieu', d, tran, HAT.chieu, true), [d, tran]);
   const tb = da ? trungBinh('chieu', d, tran) : null;
   const chay = () => { const next = [...chieu, tran]; keep({ chieu: next }); if (next.length >= 2) unlock(); };
-  const an = trungBinh('em', d, KHONG_CHAN).tong;
+  const an = trungBinh('em', d, KHONG_CHAN).tong, p = useTien(chieu.length, 900);
   return (
     <div class="board b17-viec">
       <div class="board-head"><h3>Phần 2: phiên một chiều</h3><span>Giá và người mua bán đều là mô phỏng</span></div>
@@ -127,7 +131,7 @@ function PhienChieu({ d, chieu, keep, unlock, unlocked, read }) {
           <Stat label="Lãi lỗ phiên này" value={`${signed(x.tong, 0)} điểm`} tone={mau(x.tong)} note={tien(x.tong)} />
           <Stat label={`Trung bình ${SO_PHIEN} phiên như vậy`} value={`${signed(tb.tong, 0)} điểm`} tone={mau(tb.tong)} note={`lỗ ${num(tb.lo)}/${SO_PHIEN} phiên`} />
         </div>
-        <HaiBieuDo x={x} chu={`Phiên một chiều, ${chuTran}`} />
+        <HaiBieuDo x={x} p={p} chu={`Phiên một chiều, ${chuTran}`} />
         <p>Mid price đi từ {num(GIUA)} lên {num(GIUA + x.gia, 1)}. Phần spread vẫn mang về {signed(x.ho, 1)} điểm, nhưng số hợp đồng đang giữ lại ngược chiều giá nên lỗ mất {num(Math.abs(x.treo), 0)} điểm.</p>
       </>}
       {chieu.length > 0 && <NhatKy label="Các giới hạn đã chạy trong phiên một chiều" cot={['Giới hạn', 'Giữ cuối phiên', `Trung bình ${SO_PHIEN} phiên`, 'Bằng lãi của']}
@@ -179,6 +183,7 @@ export default function Bai17() {
         say: (g) => PHIEU_CHU[g],
       }}
       sim={(p) => <BanChao {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => {
         const t = trungBinh('em', PHIEU[g], KHONG_CHAN);
         return (

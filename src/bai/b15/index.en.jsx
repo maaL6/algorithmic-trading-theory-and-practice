@@ -5,9 +5,11 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { giua, useTien, useTron } from '../../core/nhip.js';
 import { FPT, NGAY, NGAY_HIEN } from '../b14/gia-fpt.js';
 import { BieuDoNen } from '../b14/nen.jsx';
 import { BUOC, CA, CAO_NHAT, CUOI, DEN_DINH, DINH_GIA, laiCa, LUAT, luatHoiQuy, MUA, MUC, MUC_MUA, muaGiu, namTram, PHI, SAU, SO_LAN, THAP_LAI, THAT, trungBinhCa, VON_CA, XEM } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b15.css';
 
@@ -27,6 +29,7 @@ function Ca1({ guess, play, keep }) {
   const somRet = (FPT[DEN_DINH + 1][0] / MUC_MUA) * (1 - PHI) - 1, ket = play.som ? somRet : k.ret;
   const dau = [{ t: 0, v: MUC_MUA, mua: true }, ...(daBan ? [{ t: l.t1, v: l.ban, mua: false }] : play.som ? [{ t: DEN_DINH + 1, v: FPT[DEN_DINH + 1][0], mua: false }] : [])];
   const treo = FPT[den][3] / MUC_MUA - 1;
+  const denVe = Math.round(useTron(den, buoc, 900)); // nến hiện dần, còn chữ đổi ngay
   const di = (patch) => { keep(patch); veDau(goc); };
   return (
     <section class="board" ref={goc}>
@@ -38,7 +41,7 @@ function Ca1({ guess, play, keep }) {
           : <><b>Your order at {num(dat)} hasn’t filled.</b> Today is 14 April. The price got as high as {num(CAO_NHAT)} and closed at {num(FPT[den][3])}. On paper you’re up {pct(treo, 1)}.</>)}
         {buoc === 2 && <><b>{daBan || play.som ? `You made ${pct(ket, 1)} after fees.` : `Your order at ${num(dat)} never filled. You still hold the shares, and at the last price that comes to ${signedPct(ket, 1)}.`}</b> {daBan || play.som ? `After that, the lowest the price went was ${num(THAP_LAI)}, on 10 May. That was ${num(THAP_LAI - MUC_MUA)} VND above your buying price, so you never got to buy again. Prices read off the chart can be off by up to 100 VND, so in real life that order might have filled.` : `Nearly half of the ${pct(FPT[DEN_DINH][3] / MUC_MUA - 1, 1)} you were up on 14 April is gone.`}</>}
       </p>
-      <BieuDoNen nen={FPT} ngay={NGAY} den={den} {...TRUC} muc={mucHien(dat)} dau={dau.filter((d) => d.t <= den)} che="not shown yet" label={`FPT candlestick chart up to ${NGAY_HIEN[den]}, buying price 75,000, selling price ${num(dat)}`} />
+      <BieuDoNen nen={FPT} ngay={NGAY} den={denVe} {...TRUC} muc={mucHien(dat)} dau={dau.filter((d) => d.t <= denVe)} che="not shown yet" label={`FPT candlestick chart up to ${NGAY_HIEN[den]}, buying price 75,000, selling price ${num(dat)}`} />
       <p class="fine">{chuMuc(dat)}</p>
       <div class="actions">
         {buoc === 0 && <button type="button" class="btn led solid" onClick={() => di({ buoc: 1 })}>Go on to 14 April</button>}
@@ -80,6 +83,7 @@ const TEN = { them: 'Buy 50 million more', giu: 'Hold', cat: 'Cut the loss' };
 const NEU = { them: 'bought 50 million more', giu: 'held', cat: 'cut the loss' };
 function Ca2({ chon = [], keep }) {
   const goc = useRef(null), [xem, setXem] = useState(chon.length ? chon.length - 1 : 0), i = Math.min(xem, chon.length), c = CA[i], da = chon[i];
+  const p = useTien(chon.length, 900);
   const nay = c.gia[XEM], sau = c.gia[XEM + SAU], lai = da && laiCa(c, da);
   const tong = (a, b, f) => CA.slice(a, b).reduce((s, x, j) => s + laiCa(x, f ? f(x) : chon[a + j]), 0);
   const het = chon.length === CA.length;
@@ -90,7 +94,7 @@ function Ca2({ chon = [], keep }) {
       <div class="board-head"><h3>Part 2: a bargain, or a company in trouble?</h3><span>Company {i + 1} of {CA.length}, simulated prices</span></div>
       <p class="lead-in">You estimate this company’s <Term k="giatrinoitai">intrinsic value</Term> at 85,000 VND (the yellow line), and you bought {VON_CA} million VND of its stock at 76,500. Now the price has dropped to {num(nay)}. There are two possibilities. Either the price has strayed for a while and will come back, or the real value has fallen 30% and you don’t know it yet. {i === 0 && !da && 'You’ll see six companies, some of each kind.'}</p>
       <p class={`b15-tin ${c.tin ? '' : 'trong'}`}>{c.tin ? <><b>You also read the news:</b> {c.tin}</> : 'This time you only have the price chart.'}</p>
-      <LineChart height={230} label={da ? `After ${SAU} days the price is ${num(sau)}` : `The price is now ${num(nay)}`}
+      <LineChart height={230} den={da && p < 1 ? giua(0, SAU, p) : undefined} label={da ? `After ${SAU} days the price is ${num(sau)}` : `The price is now ${num(nay)}`}
         series={[{ id: 'a', name: 'price', tone: 'white', points: pts(0, XEM), end: !da }, ...(da ? [{ id: 'b', name: 'afterward', tone: sau > nay ? 'up' : 'down', points: pts(XEM, XEM + SAU) }] : [])]}
         x={{ min: -XEM, max: SAU, ticks: [-60, -30, 0, 30, 60], fmt: (v) => (v === 0 ? 'today' : signed(v)), label: 'Day' }} y={{ min: 50, max: 102, ticks: [55, 70, 85, 100], fmt: num, tip: (v) => `${num(v, 1)} thousand` }} refs={[THAT / 1000]} tipX={(v) => <em>Day {signed(v)}</em>} />
       {!da ? (
@@ -121,7 +125,7 @@ function Ca2({ chon = [], keep }) {
 
 const DOAN = [{ v: 'nhieu', ten: 'Much smaller' }, { v: 'it', ten: 'A bit smaller' }, { v: 'khong', ten: 'No smaller' }];
 function Ca3({ doan, keep, unlock, read }) {
-  const [d, setD] = useState(doan);
+  const [d, setD] = useState(doan), p = useTien(doan, 900);
   const hang = (hong) => LUAT.map((l) => { const x = namTram(l.id, hong); return { id: l.id, ten: l.ten, note: `${num(x.lenh, 1)} trades`, v: Math.abs(x.ret) * 100, tone: mau(x.ret) }; });
   const a = namTram('khong', true), b = namTram('lai', true), c = namTram('nghi', true), dau = (ds, s) => (v) => `${s}${num(v, 1)}%`;
   return (
@@ -133,8 +137,8 @@ function Ca3({ doan, keep, unlock, read }) {
         <div class="verdict b14-loi">
           <p><b>It’s no smaller. The average loss is {pct(-b.ret, 1)}, worse than before. {doan === 'khong' ? 'You guessed right.' : `You guessed ${DOAN.find((x) => x.v === doan).ten.toLowerCase()}.`}</b> After cutting the loss, the algorithm compares the price with the old 85,000, decides it’s still cheap, buys again and has to cut again. One big loss turns into {num(b.lo, 1)} smaller ones on average.</p>
           <div class="two">
-            <figure><figcaption>When the company gets into trouble</figcaption><Bars label="Average loss when the company gets into trouble" rows={hang(true)} fmt={dau(0, '−')} max={20} /></figure>
-            <figure><figcaption>When the company is fine</figcaption><Bars label="Average gain when the company is fine" rows={hang(false)} fmt={dau(0, '+')} max={20} /></figure>
+            <figure><figcaption>When the company gets into trouble</figcaption><Bars label="Average loss when the company gets into trouble" tien={p} rows={hang(true)} fmt={dau(0, '−')} max={20} /></figure>
+            <figure><figcaption>When the company is fine</figcaption><Bars label="Average gain when the company is fine" tien={p} rows={hang(false)} fmt={dau(0, '+')} max={20} /></figure>
           </div>
           <p>If it cuts once and then stops trading, the loss is down to {pct(-c.ret, 1)}, and it gives up very little when the company is fine. Stopping here means the algorithm waits until you’ve estimated the intrinsic value again.</p>
           <div class="actions"><button type="button" class="btn led solid" onClick={read}>See why</button></div>
@@ -175,6 +179,7 @@ export default function Bai15() {
         say: (g) => `sell at ${g},000 VND`,
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

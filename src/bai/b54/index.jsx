@@ -5,6 +5,7 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { CAP, CAU, HAO, KHACH, KY_SU, MOI, NEN_NHAN, PHIEN, SO_CAU, SUAT, TIEU_CHI, gioTay, laiCu, lenhNham, nenLam, nuaNam, tienDay, tong, trung, CU } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b54.css';
 
@@ -181,6 +182,7 @@ export default function Bai54() {
         say: (g) => tenNhieu(g),
       }}
       sim={(p) => <TuVan {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>Lúc đầu bạn chọn đúng {trung(g)} trong 3 khách nên nhận. {g.includes('moi') ? 'Mức lãi 40% của người mới nghe hấp dẫn, nhưng đó mới là 22 lệnh chưa trừ phí, trong lúc cả thị trường đi lên.' : g.includes('ky-su') ? 'Kỹ sư code giỏi, nhưng chưa có phương pháp nào để viết thành code.' : g.includes('tien-si') ? 'Tiến sĩ có công thức, nhưng chưa bao giờ chạy backtest có trừ phí.' : 'Cả ba đều có sẵn việc rõ ràng để giao cho thuật toán.'}</p>

@@ -4,8 +4,10 @@ import { Term, Page, TableView } from '../../ui/bits.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { FAIR, LOADED, rollSeries, errorRate } from '../../sim/dice.js';
 import { rng } from '../../core/rng.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import { num, signed, pct } from '../../core/format.js';
+import { useTron } from '../../core/nhip.js';
 
 const MAX = 10_000;
 const STEPS = [1, 10, 100, 1000];
@@ -57,6 +59,8 @@ function DiceGame({ play, keep, unlock, unlocked, read }) {
     { id: 1, name: 'Con 1', tone: 'white', points: line(1) },
     { id: 2, name: 'Con 2', tone: 'dash', points: line(2) },
   ];
+  // Vừa bấm tung thì hai đường chạy tiếp từ chỗ cũ tới số lần mới, đi đều trên trục log.
+  const denN = Math.exp(useTron(Math.log(Math.max(1, n)), `${round}/${n}`, 900));
   const right = call === game.loaded;
   const wrongPer1000 = n ? Math.round(errorRate(n) * 1000) : 0;
 
@@ -100,7 +104,7 @@ function DiceGame({ play, keep, unlock, unlocked, read }) {
         <figure class="solo">
         <figcaption>Trung bình của tất cả các lần tung tính tới lúc đó. Vạch vàng là <Term k="thamchieu">tham chiếu (TC)</Term>, ở đây là 3,5 của xúc xắc bình thường.</figcaption>
         <LineChart height={250} label={n ? `Trung bình sau ${num(n)} lần tung. Con 1: ${num(game[1].means[n - 1], 2)}, con 2: ${num(game[2].means[n - 1], 2)}.` : 'Biểu đồ trống vì chưa tung lần nào.'}
-          series={series} tipX={(v) => <em>Sau {num(v)} lần tung</em>}
+          series={series} den={denN < n - 0.5 ? denN : undefined} tipX={(v) => <em>Sau {num(v)} lần tung</em>}
           x={{ min: 1, max: MAX, log: true, ticks: [1, 10, 100, 1000, 10000], fmt: (v) => num(v), label: 'Số lần tung (mỗi vạch gấp 10)' }}
           y={{ min: 2, max: 5, ticks: [2, 3, 4, 5], fmt: (v) => num(v), tip: (v) => num(v, 2) }}
           refs={[3.5]} />
@@ -181,6 +185,7 @@ export default function Lesson02() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <DiceGame {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

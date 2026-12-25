@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANG, banKhop, biChe, catLoBat, doTruot, GIA_DINH, gop, LENH, lechTB, lechXa, saiSo, SO_BAN, SO_LENH, TRUOT } from './mo-phong.js';
+import * as C from './canh.js';
 
 const kl = (d) => d.reduce((a, x) => a + x.kl, 0), ghi = (w) => gop(w).map((d) => `${d.gia.toFixed(1)}/${d.kl}`).join(' ');
 
@@ -33,3 +34,14 @@ test('b48: đo trượt giá bằng 30, 100, 1.000 lệnh', () => {
 });
 
 test('b48: phép tính trong câu vận dụng', () => { assert.ok(70 / 45 > 1.5 && 70 / 45 < 1.6); });
+
+test('b48: cảnh dồn mười lần khớp về đúng các dòng của gop()', () => {
+  const [a, b, c] = [5, 10, 16].map(C.khung);
+  assert.deepEqual(a.diem.map((d) => [d.t, d.gia]), BANG.map((d) => [d.t, d.gia]));
+  for (const [k, w] of [[b, 2], [c, 0.25]]) {
+    assert.equal(k.w, w); const cot = new Map();
+    for (const d of k.diem) { const n = cot.get(d.t) ?? { t: d.t, kl: 0 }; n.kl += d.kl; n.gia = d.gia; cot.set(d.t, n); }
+    assert.deepEqual([...cot.values()], gop(w).map(({ t, kl: q, gia }) => ({ t, kl: q, gia })));
+  }
+  assert.equal(C.demDong(0.25), 7); assert.equal(C.caoNhat(0.25), 1082.4);
+});

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { BAO_CAO_2, COC, DIEM, DONG, HOP_DONG, KY_QUY, LAI_AO, LAI_VONG, LOI, NHIEU_NAM, PHI, PHIEN, PHI_TY_LE, TRE, TAN, TRUOT, duLieu, motVongTB, namTheo, quetSo, suaLoi, taiKhoan } from './mo-phong.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 const gan = (a, b, s = 1e-9) => assert.ok(Math.abs(a - b) <= s, `${a} khác ${b} quá ${s}`);
@@ -74,4 +75,12 @@ test('b32: phí hiện nay lấy từ kho số liệu, câu vận dụng tính �
 test('b32: ván chơi dở', () => {
   assert.ok(ND.kiemVan({ chang: 2, phi: true, truot: true, nhin: false, khop: true, thanh: false, toc: false, q: 100, mau: 'coc', dau: 'nhin', xong: false, chamPhi: true }));
   assert.ok(!ND.kiemVan({ q: 7 }) && !ND.kiemVan({ dau: 'phi' }) && !ND.kiemVan({ chang: 3 }));
+});
+const cuoiBuoc = (n) => C.khung(C.GIAY.slice(0, n).reduce((a, b) => a + b));
+test('b32: cảnh bóc lỗi khớp mô phỏng', () => {
+  const a = cuoiBuoc(1), c = cuoiBuoc(3);
+  gan(a.nam, namTheo(motVongTB(BAO_CAO_2).con)); gan(a.duong.at(-1), cuoi(BAO_CAO_2)); assert.equal(a.den, PHIEN);
+  gan(c.nam, namTheo(motVongTB(LOI.reduce(suaLoi, BAO_CAO_2)).con)); gan(c.duong.at(-1) - 100, c.nam * 100, 1e-6);
+  assert.deepEqual([...C.THU_TU].sort(), [...LOI].sort()); gan(namTheo(C.AN_GIAN), LAI_AO.nhin);
+  [1.414, -0.164, -0.675, -0.889, -0.972].forEach((v, i) => gan(C.TANG[i].nam, v, 0.0005));
 });

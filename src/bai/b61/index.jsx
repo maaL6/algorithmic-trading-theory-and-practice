@@ -6,8 +6,10 @@ import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { OMa } from '../../py/o-ma.jsx';
 import { chayPython } from '../../py/may.js';
+import { useTien } from '../../core/nhip.js';
 import { num, pct, signed } from '../../core/format.js';
 import { banChep, BAY, CO_N, DO, docDo, gio, KIEM, LO, LOI, LOI_GIAI, MAU, N0, N5, SANG, SAU, soHaiBan, TONG_CHEP } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b61.css';
 
@@ -22,11 +24,11 @@ function truc(ds) {
   return { min, max, ticks: Array.from({ length: (max - min) / b + 1 }, (_, i) => min + i * b), fmt: (v) => num(v), tip: (v) => `${num(v, 2)} điểm` };
 }
 function DoThi({ n, cao = 230 }) {
-  const d = useMemo(() => banChep(n), [n]);
+  const d = useMemo(() => banChep(n), [n]), p = useTien(n, 900); // vừa đổi N thì hai đường vẽ lại từ đầu buổi
   return (
     <figure class="solo">
       <figcaption><i class="key white" />Giá <i class="key dash b61-key" />SMA {num(n)} tick do hàm tính ra</figcaption>
-      <LineChart height={cao} label={`Giá và SMA ${num(n)} tick do hàm tính ra. Cuối buổi, giá là ${num(d.gia.at(-1)[1], 1)} còn SMA là ${num(d.sma.at(-1)[1], 1)}.`}
+      <LineChart height={cao} den={p < 1 ? p * SANG : undefined} label={`Giá và SMA ${num(n)} tick do hàm tính ra. Cuối buổi, giá là ${num(d.gia.at(-1)[1], 1)} còn SMA là ${num(d.sma.at(-1)[1], 1)}.`}
         series={[{ id: 'gia', name: 'giá', tone: 'white', points: d.gia, end: false }, { id: 'sma', name: 'SMA', tone: 'dash', points: d.sma, end: false }]}
         tipX={(v) => <em>{gio(v)}</em>}
         x={{ min: 0, max: SANG, ticks: [0, 1800, 3600, 5400], fmt: (v) => gio(v).slice(0, 5), label: 'Giờ' }}
@@ -238,6 +240,7 @@ export default function Bai61() {
         say: (g) => NOI[g],
       }}
       sim={(p) => <SMA {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} Công thức in ở <Page n="241" /> và <Page n="242" /> cộng từ giá hiện tại lùi về tới giá của N tick trước. Như vậy là N + 1 giá, mà chỉ chia cho N. Số hạng cuối phải là giá của N − 1 tick trước (xem <a href="#/dinh-chinh">Đính chính</a>).</p>

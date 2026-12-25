@@ -5,7 +5,9 @@ import { Slider } from '../../ui/dieu-khien.jsx';
 import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { chayHieu, coHoi, hangThat, HIEU, motNam, MUC, O_PHIEU, soi, timHieu, trung } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b11.css';
 
@@ -23,7 +25,8 @@ function MotNam({ guess, play, keep }) {
   const dem = (k) => kq.filter((x) => x === k).length;
   const dau = kq ? dem('that') + dem('may') : 0;
   const song = () => { keep({ n, nam: [...nam, { n, s: nam.length + 1 }].slice(-60), mo: false }); nhin(); };
-  const cho = nay && !mo && dau > 0;
+  const cho = nay && !mo && dau > 0, duBa = da.length >= 3 && (mo || dau === 0);
+  const daCham = useTien(nam.length, 900), daVe = useTien(duBa, 900); // the ideas are marked one by one, then the bars grow
   return (
     <div class="board">
       <div class="board-head"><h3>You have 48 weeks. How many ideas do you test?</h3><span>Simulation</span></div>
@@ -36,7 +39,7 @@ function MotNam({ guess, play, keep }) {
       {kq && (
         <div class="verdict" tabIndex={-1} ref={ref}>
           <ul class="b11-cham" aria-label={`${yt(nay.n)} in year ${nay.s}`}>
-            {kq.map((x, i) => { const k = x === 'truot' ? 'truot' : !mo ? 'dau' : x; return <li key={i} class={k} aria-label={{ truot: 'failed', dau: 'passed the backtest', that: 'really good', may: 'passed by luck' }[k]}>{{ truot: '', dau: 'pass', that: 'good', may: 'luck' }[k]}</li>; })}
+            {kq.map((x, i) => { const k = x === 'truot' ? 'truot' : !mo ? 'dau' : x; return <li key={i} class={i < daCham * nay.n ? k : 'truot'} aria-label={{ truot: 'failed', dau: 'passed the backtest', that: 'really good', may: 'passed by luck' }[k]}>{i < daCham * nay.n && { truot: '', dau: 'pass', that: 'good', may: 'luck' }[k]}</li>; })}
           </ul>
           <p>
             {dau === 0 ? <><b>Year {nay.s}: no idea passed the backtest.</b> The 48 weeks are gone and you have nothing to run.</>
@@ -53,10 +56,10 @@ function MotNam({ guess, play, keep }) {
           {da.length < 3 && (mo || dau === 0) && <p class="hint">{nay.n === guess ? 'That was one year of the plan you chose.' : !da.includes(guess) ? 'This isn’t the number you chose.' : ''} Any single year can be lucky or unlucky, so look at the 100-year figure too. Try {3 - da.length} more {da.length === 2 ? 'setting' : 'settings'}.</p>}
         </div>
       )}
-      {da.length >= 3 && (mo || dau === 0) && (
+      {duBa && (
         <figure class="solo">
           <figcaption>Chance of finding at least one good idea in a year, by number of ideas tested. The small line shows the weeks spent studying each idea. The yellow bar is the number you chose.</figcaption>
-          <Bars label="Chance of at least one good idea" max={0.6} fmt={(v) => pct(v)} rows={MUC.map((m) => ({ id: m, ten: yt(m), note: nhieu(timHieu(m), 'week'), v: coHoi(m), tone: m === guess ? 'tc' : 'white' }))} />
+          <Bars label="Chance of at least one good idea" tien={daVe} max={0.6} fmt={(v) => pct(v)} rows={MUC.map((m) => ({ id: m, ten: yt(m), note: nhieu(timHieu(m), 'week'), v: coHoi(m), tone: m === guess ? 'tc' : 'white' }))} />
         </figure>
       )}
     </div>
@@ -144,6 +147,7 @@ export default function Lesson11() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <TimYTuong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

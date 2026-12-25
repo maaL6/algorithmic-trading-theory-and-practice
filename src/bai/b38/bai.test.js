@@ -4,6 +4,7 @@ import { ap, chamBan, CHUOI, chuoiDai, GIAY, henCua, HONG, ketQua, locCua, NGOAI
 import { rng } from '../../core/rng.js';
 import { normCdf } from '../../core/stats.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 const tron = (x, d = 1) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -81,4 +82,10 @@ test('b38: mọi tờ giấy và mọi lựa chọn đều ra kết quả đọc
   }
   assert.ok(!ND.kiemPhieu({ nguong: 5, lai: 3, hua: null }) && !ND.kiemPhieu({ nguong: 99, lai: 3, hua: 'giu' }) && !ND.kiemPhieu({ nguong: 5, lai: 3 }));
   assert.ok(ND.kiemVan({ n: 16 }) && ND.kiemVan({ n: 20, quyet: 'loc', xong: true }) && !ND.kiemVan({ n: 50 }));
+});
+
+test('b38: cảnh giải thích dùng đúng bộ lọc của phần thử', () => {
+  assert.deepEqual(CANH.LOC, locCua(20)); assert.equal(CANH.BO.length, 20); assert.equal(CANH.DIEM[CANH.HAY], Math.max(...CANH.DIEM));
+  assert.deepEqual(Object.values(CANH.KQ).map((x) => tron(x)), [-2, 2, 4.4, 3.1]);
+  const x = ketQua({ nguong: 12, lai: 0 }, 'loc').x; assert.ok(Math.abs(tong(x) - CANH.KQ.dauLoc - CANH.KQ.sauLoc) < 1e-9);
 });

@@ -56,3 +56,12 @@ test('Bài 6: hàm kiểm', () => {
   assert.ok(!ND.kiemVan({ cua: 3 })); assert.ok(!ND.kiemVan({ qd: { 3: {} } })); assert.ok(!ND.kiemVan({ qd: { 4: { tho: 1 } } }));
   assert.ok(ND.kiemPhieu('chia') && !ND.kiemPhieu('ca'));
 });
+
+test('Bài 6: cảnh giải thích: mỗi thuật toán dừng ở bước đầu tiên có số đo âm, cuối cảnh là vốn của mô phỏng', async () => {
+  const { CUOI, DUNG, GIAY, khung, SO } = await import('./canh.js');
+  for (const id of IDS) assert.equal([4, 6, 7, 8].find((g) => SO[id][g] < 0), DUNG[id], id);
+  const [a, b] = [GIAY[0], GIAY[0] + GIAY[1]].map((t) => khung(t).con.map((c) => Math.round(c.o)));
+  assert.deepEqual(a, [1, 4, 4, 4]); assert.deepEqual(b, [1, 1, 1, 9]);
+  for (const id of IDS) near(CUOI[id], tienCuaBan(v, [id], 0).at(-1)[1], 1e-9);
+  assert.equal(khung(GIAY.reduce((x, y) => x + y)).phien, 334);
+});

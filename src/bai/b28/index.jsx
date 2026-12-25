@@ -6,6 +6,7 @@ import { LineChart } from '../../ui/chart.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { money, num, pct } from '../../core/format.js';
 import { buoiSang, chaySang, chuHan, dat, DAT_IT_NHAT, DO_PHU, HAN, HAN_PHIEU, HOM_QUA, NHIP, SO_BUOI, TRE_HAI, xsQuaHan } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b28.css';
 
@@ -115,6 +116,7 @@ export default function Bai28() {
         say: (g) => `TTL ${chuHan(HAN_PHIEU[g])}`,
       }}
       sim={(p) => <BuoiSang {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

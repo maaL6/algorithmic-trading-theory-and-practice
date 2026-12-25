@@ -4,9 +4,11 @@ import { Page, Stat, Term } from '../../ui/bits.jsx';
 import { Segments } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { STEPS } from '../../data/steps.js';
 import { CHO, CON, CUA, GIAY, IDS, lai, laiNam, loiTheThat, NHO, nhieuVan, sut, tienCuaBan, TRONG, van } from './mo-phong.js';
 import { SEED } from './seed.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b06.css';
 
@@ -76,7 +78,7 @@ const SU_THAT = {
   seu: 'Sẽ có lãi nếu khớp đúng giá mong muốn. Thực tế mỗi lệnh khớp xấu hơn giả định 0,7 điểm, và chỉ bước 8 mới đo ra được.',
   rua: 'Hồ sơ kém nhất và lợi thế nhỏ, nhưng lợi thế đó có thật.',
 };
-function KetQua({ v, qd, guess, nhay, quayLai, lamLai, read }) {
+function KetQua({ tienDo, v, qd, guess, nhay, quayLai, lamLai, read }) {
   const ds = nhay ? giao(qd, nhay) : con(qd, 9), duoc = nhay ? (nhay === 8 ? GIAY : 0) : CHO;
   const vaoNho = nhay ? [] : con(qd, 8), phieu = guess === 'chia' ? IDS : [guess];
   const a = tienCuaBan(v, ds, duoc, vaoNho), b = tienCuaBan(v, phieu, 0);
@@ -94,7 +96,7 @@ function KetQua({ v, qd, guess, nhay, quayLai, lamLai, read }) {
       </div>
       <figure class="solo">
         <figcaption>Vốn tính từ thứ Hai tuần sau, đơn vị triệu đồng. Mô phỏng 334 phiên. Vạch vàng là vốn ban đầu.</figcaption>
-        <LineChart height={240} label={`Vốn cuối kỳ của bạn ${num(ca, 1)} triệu, theo lựa chọn ban đầu ${num(cb, 1)} triệu`}
+        <LineChart height={240} den={tienDo === 1 ? undefined : tienDo * 334} label={`Vốn cuối kỳ của bạn ${num(ca, 1)} triệu, theo lựa chọn ban đầu ${num(cb, 1)} triệu`}
           series={[{ id: 'a', name: 'của bạn', tone: 'white', points: a }, ...(cung ? [] : [{ id: 'b', name: 'theo lựa chọn', tone: 'dash', points: b }])]}
           marks={duoc && ds.length ? [{ x: duoc, label: 'giao đủ vốn' }] : []} refs={[100]} tipX={(x) => <em>Phiên {num(x)}</em>}
           x={{ min: 0, max: 334, ticks: [0, 84, 167, 250, 334], fmt: (x) => num(x), label: 'Phiên' }}
@@ -131,6 +133,7 @@ function KetQua({ v, qd, guess, nhay, quayLai, lamLai, read }) {
 function BanDo({ guess, play, keep, unlock, unlocked, read }) {
   const v = useMemo(() => van(SEED), []);
   const qd = play?.qd ?? {}, cua = play?.cua ?? 4, nhay = play?.nhay ?? null;
+  const tienDo = useTien(nhay || cua === 9 ? `xong${nhay}` : null, 900); // đường vốn chạy dần ra khi vừa có kết quả
   const dang = nhay ? 9 : cua, hetCon = cua === 9 && con(qd, 9).length === 0;
   const hong = hetCon ? CUA.find((c) => con(qd, c + 1).length === 0) : null;
   const cho = useRef(null);
@@ -162,7 +165,7 @@ function BanDo({ guess, play, keep, unlock, unlocked, read }) {
                   <span class="step-name full"><b>{s.name}</b>{chu(s) && <span>{chu(s)}</span>}<small>Chương {s.chapter}, {bai(s)}</small></span>
                 </div>
                 {mo && (cua === 9 || nhay
-                  ? <KetQua v={v} qd={qd} guess={guess} nhay={nhay} read={read} quayLai={() => { keep({ nhay: null }); toi(); }} lamLai={() => { keep({ cua: 4, qd: {}, nhay: null }); toi(); }} />
+                  ? <KetQua tienDo={tienDo} v={v} qd={qd} guess={guess} nhay={nhay} read={read} quayLai={() => { keep({ nhay: null }); toi(); }} lamLai={() => { keep({ cua: 4, qd: {}, nhay: null }); toi(); }} />
                   : <Cua g={cua} v={v} qd={qd} keep={keep} dong={dong} nhay={() => { keep({ nhay: cua, daNhay: [...(play?.daNhay ?? []), cua].slice(-5) }); toi(); }} />)}
               </li>
             );
@@ -209,6 +212,7 @@ export default function Bai06() {
         say: (g) => (g === 'chia' ? 'chia đều cho cả bốn thuật toán' : `giao hết cho ${CON[g].ten}`),
       }}
       sim={(p) => <BanDo {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{DAU[g]}</p>

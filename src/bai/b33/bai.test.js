@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { loadPyodide } from 'pyodide';
 import { KHUNG_PY, tenThieu } from '../../py/may.js';
 import { CHO, DO, KIEM, LOI_GIAI, LUAT, MAU, NHIEU_LENH, NHIP, SO_LENH, cham, chayCho, chiCham, docDo, giaThat, lenhCua } from './mo-phong.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 
 let chayPy;
@@ -88,4 +89,12 @@ test('b33: đo hàm của người học trên hai thị trường', () => {
   assert.ok(ND.kiemVan({ lenh: 3, mo: true, dem: true, chang: 2, ma: LOI_GIAI, dat: true, cho: 'dong', cua: moi }));
   assert.ok(ND.kiemVan({ chang: 2, truot: 3 }) && !ND.kiemVan({ truot: 4 }));
   assert.ok(!ND.kiemVan({ lenh: 4 }) && !ND.kiemVan({ cua: { vang: [1, 2, 3, 4] } }) && !ND.kiemVan({ cua: { vang: [1.5, 2, 3, 4], dong: [1, 2, 3, 4] } }));
+});
+const cuoiBuoc = (n) => C.khung(C.GIAY.slice(0, n).reduce((a, b) => a + b));
+test('b33: cảnh hàng chờ khớp mô phỏng', () => {
+  const o = chiCham(lenhCua('vang'))[0], b = cuoiBuoc(2), c = cuoiBuoc(3);
+  assert.equal(C.CHAM.o, o); assert.equal(b.hang, o.truoc - o.taiX); assert.equal(b.hang, 457); assert.equal(C.CHAM.lai, 300);
+  assert.equal(c.hang, 0); assert.ok(C.XUYEN.o.that && C.XUYEN.o.xuyen); assert.equal(C.XUYEN.lai, -150); assert.ok(c.xong && c.bao);
+  // Tính lại hàng chờ từ giá và khối lượng cho cả 1.000 lệnh phải ra đúng kết luận khớp thật của mô phỏng.
+  for (const x of lenhCua('vang')) assert.equal(C.hangCho(x).at(-1) === 0, x.that);
 });

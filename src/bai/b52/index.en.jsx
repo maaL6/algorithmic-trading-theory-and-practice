@@ -3,8 +3,10 @@ import { LessonShell } from '../../ui/lesson-shell.jsx';
 import { HienNay, Page, Stat, Term } from '../../ui/bits.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { money, num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { BUOC, DIEM, gio, GIU, NGUOI, PHI, PHIEN_1, SO, SO_NGUOI, SO_PHIEN, TIN, TIN_MAU } from './mo-phong.js';
 import { BOM, batNham, CAU, CHAT, DAU_HIEU, dongHien, LUOT, timDuoc } from './ho-so.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b52.css';
 
@@ -13,26 +15,26 @@ const diem = (x) => `${signed(x, 1)} points`;
 const tien = (x) => `${x < 0 ? 'lost' : 'made'} ${money(Math.abs(x) * DIEM)}`;
 const PHIEU = { nhu: 'up by about as much as theirs', it: 'up, but less than theirs', hoa: 'around break-even', lo: 'down' };
 
-function Phien({ den }) {
+function Phien({ den, p }) {
   const T = TIN_MAU, pts = PHIEN_1.gia.slice(0, den + 1).map((v, i) => [i, v]);
   return (
     <figure class="solo">
       <figcaption>Price of the VN30 contract during the day, in points. The yellow line is {num(T.khoe, 1)}, the price in the alert.</figcaption>
-      <LineChart height={220} label={`Price from the open until ${gio(den)}. At ${gio(T.t)} it is ${num(T.gia, 1)} points.`} series={[{ id: 'g', name: 'points', tone: 'white', points: pts }]}
+      <LineChart height={220} den={p === 1 ? undefined : T.t + GIU * p} label={`Price from the open until ${gio(den)}. At ${gio(T.t)} it is ${num(T.gia, 1)} points.`} series={[{ id: 'g', name: 'points', tone: 'white', points: pts }]}
         marks={[{ x: T.t, label: 'alert' }]} tipX={(v) => <em>{gio(v)}</em>}
         x={{ min: 0, max: 240, ticks: [0, 60, 150, 240], fmt: gio, label: 'Time' }} y={{ min: 1685, max: 1705, ticks: [1685, 1690, 1695, 1700, 1705], fmt: (v) => num(v), tip: (v) => num(v, 1) }} refs={[T.khoe]} />
     </figure>
   );
 }
 
-function HaiSo() {
+function HaiSo({ p }) {
   const ho = [[0, 0]], ban = [[0, 0]];
   let b = 0;
   TIN.forEach((x, i) => { b += x.ban; ho.push([i + 1, (i + 1) * BUOC]); ban.push([i + 1, b]); });
   return (
     <figure class="solo">
       <figcaption>Running total over {SO.tin} alerts, in points. <i class="key dash" />what the group posts, <i class="key" />your account. The yellow line is break-even.</figcaption>
-      <LineChart height={220} label={`After ${SO.tin} alerts, the group posts ${diem(SO.nhom)} and your account is at ${diem(SO.ban)}.`}
+      <LineChart height={220} den={p === 1 ? undefined : p * SO.tin} label={`After ${SO.tin} alerts, the group posts ${diem(SO.nhom)} and your account is at ${diem(SO.ban)}.`}
         series={[{ id: 'b', name: 'your account', tone: 'white', points: ban }, { id: 'h', name: 'the group', tone: 'dash', points: ho }]} tipX={(v) => <em>After {num(v)} alerts</em>}
         x={{ min: 0, max: SO.tin, ticks: [0, 20, 40, 60], fmt: (v) => num(v), label: 'Alerts' }} y={{ min: -60, max: 400, ticks: [0, 100, 200, 300, 400], fmt: (v) => signed(v), tip: (v) => signed(v, 1) }} refs={[0]} />
     </figure>
@@ -47,13 +49,13 @@ elif mark - price >= 5:
     mark = price`;
 
 function TheoTin({ guess, p, keep }) {
-  const T = TIN_MAU;
+  const T = TIN_MAU, ve = useTien(`${p.gia}/${p.chay}`, 900);
   return (
     <div class="board">
       <div class="board-head"><h3>{p.chay ? `All ${SO_PHIEN} days, one contract per alert` : 'Day one, the fourth alert of the day'}</h3><span>Simulation, the price moves at random</span></div>
       {!p.chay && <>
         <div class="b52-tin"><b>{gio(T.t)}, Master Cuoi</b>BOUGHT at {num(T.khoe, 1)}! Already up {BUOC} points, and there’s still time to get in.</div>
-        <Phien den={p.gia ? T.t + GIU : T.t} />
+        <Phien den={p.gia ? T.t + GIU : T.t} p={ve} />
         {!p.gia ? <><p>You hit buy the moment your phone buzzes. What price do you get?</p><div class="actions"><button type="button" class="btn led" onClick={() => keep({ ...p, gia: 'cu' })}>{num(T.khoe, 1)}, as in the alert</button><button type="button" class="btn led" onClick={() => keep({ ...p, gia: 'nay' })}>{num(T.gia, 1)}, the price right now</button></div></>
           : <><p><b>{p.gia === 'nay' ? 'That’s right.' : 'That price is gone.'}</b> Your order is filled at {num(T.gia, 1)}. Fifteen minutes later the price is {num(T.ra, 1)}. You get out, having {tien(T.ban)} after fees. In the group, that trade still goes down as a {BUOC}-point win.</p>
             <button type="button" class="btn led solid" onClick={() => keep({ ...p, chay: true })}>Follow all {SO_PHIEN} days</button></>}
@@ -64,7 +66,7 @@ function TheoTin({ guess, p, keep }) {
           <Stat label="Your account" value={tien(SO.ban)} tone="down" note={`won ${SO.thang} of ${SO.tin} trades`} />
           <Stat label={`${num(SO_NGUOI)} other followers`} value={`${num(NGUOI.lo)} lost money`} note={`average result ${money(NGUOI.tb * DIEM)}`} />
         </div>
-        <HaiSo />
+        <HaiSo p={ve} />
         <p>You guessed: <b>{PHIEU[guess]}</b>. Every alert is “right” because they wait until the price has moved {BUOC} points and only then post. The whole AI bot is no more than this:</p>
         <pre class="b52-ma" aria-label="The bot’s code">{MA}</pre>
         {!p.tra && <button type="button" class="btn led solid" onClick={() => keep({ ...p, tra: true })}>Open the chat and investigate</button>}
@@ -169,6 +171,7 @@ export default function Lesson52() {
         say: (g) => PHIEU[g],
       }}
       sim={(p) => <VuAn {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{ it: 'You guessed your account would be up, but less than theirs.', nhu: 'You guessed your account would be up about as much as theirs.', lo: 'You guessed right.', hoa: 'You guessed break-even, and before fees that’s almost true.' }[g]} You {tien(SO.ban)}, while the group brags about winning {SO.tin} out of {SO.tin}. By the time an alert arrives, the move is already over. What you actually trade is the random stretch after it, minus fees.</p>

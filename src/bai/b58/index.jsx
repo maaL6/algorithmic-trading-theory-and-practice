@@ -5,7 +5,9 @@ import { Segments, Slider, Switch } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { num, pct, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { chay, CON, DIEM_SACH, DIEM_THAT, GIU, HAT, HOP_DONG, LUAT, PHI_DIEM, PHI_VONG, PHIEN, TB, uocTinh } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b58.css';
 
@@ -29,6 +31,7 @@ function TheoTay({ guess, play, keep, unlock, unlocked, read }) {
   const roi = p.da.includes(p.luat), duSo = p.da.includes('ngay') && p.da.length > 1, duCon = p.thuCon.length > 1;
   const kia = p.da.includes('mai') ? 'mai' : 'ba', tenKia = kia === 'mai' ? 'sáng hôm sau' : 'đợi ba phiên'; // luật đặt được lệnh mà người học đã chạy
   const cham = (l) => nam[l].duong.map((v, i) => [i, v]);
+  const daChay = useTien(p.da.length, 900);
   const chayLuat = () => { keep({ luat: p.luat, da: [...p.da, p.luat] }); setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
   const doiCon = (v) => keep({ con: v, thuCon: p.thuCon.includes(v) ? p.thuCon : [...p.thuCon, v] });
   const uoc = (patch) => { keep({ ...patch, cham: true }); unlock(); };
@@ -50,7 +53,7 @@ function TheoTay({ guess, play, keep, unlock, unlocked, read }) {
           <>
             <figure class="solo">
               <figcaption>Lãi lỗ lũy kế, tính bằng triệu đồng, đã trừ phí và slippage. Vạch vàng là mức hòa vốn.{p.da.includes('ngay') && ' Nét chấm là luật cùng ngày.'}{p.da.some((l) => l !== 'ngay' && l !== p.luat) && ' Đường mảnh màu xám là luật khác mà bạn đã chạy.'}</figcaption>
-              <LineChart height={220} label={p.da.map((l) => `Luật ${TEN[l].toLowerCase()}: cuối năm ${trieu(nam[l].lai)} triệu đồng`).join('. ')}
+              <LineChart height={220} den={daChay === 1 ? undefined : daChay * PHIEN} label={p.da.map((l) => `Luật ${TEN[l].toLowerCase()}: cuối năm ${trieu(nam[l].lai)} triệu đồng`).join('. ')}
                 series={LUAT.filter((l) => p.da.includes(l)).map((l) => ({ id: l, name: TEN[l].toLowerCase(), tone: l === 'ngay' ? 'dash' : mau(nam[l].lai), ghost: l !== p.luat && l !== 'ngay', points: cham(l) }))}
                 tipX={(v) => <em>Phiên {num(v)}</em>}
                 x={{ min: 0, max: PHIEN, ticks: [0, 125, 250], fmt: (v) => num(v), label: 'Phiên' }}
@@ -130,6 +133,7 @@ export default function Lesson58() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <TheoTay {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

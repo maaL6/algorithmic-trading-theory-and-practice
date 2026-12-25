@@ -6,6 +6,7 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { num, pct, signed } from '../../core/format.js';
 import { CACH, DAO_DONG, MUON, NGAY, PD, PHAN, PHI, SO_NGAY, haoPhi, nhieuNgay, thuPham } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b42.css';
 
@@ -181,6 +182,7 @@ export default function Bai42() {
         say: (g) => ({ ngay: 'mua ngay cho đủ', cho: 'đặt limit order đúng 60.000', thieu: 'chờ 5 phút, không đuổi giá', du: 'chờ 5 phút, mua cho đủ' })[g],
       }}
       sim={(p) => <MuaVIC {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{

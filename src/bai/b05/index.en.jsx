@@ -6,6 +6,7 @@ import { NhatKy, XepThe } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, signed } from '../../core/format.js';
 import { batNgo, cuaBan, DE_XUAT, DIEM, DUNG, MAY, MAY_MOT_MINH, NHOM, SO_GUI } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b05.css';
 
@@ -133,6 +134,7 @@ export default function Bai05() {
         say: (g) => `${g} of the 7 keep sending orders`,
       }}
       sim={(p) => <BanThu {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{g === SO_GUI ? `You guessed ${g}, and ${SO_GUI} it was.` : `You guessed ${g}. That morning it was ${SO_GUI}.`} {g > SO_GUI ? 'When everything is sold as a “robot,” it’s easy to count too many.' : g < SO_GUI ? 'At least one of them promised you the driver’s seat and still traded on its own.' : 'The names don’t help. You have to ask who places the order.'} Apart from Iron Will, all of these are what the book calls semi-automated trading. The computer brings speed, stability and accuracy, while a person is mainly responsible for the decisions (<Page n="13" />).</p>

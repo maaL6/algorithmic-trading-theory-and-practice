@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { COC, GIAY_HET, HD, khoa, khoaNham, kichBan, lenhTruoc, matDungHinh, matKhiKhoa, matSau, MAT_HET, MAT_VONG, nhatKy, ROI, TOI_DA, VON, vongSau } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b03.css';
 
@@ -58,11 +60,12 @@ function Nhat({ kb, t, tay, khoaO, trong }) {
 const CHE = [{ v: 'that', ten: 'Thời gian thật' }, { v: 'buoc', ten: 'Từng 3 giây' }];
 
 // Lượt một: người học ngồi canh thuật toán.
-function Canh({ guess, play, keep }) {
+function NgoiCanh({ guess, play, keep }) {
   const che = play?.che ?? (giamChuyenDong() ? 'buoc' : 'that');
   const luot = play?.luot ?? 1, dung = play?.dung ?? null, oan = play?.oan ?? null;
   const [bat, setBat] = useState(false);
   // Vừa dừng nhầm thì luot đã nhảy sang buổi mới, nhưng màn hình phải giữ nguyên buổi cũ để đọc lại.
+  const tienDo = useTien(dung ? dung.luot : null, 900);
   const buoi = dung?.luot ?? (oan !== null && !bat ? Math.max(1, luot - 1) : luot);
   const kb = useMemo(() => kichBan(buoi), [buoi]);
   const [t, setT] = useDongHo(bat && che === 'that', 0);
@@ -112,7 +115,7 @@ function Canh({ guess, play, keep }) {
           <p><b>{dung.giay >= TOI_DA ? 'Đã một phút mà thuật toán vẫn chạy, nên mô phỏng dừng thay bạn.' : `Thuật toán bị lỗi lúc ${gio(kb.hong)}, và bạn dừng nó sau ${giayChu(dung.giay)}.`}</b> Trong lúc đó nó đã mua cao bán thấp {num(vongSau(dung.giay))} <Term k="vonggiaodich">round trip</Term>, mỗi lần mất {num(MAT_VONG)} đồng, tổng cộng là <b class="down">{trieu(matSau(dung.giay))} đồng</b>. {soVoiDoan(guess, dung.giay)}{che === 'buoc' && dung.giay < TOI_DA && ' Ở chế độ này đồng hồ đứng lại trong lúc bạn đọc, còn ngoài đời thì vừa đọc vừa mất tiền.'}</p>
           <p style={{ marginTop: '10px' }}>Đó là khi bạn đang nhìn chằm chằm vào màn hình và biết trước sẽ có lỗi. Còn đây là số tiền mất nếu lúc đó bạn đang làm việc khác:</p>
           <div style={{ marginTop: '12px', maxWidth: '640px' }}>
-            <Bars label="Số tiền mất theo thời gian phản ứng" max={VON / 1e6} fmt={(v) => `${num(v, v < 10 ? 1 : 0)} triệu`} rows={[
+            <Bars label="Số tiền mất theo thời gian phản ứng" tien={tienDo} max={VON / 1e6} fmt={(v) => `${num(v, v < 10 ? 1 : 0)} triệu`} rows={[
               { id: 'ban', ten: 'Bạn vừa rồi', note: giayChu(dung.giay), v: matSau(dung.giay) / 1e6, tone: 'down' },
               { id: 'nuoc', ten: 'Đi lấy nước', note: '2 phút', v: matSau(120) / 1e6, tone: 'down' },
               { id: 'goi', ten: 'Nghe điện thoại', note: '5 phút', v: matSau(300) / 1e6, tone: 'down' },
@@ -214,7 +217,7 @@ function MoPhong(p) {
         <p>Hãy bật thuật toán rồi theo dõi log. Lúc đầu nó chạy đúng: mua, giữ vài giây rồi bán, có lệnh lãi và có lệnh lỗ. Khi thấy nó bị lỗi thì bạn bấm dừng. Không ai báo trước cho bạn khi nào lỗi xuất hiện.</p>
       </div>
       <div class="board">
-        <Canh {...p} />
+        <NgoiCanh {...p} />
         {play?.dung && <DatChot {...p} />}
       </div>
       <p class="fine">Lệnh và giá đều là mô phỏng.{play?.dung && <> Bài này giả định mỗi round trip mua ở giá <Term k="giacho">ask</Term> rồi bán ở giá bid thấp hơn 0,3 điểm, cộng thêm 0,4 điểm thuế và phí, tất cả nhân với 3 hợp đồng. Con số 0,4 đã làm tròn, bài 32 sẽ tính mức thật.</>}{play?.chay2 && ' Số ngày bị khóa nhầm được đếm trên 2.000 ngày bình thường, mỗi ngày khoảng 50 round trip và có 10 phút lệnh dồn dập.'}</p>
@@ -239,6 +242,7 @@ export default function Bai03() {
         say: (g) => `dừng thuật toán sau ${g} giây`,
       }}
       sim={(p) => <MoPhong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>Bạn đoán {g} giây. Nếu dừng đúng lúc đó, thuật toán đã chạy {num(vongSau(g))} round trip và làm mất {trieu(matSau(g))} đồng. Mỗi round trip chỉ mất 0,7 điểm, cái đáng sợ là tốc độ lặp. Theo sách, một hệ thống <Term k="tansuatcao">HFT</Term> bị lỗi này có thể mất 99% một tài khoản lớn trong chưa đầy một phút (<Page n="10" />).</p>

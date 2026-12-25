@@ -50,3 +50,10 @@ test('b47: phép tính trong câu vận dụng', () => {
   assert.equal(num((900 + 680) / 1000, 1), so('1,6')); assert.ok((900 - 6 * 170) / 1000 < 0);
   assert.equal(9 - 12, -3); assert.equal(2 * 12, 24);
 });
+
+test('b47: chồng beta và vốn trong cảnh khớp phần tự duyệt', async () => {
+  const C = await import('./canh.js');
+  for (const c of C.CACH) { assert.ok(Math.abs(C.VON[c].at(-1)[1] - 100 * C.KQ[c].sau) < 1e-9); assert.equal(C.VON[c].length, 16); }
+  assert.deepEqual([C.mieng(C.KQ.het.beta), C.mieng(C.KQ.hep.beta)], [13, 6]); assert.equal(C.khung(C.GIAY[0]).n, TIN.length); assert.equal(C.khung(C.GIAY[0] + C.GIAY[1]).ngay, 15);
+  assert.equal(C.nghin().hep.co, chay(...LUAT.hep).co);
+});

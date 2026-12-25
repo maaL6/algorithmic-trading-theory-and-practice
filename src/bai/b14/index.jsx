@@ -4,9 +4,11 @@ import { HienNay, Page, Stat, TableView, Term } from '../../ui/bits.jsx';
 import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { useTron } from '../../core/nhip.js';
 import { FPT, NGAY, NGAY_HIEN } from './gia-fpt.js';
 import { BieuDoNen } from './nen.jsx';
 import { choiTay, CUOI, da, DUNG, luat, MUOI_NAM, NGUONG, NS, PHI, phongThu, SO_LAN, THEO, VE } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 
 const mau = (x) => (x > 0.0005 ? 'up' : x < -0.0005 ? 'down' : 'tc');
@@ -19,14 +21,15 @@ const PHIEU = { mua: 'mua ngay phiên sau', khong: 'đứng ngoài', cho: 'chờ
 function ChoiTay({ guess, play, keep }) {
   const den = play.den ?? DUNG, moc = play.moc ?? [], k = choiTay(moc, den), het = den === CUOI;
   const cuoi = k.lenh[k.lenh.length - 1], choVe = k.giu && den + 1 - cuoi.t0 < VE;
-  const di = (n) => keep({ den: Math.min(CUOI, den + n) });
+  const [lan, setLan] = useState(0), denVe = Math.round(useTron(den, lan, 900)); // mở nhiều phiên một lúc thì nến hiện dần
+  const di = (n) => { if (n > 1) setLan(lan + 1); keep({ den: Math.min(CUOI, den + n) }); };
   const khop = () => keep({ moc: [...moc, den + 1], den: den + 1 });
   const treo = k.giu ? cuoi.ban / cuoi.mua - 1 : 0;
   return (
     <section class="board">
       <div class="board-head"><h3>Phần 1: bạn tự mua bán</h3><span>FPT, {NGAY_HIEN[den]}/2022, còn {CUOI - den} phiên</span></div>
       <p class="lead-in">Biểu đồ ở đầu bài dừng ở phiên 28/3, và bạn đã chọn {PHIEU[guess]}. Bây giờ bạn mở từng phiên một và tự mua bán. Lệnh khớp ở giá mở cửa của phiên sau. Cổ phiếu mua xong phải tới chiều phiên thứ hai mới về tài khoản, mà ở đây bạn chỉ bán được lúc mở cửa, nên sớm nhất là sáng phiên thứ ba mới bán được. Mỗi <Term k="vonggiaodich">round trip</Term> mất {pct(PHI, 2)} thuế và phí.</p>
-      <NenFPT den={den} dau={dauLenh(k.lenh)} che="chưa mở" />
+      <NenFPT den={denVe} dau={dauLenh(k.lenh).filter((d) => d.t <= denVe)} che="chưa mở" />
       <div class="stats">
         <Stat label="100 triệu của bạn" value={`${num(100 * (1 + k.ret), 1)} triệu`} tone={mau(k.ret)} note={k.giu ? 'tính cả cổ phiếu đang giữ' : 'đang giữ tiền mặt'} />
         <Stat label="Đang giữ" value={k.giu ? 'FPT' : 'Tiền'} note={k.giu ? `mua ở ${num(cuoi.mua)}` : moc.length ? `đã xong ${moc.length / 2} round trip` : 'chưa mua lần nào'} />
@@ -156,6 +159,7 @@ export default function Bai14() {
         say: (g) => PHIEU[g],
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

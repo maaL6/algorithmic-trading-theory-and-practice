@@ -7,6 +7,8 @@ import { useBan } from '../../ban/ban.jsx';
 import { NgauNhien } from '../../pages/ban.jsx';
 import { num, pct, signedPct } from '../../core/format.js';
 import { chayLuat, chiaCot, cuoi, DEM, DOAN_BUA, duong, giaCua, KHUNG, loai, NHAN_RA, SAU, SO_MA, SO_XAO, THAT, TRAM, xao } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b49.css';
 
@@ -14,18 +16,18 @@ const MOI = { chon: [], xao: [] };
 const tone = (x) => (x > 0.0005 ? 'up' : x < -0.0005 ? 'down' : 'tc');
 const DoanSo = (p) => <Slider min={0} max={100} step={1} label="Up or down by over 15%, out of 100" fmt={(v) => `${num(v)} ${v === 1 ? 'stock' : 'stocks'}`} {...p} />;
 
-function Duong({ gia, lop, lo, hi, class: c }) {
+function Duong({ gia, lop, lo, hi, p = 1, class: c }) {
   const y = (v) => 58 - ((v - lo) / (hi - lo)) * 56;
-  const d = gia.map((v, i) => `${i ? 'L' : 'M'}${((i / (gia.length - 1)) * 200).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  const d = gia.slice(0, Math.max(2, Math.ceil(gia.length * p))).map((v, i) => `${i ? 'L' : 'M'}${((i / (gia.length - 1)) * 200).toFixed(1)} ${y(v).toFixed(1)}`).join('');
   return <svg class={c} viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><line class="ref" x1="0" x2="200" y1={y(100)} y2={y(100)} /><path class={`line ${lop}`} d={d} /></svg>;
 }
 
-function Tuong({ guess }) {
+function Tuong({ guess, p }) {
   const xa = Math.abs(guess - DEM.tong);
   return (
     <>
       <div class="b49-tuong" role="img" aria-label={`Charts of 100 random stocks: ${DEM.up} are up by more than 15%, ${DEM.down} are down by more than 15%, and ${100 - DEM.tong} are in between.`}>
-        {TRAM.map((r, i) => <Duong key={i} class="b49-o" gia={duong(r)} lop={loai(r)} lo={52} hi={160} />)}
+        {TRAM.map((r, i) => <Duong key={i} class="b49-o" gia={duong(r)} lop={loai(r)} lo={52} hi={160} p={p} />)}
       </div>
       <ul class="legend"><li><i class="sw" style={{ background: 'var(--up)' }} /><b>{DEM.up}</b> up by more than 15%</li><li><i class="sw" style={{ background: 'var(--down)' }} /><b>{DEM.down}</b> down by more than 15%</li><li><i class="sw" style={{ background: 'var(--led-ink)' }} /><b>{100 - DEM.tong}</b> in between</li></ul>
       <p class="verdict"><b>You guessed {num(guess)}, and the answer is {DEM.tong}.</b> {xa <= 8 ? 'Very close.' : guess < DEM.tong ? 'That’s more than you expected.' : 'That’s fewer than you expected, but still a lot.'} There is no company behind any of these stocks, and no news either, yet many of the charts look as if they’re telling a story. There’s nothing special about this batch of 100, by the way. We generated 20,000 more, and the share was still around 40%.</p>
@@ -60,7 +62,7 @@ function SauHinh({ p, keep }) {
 }
 
 const LUAT_CHU = { mot: 'If the price rose today, hold the stock tomorrow', muoi: 'If the price rose over the last ten sessions, hold the stock tomorrow', giam: 'If the price fell today, hold the stock tomorrow' };
-function BangXao({ ma, luat }) {
+function BangXao({ ma, luat, p }) {
   const x = useMemo(() => xao(ma, luat), [ma, luat]);
   const [ref, w] = useWidth();
   const cot = chiaCot(x), W = Math.max(w, 240), H = 170, b = W / cot.length, cao = Math.max(...cot.map((c) => c.n));
@@ -70,7 +72,7 @@ function BangXao({ ma, luat }) {
       <figcaption>The result of this rule after {num(SO_XAO)} shuffles of the sessions. The yellow line is the result on the real prices. White bars are shuffles that did just as well or better.</figcaption>
       <div ref={ref}>
         {w > 0 && <svg width={W} height={H + 24} role="img" aria-label={`${x.hon} of ${num(SO_XAO)} shuffles did as well as ${signedPct(x.that, 1)} or better`}>
-          {cot.map((c, i) => <rect key={c.k} class={`b49-cot ${c.k >= 0 ? 'b49-hon' : ''}`} x={i * b + 1} width={Math.max(1, b - 2)} y={H - (c.n / cao) * (H - 24)} height={(c.n / cao) * (H - 24)} />)}
+          {cot.map((c, i) => <rect key={c.k} class={`b49-cot ${c.k >= 0 ? 'b49-hon' : ''}`} x={i * b + 1} width={Math.max(1, b - 2)} y={H - (c.n / cao) * (H - 24) * p} height={(c.n / cao) * (H - 24) * p} />)}
           <line class="b49-moc" x1={sx(x.that)} x2={sx(x.that)} y1={4} y2={H} />
           {[-0.2, 0, 0.2].filter((v) => sx(v) > 20 && sx(v) < W - 20).map((v) => <text key={v} class="tick" x={sx(v)} y={H + 18} text-anchor="middle">{signedPct(v)}</text>)}
         </svg>}
@@ -81,7 +83,7 @@ function BangXao({ ma, luat }) {
 
 function LuatThat({ p, keep, unlock, unlocked, read }) {
   const ma = p.ma ?? 'FPT', luat = p.luat, khoa = `${ma}-${luat}`, daXao = p.xao.includes(khoa);
-  const ket = useRef(null);
+  const ket = useRef(null), pXao = useTien(p.xao.length, 900); // vừa xáo thì các cột cao dần
   const thu = (tien) => { keep({ ...p, ma, tien, xao: [...p.xao, khoa] }); unlock(); setTimeout(() => ket.current?.focus({ preventScroll: true }), 0); };
   const r = daXao ? xao(ma, luat) : null, lai = luat && chayLuat(THAT[ma], luat).lai;
   return (
@@ -98,7 +100,7 @@ function LuatThat({ p, keep, unlock, unlocked, read }) {
       </>}
       {daXao && (
         <div class="verdict b49-xet" tabIndex={-1} ref={ket}>
-          <BangXao ma={ma} luat={luat} />
+          <BangXao ma={ma} luat={luat} p={pXao} />
           <p><b>{num(r.hon)} of the 1,000 shuffles did as well as {signedPct(lai, 1)} or better.</b> {lai > 0
             ? `${p.tien ? 'You put money behind a profit that shuffled prices can produce fairly often.' : 'You were right to hold off, because shuffled prices can produce this profit fairly often.'} Statisticians usually want fewer than 50 before they call it a sign of a pattern.`
             : 'This rule lost money, and most of the shuffles did better than it did.'}</p>
@@ -123,14 +125,14 @@ function SoPhien({ p, keep }) {
 }
 
 function ThatHayMay({ guess, play, keep, unlock, unlocked, read }) {
-  const p = { ...MOI, ...play };
+  const p = { ...MOI, ...play }, pVe = useTien(p.ve, 900); // vừa sinh 100 mã thì các đường chạy dần
   return (
     <>
       <div class="lead"><h2>Real or random?</h2><p>First, see what purely random prices look like. Then try to tell them apart from the prices of real stocks.</p></div>
       <div class="board">
         <div class="board-head"><h3>100 stocks, 60 sessions each</h3><span>Simulated, purely random</span></div>
         {!p.ve ? <><p class="lead-in">Every session, the program draws a random number that moves the price up or down. Most draws fall within ±2.3%, and none ever goes beyond ±7%, which is the <Term k="biendo">daily price limit</Term> on HOSE. It never looks back at earlier sessions.</p><button type="button" class="btn led solid" onClick={() => keep({ ...p, ve: true })}>Generate 100 random stocks</button></>
-          : <Tuong guess={guess} />}
+          : <Tuong guess={guess} p={pVe} />}
       </div>
       {p.ve && <SauHinh p={p} keep={keep} />}
       {p.lat && <LuatThat {...{ p, keep, unlock, unlocked, read }} />}
@@ -168,6 +170,7 @@ export default function Bai49() {
         say: (g) => `${num(g)} out of 100`,
       }}
       sim={(p) => <ThatHayMay {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>You guessed {num(g)}, and the answer was {DEM.tong}. {g < DEM.tong - 8 ? 'Each step is small, but 60 of them can take a price a long way.' : 'Random prices often travel that far.'} The book also shows three charts, asks which stock will trend up, and then reveals that all three were simulated (<Page n="184–186" />).</p>

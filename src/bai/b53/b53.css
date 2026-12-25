@@ -9,3 +9,4 @@
   .b53-ba { grid-template-columns: 1fr 1fr; }
   .b53-ba > :last-child { grid-column: 1 / -1; }
 }
+.board .b53-so { fill: var(--led-ink); font-size: 40px; font-weight: 700; }

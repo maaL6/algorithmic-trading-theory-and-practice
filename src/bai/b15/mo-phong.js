@@ -30,15 +30,20 @@ const buoc = (P, V, r) => P * Math.exp(KEO * Math.log(V / P) + NHIEU * normal(r)
 
 // Một ca: đường giá tới lúc rơi xuống 72.000, thêm 60 phiên sau đó.
 export const XEM = 60, SAU = 60, DAY = 72000;
-export function motCa(seed, hong) {
+function chayCa(seed, hong) {
   const r = rng(seed), P = [THAT];
   let d = -1;
   for (let t = 1; d < 0 || t <= d + SAU; t++) {
     P.push(buoc(P[t - 1], hong && t >= 80 ? HONG : THAT, r));
     if (d < 0 && t >= (hong ? 80 : XEM) && P[t] <= DAY) d = t;
   }
+  return { P, d };
+}
+export function motCa(seed, hong) {
+  const { P, d } = chayCa(seed, hong);
   return P.slice(d - XEM, d + SAU + 1).map((x) => Math.round(x / 10) * 10);
 }
+export const phienHong = (seed) => 80 - (chayCa(seed, true).d - XEM); // giá trị giảm ở phiên thứ mấy của đường motCa(seed, true)
 // Sáu ca: ba công ty còn lành, ba công ty đã hỏng, mỗi loại lấy ba seed đầu tiên. Ba ca sau có kèm tin.
 export const CA = [
   { seed: 2, hong: false }, { seed: 1, hong: true }, { seed: 3, hong: true },

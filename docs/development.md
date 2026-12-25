@@ -39,13 +39,15 @@ Both themes are sets of variables at the top of `src/styles/main.css`. The dark 
 
 ## Animations
 
-A lesson can open its explanation with a short scene. Pass `canh` to the lesson shell; lessons without it are unchanged.
+Every lesson opens its explanation with a short scene, passed to the lesson shell as `canh`.
 
 | File in the lesson folder | What it holds |
 |---|---|
 | `canh.js` | `GIAY`, the length of each step in seconds, and `khung(t)`, a pure function that returns everything on screen at second `t` |
 | `canh.jsx` | Draws that frame as SVG, shared by both languages |
 | `canh-chu.js`, `canh-chu.en.js` | One caption per step, plus labels |
+
+Most scenes are put together with `taoCanh` from `src/ui/canh-ve.jsx`, which also has the shared pieces: lines drawn up to a point, bars, grid lines and text. `buocCua` in `src/core/nhip.js` turns a second into a step and the time spent in it. Captions that are slow to compute can be a function `chu()` instead of the array `CHU`.
 
 - A scene plays once when it scrolls into view, then stops on its last frame. It never loops.
 - The last frame of every step must read as a still picture, because learners who turn off motion only see those. At a boundary, `khung(t)` returns the end of the earlier step.

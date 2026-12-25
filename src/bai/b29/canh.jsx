@@ -7,7 +7,7 @@ import { CHU, NHAN } from './canh-chu.js';
 
 const H = 348, CAO = 82, PH = 44; // CAO: bề cao một quầy. PH: bề cao phiếu lệnh
 const Phieu = ({ x, y, PW, nghieng = 0, mo }) => (
-  <g transform={`translate(${x} ${y}) rotate(${nghieng})`} class={mo ? 'b29-phieu mo' : 'b29-phieu'}>
+  <g transform={`translate(${x} ${y}) rotate(${nghieng})`} class={mo ? 'b29-phieu trong' : 'b29-phieu'}>
     <rect x={-PW / 2} y={-PH / 2} width={PW} height={PH} rx="2" /><text class="b29-mua" x={0} y={-3} text-anchor="middle">{NHAN.mua}</text><text x={0} y={14} text-anchor="middle">B-0417</text>
   </g>
 );

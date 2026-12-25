@@ -5,9 +5,11 @@ import { Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { useTron } from '../../core/nhip.js';
 import { BieuDoNen } from '../b14/nen.jsx';
 import { NGAY, NGAY_HIEN, NSC } from './gia-nsc.js';
 import { CHO_TOI, CUOI, DINH, HO_SO, hoa, kyVong, laiMotLan, laiNSC, nenMua, PHI, SACH, SO_LAN, TIN, trungBinh, tyLeLai, vanMay, VON } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b16.css';
 
@@ -96,6 +98,7 @@ function KetCa2({ goc, chon, lan, keep }) {
 const TRUC = { y: { min: 76000, max: 100000, ticks: [80000, 85000, 90000, 95000, 100000] }, vach: [8, 31, 51].map((t) => ({ t, ten: NGAY_HIEN[t] })) };
 function Ca3({ play, keep, unlock, read }) {
   const goc = useRef(null), den = play.den ?? TIN, ngay = play.ngay, xong = ngay !== undefined, mua = Number.isInteger(ngay);
+  const denVe = Math.round(useTron(xong ? CUOI : den, xong, 900)); // chốt xong thì các phiên còn lại hiện dần
   const chot = (x) => { keep({ ngay: x }); unlock(); veDau(goc); };
   const gia = NSC[den][3], da = gia / NSC[TIN - 1][3] - 1;
   return (
@@ -106,7 +109,7 @@ function Ca3({ play, keep, unlock, read }) {
       ) : (
         <p class="lead-in"><b>{mua ? `Bạn mua ngày ${NGAY_HIEN[ngay]} ở giá ${num(NSC[ngay][3])}. Tính tới 16/5, bạn ${laiLo(laiNSC(ngay))} sau phí.` : 'Bạn không mua nên không lãi cũng không lỗ.'}</b> {ngay !== TIN && `Nếu mua ngay hôm có tin thì ${laiLo(laiNSC(TIN))}. `}{ngay === 12 ? <>Bạn đã mua sau hai phiên liền giá tăng gần hết <Term k="biendo">biên độ</Term>.</> : <>Nếu chờ tới 7/3, sau hai phiên liền giá tăng gần hết <Term k="biendo">biên độ</Term>, thì {laiLo(laiNSC(12))}.</>}</p>
       )}
-      <BieuDoNen nen={NSC} ngay={NGAY} den={xong ? CUOI : den} {...TRUC} che="chưa mở" dau={mua ? [{ t: ngay, v: NSC[ngay][2], mua: true }] : []} label={`Biểu đồ nến NSC, giá đóng cửa ${num(xong ? NSC[CUOI][3] : gia)} đồng`} />
+      <BieuDoNen nen={NSC} ngay={NGAY} den={denVe} {...TRUC} che="chưa mở" dau={mua ? [{ t: ngay, v: NSC[ngay][2], mua: true }] : []} label={`Biểu đồ nến NSC, giá đóng cửa ${num(xong ? NSC[CUOI][3] : gia)} đồng`} />
       {!xong ? (
         <div class="btn-row b16-nut">
           <button type="button" class="btn led solid" onClick={() => chot(den)}>Mua ở {num(gia)}</button>
@@ -160,6 +163,7 @@ export default function Bai16() {
         say: (g) => `cần ${g}% khả năng thành công`,
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

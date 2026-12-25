@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dienBien, gio, lamDuoc, PHIEU, sachSe, TEP, TOT_NHAT, VIEC } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 test('b62: ai cầm tệp thì làm được gì', () => {
   assert.deepEqual(lamDuoc(PHIEU.ca), { gia: true, xem: true, dat: true, lua: true, chay: true });
@@ -42,4 +43,13 @@ test('b62: ba tham số ghi đúng tên và đúng dấu như file config của 
 test('b62: dữ liệu lưu', () => {
   assert.ok(ND.kiemVan({ chang: 3, viec: ['xoaTep', 'xoaKhoa', 'soLenh'], gui: PHIEU.mau, cham: true, lan: 2 }));
   assert.ok(!ND.kiemVan({ viec: ['toString'] }) && !ND.kiemVan({ gui: ['la'] }) && !ND.kiemVan({ chang: 0 }));
+});
+
+const cuoiBuoc = () => CANH.GIAY.map((_, i) => CANH.khung(CANH.GIAY.slice(0, i + 1).reduce((a, b) => a + b)));
+test('b62: cảnh khớp mô phỏng', () => {
+  const [a, b, c] = cuoiBuoc();
+  assert.equal(a.lenh, 1); assert.equal(b.ban, 1); assert.ok(TEP.some((d) => d.gia === `"${CANH.KEY}"`));
+  assert.deepEqual([c.phut, c.mat, c.chan], [8, 4800, true]); assert.equal(c.mat, dienBien(CANH.VIEC_LAM).mat);
+  assert.deepEqual(CANH.VIEC_LAM.map((k) => VIEC[k].dung), [false, false, false, true], 'chỉ việc cuối mới chặn được');
+  assert.deepEqual(CANH.DOAN.map((d) => [d.tu, d.den]), [[0, 2], [2, 5], [5, 6], [6, 8]]);
 });

@@ -6,6 +6,7 @@ import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, pct } from '../../core/format.js';
 import { CAN, chayLuat, chuoiNgay, demNhat, doiNguon, HAN, HAT_CHUOI, HAT_NGAY, HON200, kip, LUAT, MA, motNgay, nhat, SO_TIN, soDo, TB200 } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b30.css';
 
@@ -121,6 +122,7 @@ export default function Bai30() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <DuaTin {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

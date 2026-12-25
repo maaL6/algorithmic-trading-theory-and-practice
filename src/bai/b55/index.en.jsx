@@ -6,7 +6,9 @@ import { LineChart } from '../../ui/chart.jsx';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { useBan } from '../../ban/ban.jsx';
 import { num, pct, signedPct } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { LAM_PHAT, MOC_CAN, NAM, NGUOI_SACH, SACH, SO_DOI, doiThu, pheu, tuBan, tyLeCan, vonAnToan, vonCan, vonToiThieu } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b55.css';
 
@@ -39,6 +41,8 @@ function truc(max) {
 function MotDoi({ doi, nam, von, keep, sangVan }) {
   const d = useMemo(() => doiThu(doi, { ...SACH, von }), [doi, von]);
   const toi = Math.min(nam, d.can ?? NAM), xong = nam >= NAM || (d.can !== null && nam >= d.can);
+  const vet = useRef({ doi, tu: toi, den: toi }), dan = useTien(`${doi}/${toi}`, 900);
+  if (vet.current.doi !== doi || vet.current.den !== toi) vet.current = { doi, tu: vet.current.doi === doi ? vet.current.den : toi, den: toi };
   const thay = d.von.slice(0, toi + 1), con = d.von[toi];
   const di = (n) => keep({ nam: Math.min(NAM, d.can ?? NAM, toi + n), doi });
   return (
@@ -46,7 +50,7 @@ function MotDoi({ doi, nam, von, keep, sangVan }) {
       <div class="board-head"><h3>Scenario {doi + 1}</h3><span>Simulated, yearly returns vary around {SACH.lai}%</span></div>
       <figure>
         <figcaption>Capital left, in billion VND at today’s prices. The yellow line is the {ty(von)} you started with.</figcaption>
-        <LineChart height={230} label={`After ${toi} ${toi === 1 ? 'year' : 'years'}, ${num(con, 1)} billion VND is left at today’s prices.`}
+        <LineChart den={dan === 1 || vet.current.tu >= toi ? undefined : giua(vet.current.tu, toi, dan)} height={230} label={`After ${toi} ${toi === 1 ? 'year' : 'years'}, ${num(con, 1)} billion VND is left at today’s prices.`}
           series={[{ id: 'von', name: 'capital left', tone: con >= von ? 'up' : 'down', points: thay.map((v, i) => [i, v]) }]}
           refs={[von]} tipX={(v) => <em>End of year {num(v)}</em>}
           x={{ min: 0, max: NAM, ticks: [0, 5, 10, 15, 20], fmt: (v) => num(v), label: 'Years since you quit' }}
@@ -180,6 +184,7 @@ export default function Bai55() {
         say: (g) => `${vnd(g.von)}, guessing that ${g.can} out of 100 people run out`,
       }}
       sim={(p) => <NghiViec {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>With {vnd(g.von)}, about {CAN_SACH[g.von]} out of 100 people run out of money. {MO[g.von]}</p>

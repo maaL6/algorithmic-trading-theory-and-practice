@@ -6,7 +6,9 @@ import { LineChart } from '../../ui/chart.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { money, num, pct, signed, signedPct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { BAO_CAO_2, COC, DIEM, DONG, HOP_DONG, LAI_AO, LAI_NAM, LAI_VONG, LOI, NHIEU_NAM, PHI, PHIEN, RUNG, SO_BO, TRUOT, motVongTB, namTheo, quetSo, suaLoi, taiKhoan } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b32.css';
 
@@ -24,21 +26,21 @@ const DONG_LOI = {
 const Q = [{ v: 1, ten: '1 contract' }, { v: 100, ten: '100' }, { v: 500, ten: '500' }];
 const lay = (p) => ({ phi: p.phi, truot: p.truot, nhin: p.nhin, khop: p.khop, thanh: p.thanh, toc: p.toc, q: p.q });
 
-function DoThi({ dau, nay, tenDau, cao, tran }) {
+function DoThi({ dau, nay, tenDau, cao, tran, den }) {
   const cham = (a) => a.map((v, i) => [i, v]), cuoi = nay[nay.length - 1], buoc = tran > 200 ? 50 : 25;
   return (
-    <LineChart height={cao} label={`The account starts at 100 and ends the year at ${num(cuoi, 1)}. The ${tenDau} says ${num(dau[dau.length - 1], 1)}.`}
+    <LineChart den={den} height={cao} label={`The account starts at 100 and ends the year at ${num(cuoi, 1)}. The ${tenDau} says ${num(dau[dau.length - 1], 1)}.`}
       series={[{ id: 'nay', name: 'recalculated', tone: mau(cuoi - 100), points: cham(nay) }, { id: 'dau', name: tenDau, tone: 'dash', points: cham(dau) }]} tipX={(v) => <em>Session {num(v)}</em>}
       x={{ min: 0, max: PHIEN, ticks: [0, 125, 250], fmt: (v) => num(v), label: 'Session' }}
       y={{ min: 0, max: tran, ticks: Array.from({ length: Math.floor(tran / (buoc * 2)) + 1 }, (_, i) => i * buoc * 2), fmt: (v) => num(v), tip: (v) => num(v, 1) }} refs={[100]} />
   );
 }
-function MotVong({ c }) {
+function MotVong({ c, moc }) {
   const { khoan, con } = motVongTB(c);
   return (
     <figure class="solo">
       <figcaption>What an average round trip makes and loses, in <Term k="diem">points</Term>. One point is 100,000 VND.</figcaption>
-      <Bars label="Gains and costs in one round trip, in points" fmt={(v) => signed(v, 2)} max={2.5} rows={[...khoan.map((k) => ({ id: k.id, ten: TEN[k.id], v: k.v, tone: mau(k.v) })), { id: 'con', ten: 'What’s left', note: `${signed(Math.round(con * DONG / 100) * 100)} VND`, v: con, tone: mau(con) }]} />
+      <Bars label="Gains and costs in one round trip, in points" fmt={(v) => signed(v, 2)} tien={moc} max={2.5} rows={[...khoan.map((k) => ({ id: k.id, ten: TEN[k.id], v: k.v, tone: mau(k.v) })), { id: 'con', ten: 'What’s left', note: `${signed(Math.round(con * DONG / 100) * 100)} VND`, v: con, tone: mau(con) }]} />
     </figure>
   );
 }
@@ -46,7 +48,7 @@ function MotVong({ c }) {
 const MOI = { chang: 1, phi: false, truot: false, nhin: false, khop: false, thanh: false, toc: false, q: 1, mau: 'coc', dau: null, xong: false, chamPhi: false };
 function SuaBaoCao({ guess, play, keep, unlock, unlocked, read }) {
   const p = { ...MOI, ...play }, c = lay(p), hop = p.mau === 'hop' && p.chang === 1, von = hop ? HOP_DONG : COC;
-  const dauBang = useRef(null);
+  const dauBang = useRef(null), chay = useTien(p.dau, 900); // the charts draw in once a line is chosen
   const goc = p.chang === 1 ? { ...MOI, q: 1 } : BAO_CAO_2;
   const nay = useMemo(() => taiKhoan(c, von), [JSON.stringify(c), von]), dau = useMemo(() => taiKhoan(goc, von), [p.chang, von]);
   const { con } = motVongTB(c), nam = Math.max(-1, namTheo(con, von)), namGoc = namTheo(motVongTB(goc).con, von);
@@ -87,7 +89,7 @@ function SuaBaoCao({ guess, play, keep, unlock, unlocked, read }) {
           <>
             <figure class="solo">
               <figcaption>The account starts at 100 (yellow line). The dashed line is {p.chang === 1 ? 'the original report' : 'your assistant’s report'}.</figcaption>
-              <DoThi dau={dau} nay={nay} tenDau="report" cao={p.chang === 1 ? 210 : 220} tran={p.chang === 1 ? 150 : Math.max(250, Math.ceil(Math.max(...nay) / 50) * 50)} />
+              <DoThi den={chay === 1 ? undefined : chay * PHIEN} dau={dau} nay={nay} tenDau="report" cao={p.chang === 1 ? 210 : 220} tran={p.chang === 1 ? 150 : Math.max(250, Math.ceil(Math.max(...nay) / 50) * 50)} />
             </figure>
             {p.chang === 1 && (
               <>
@@ -102,7 +104,7 @@ function SuaBaoCao({ guess, play, keep, unlock, unlocked, read }) {
                       : <p><b>Slippage costs twice as much as the fees.</b> <Term k="lenhthitruong">Market orders</Term> tend to fill at a worse price than the one you saw. The book puts it at {num(TRUOT, 1)} points per round trip (<span class="b32-tr">p. 107</span>), or {money(TRUOT * DONG * PHIEN)} over the year. With fees alone the result was −5%, {guess === 'am5' ? 'just as you guessed' : `against your guess of ${DOAN[guess]}`}.</p>}
                   </div>
                 )}
-                <MotVong c={c} />
+                <MotVong c={c} moc={chay} />
                 {p.truot && (
                   <>
                     <div class="controls"><Segments label="Take the percentage of what?" value={p.mau} onChange={(v) => dat({ mau: v })} options={[{ v: 'coc', ten: 'Margin, 28 million' }, { v: 'hop', ten: 'Contract, 140 million' }]} /></div>
@@ -127,7 +129,7 @@ function SuaBaoCao({ guess, play, keep, unlock, unlocked, read }) {
                 </div>
                 {p.xong && <div class="controls"><Segments label="How many contracts at once?" value={p.q} onChange={(v) => dat({ q: v })} options={Q} /></div>}
                 {p.xong && <p class="hint">{p.q === 1 ? 'With 1 contract, ignoring the order book makes no difference.' : `Buying ${p.q} contracts at once takes you through ${Math.ceil(p.q / 30)} price levels, which adds ${num(2 * quetSo(p.q), 2)} points to the cost of each round trip.`}</p>}
-                <MotVong c={c} />
+                <MotVong c={c} moc={chay} />
               </>
             )}
           </>
@@ -167,6 +169,7 @@ export default function Lesson32() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <SuaBaoCao {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} The math is 0.12% × 250 sessions = 30% of the margin, more than the 25% the idea earns (<Page n="106" />). That is plain addition. If you traded smaller as your money shrank, fees would take about 26%.</p>

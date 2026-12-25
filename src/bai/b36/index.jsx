@@ -7,6 +7,8 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { ChayBuoc } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { BOI, CHAN_LAI, cuoi, daoDong, HO_SO, haiMuoi, pKet, pMot, SEED_THU, SO_THU, sutCua, tangNhan, tySut } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { giua, useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b36.css';
 
@@ -30,26 +32,26 @@ const LY_DO = {
 };
 const HAI20 = haiMuoi(SEED_THU).map(cuoi).sort((a, b) => b - a);
 
-function DuongVon({ h }) {
+function DuongVon({ h, pVe }) {
   const all = [...h.trong.duong, ...h.ngoai.duong];
   const lo = Math.floor((Math.min(...all) - 0.5) / 2) * 2, hi = Math.ceil((Math.max(...all) + 0.5) / 2) * 2, n = h.trong.duong.length - 1, tu = h.toi ? 0 : 1; // Hình 14 đếm từ ngày 1, ba thuật toán mô phỏng bắt đầu từ vốn ở ngày 0
   const ticks = []; for (let t = Math.ceil(lo / 4) * 4; t <= hi; t += 4) ticks.push(t);
   return (
     <>
       <LineChart height={230} label={`Hai equity curve: in-sample kết thúc ở ${st(cuoi(h.trong))}, out-of-sample kết thúc ở ${st(cuoi(h.ngoai))}`} refs={[0]} tipX={(v) => <em>Ngày {num(v)}</em>}
-        series={[{ id: 't', name: 'in-sample', tone: 'dash', points: diem(h.trong.duong, tu) }, { id: 'n', name: 'out-of-sample', tone: 'white', points: diem(h.ngoai.duong, tu) }]}
+        series={[{ id: 't', name: 'in-sample', tone: 'dash', points: diem(h.trong.duong, tu) }, { id: 'n', name: 'out-of-sample', tone: 'white', points: diem(h.ngoai.duong, tu) }]} den={pVe === 1 ? undefined : giua(tu, n + tu, pVe)}
         x={{ min: tu, max: n + tu, ticks: [tu, 20, 40, n + tu], fmt: (v) => num(v), label: 'Ngày giao dịch' }} y={{ min: lo, max: hi, ticks, fmt: (v) => num(v), tip: st }} />
       <p class="hint">Đường đứt là in-sample, đường liền là out-of-sample, đơn vị triệu đồng.</p>
     </>
   );
 }
 
-function Chung({ id, h, boi }) {
+function Chung({ id, h, boi, pVe }) {
   const a = sutCua(h.trong.duong), b = sutCua(h.ngoai.duong), c = daoDong(h.trong.lai), d = daoDong(h.ngoai.lai);
   return (
     <section class={id === 've' || id === 'kieu' ? 'b36-rong' : ''}>
       <h4>{CHUNG.find((x) => x.id === id).ten}</h4>
-      {id === 've' && <DuongVon h={h} />}
+      {id === 've' && <DuongVon h={h} pVe={pVe} />}
       {id === 'sut' && <p>In-sample là {t1(a)}, còn out-of-sample là <b>{t1(b)}</b>, bằng <b>{lan(b / a)}</b>. Ngưỡng bạn đã chốt là {tenBoi(boi)}.</p>}
       {id === 'dao' && <p>Lãi mỗi ngày lệch khỏi mức trung bình khoảng {num(c, 2)} triệu khi chạy in-sample và <b>{num(d, 2)} triệu</b> khi chạy out-of-sample, gấp <b>{lan(d / c)}</b>.</p>}
       {id === 'kieu' && <KieuThiTruong h={h} />}
@@ -73,6 +75,7 @@ function DuyetThuatToan({ guess, play, keep, unlock, unlocked, read }) {
   const n = p.ho.length - 1, h = HO_SO[n], ho = p.ho[n], daDau = ho.dau !== undefined, het = n === HO_SO.length - 1 && daDau;
   const kqRef = useRef(null), hoRef = useRef(null);
   const toi = (r) => setTimeout(() => r.current?.focus({ preventScroll: true }), 0);
+  const pVe = useTien(`${n}/${daDau || ho.xin.includes('ve')}`, 900); // vừa mở hai equity curve thì vẽ dần từng ngày
   const sua = (x) => keep({ ...p, ho: [...p.ho.slice(0, n), { ...ho, ...x }] });
   const con = 3 - ho.xin.length, che = KHONG_GHI[h.id] ?? [];
   const dong = (dau) => { sua({ dau }); if (n === HO_SO.length - 1) unlock(); toi(kqRef); };
@@ -98,12 +101,12 @@ function DuyetThuatToan({ guess, play, keep, unlock, unlocked, read }) {
           {!daDau && <div class="b36-xin">{CHUNG.map((c) => (
             <button key={c.id} type="button" class="btn led" disabled={!con || ho.xin.includes(c.id) || che.includes(c.id)} onClick={() => sua({ xin: [...ho.xin, c.id] })}>{c.ten}{che.includes(c.id) ? <small>sách không ghi</small> : ho.xin.includes(c.id) ? <small>đang xem ở dưới</small> : null}</button>
           ))}</div>}
-          {ho.xin.length > 0 && <div class="b36-mo">{ho.xin.map((id) => <Chung key={id} id={id} h={h} boi={p.boi} />)}</div>}
+          {ho.xin.length > 0 && <div class="b36-mo">{ho.xin.map((id) => <Chung key={id} id={id} h={h} boi={p.boi} pVe={pVe} />)}</div>}
           {!daDau && <div class="b36-dau">
             <button type="button" class="btn led solid" onClick={() => dong('qua')}>Cho sang paper trading</button>
             <button type="button" class="btn led solid" onClick={() => dong('chan')}>Chặn lại</button>
           </div>}
-          {daDau && <KetLuan h={h} ho={ho} boi={p.boi} guess={guess} kqRef={kqRef}>
+          {daDau && <KetLuan h={h} ho={ho} boi={p.boi} guess={guess} kqRef={kqRef} pVe={pVe}>
             {!het && <button type="button" class="btn led solid" onClick={() => { keep({ ...p, ho: [...p.ho, { xin: [] }] }); toi(hoRef); }}>Duyệt thuật toán {n + 2}</button>}
           </KetLuan>}
           {het && <TongKet p={p} />}
@@ -129,14 +132,14 @@ const SAU = {
   h4: { qua: 'Paper trading lỗ nên thuật toán bị loại ở đó. Chưa mất tiền thật, nhưng đã mất ba tháng.', chan: 'Nhờ bạn chặn lại nên tránh được ba tháng paper trading vô ích.' },
 };
 const TE = HO_SO[0].ngoai.lai, TE_NHAT = Math.min(...TE); // lai[i] là lãi của ngày i + 2 trên Hình 14
-function KetLuan({ h, ho, boi, guess, kqRef, children }) {
+function KetLuan({ h, ho, boi, guess, kqRef, pVe, children }) {
   const dung = ho.dau === h.dung, vuot = tySut(h) > boi, thay = h.khoa.find((k) => ho.xin.includes(k));
   return (
     <div class="verdict b36-doan" tabIndex={-1} ref={kqRef}>
       <p><b>Bạn đã {DAU[ho.dau]}. {dung ? 'Quyết định này khớp với bằng chứng.' : h.dung === 'qua' ? 'Lần này bạn chặn oan.' : 'Lần này bạn cho qua nhầm.'}</b> {VI_SAO[h.id](h)}</p>
       {h.id === 'h1' && <p>Ngày tệ nhất khi chạy out-of-sample là ngày {TE.indexOf(TE_NHAT) + 2}, <b class="down">lỗ khoảng {t1(-TE_NHAT)}</b>. Lúc đầu bạn đoán {SAY[guess]}.</p>}
       <p>{thay ? `Bạn đã mở đúng mục cần xem: ${CAN[thay]}.` : `Mục cần xem ở đây là ${CAN[h.khoa[0]]}, nhưng bạn chưa mở.`} Nếu chỉ dựa vào ngưỡng {tenBoi(boi)} bạn đã chốt thì thuật toán này {vuot ? 'bị chặn' : 'được qua'}, vì max drawdown bằng {lan(tySut(h))} lúc in-sample.</p>
-      {!ho.xin.includes('ve') && <DuongVon h={h} />}
+      {!ho.xin.includes('ve') && <DuongVon h={h} pVe={pVe} />}
       {h.id === 'h2' && !ho.xin.includes('kieu') && <KieuThiTruong h={h} />}
       {h.toi ? <p>Kết quả 60 phiên sau đó: <b class={cuoi(h.toi) >= 0 ? 'up' : 'down'}>{st(cuoi(h.toi))}</b> trên 100 triệu. {SAU[h.id][ho.dau]} <span class="hint">{h.loXau ? `Giai đoạn này có ${tangNhan(h.toi)[0].ngay} ngày theo xu hướng. Chạy 1.000 lần với seed khác thì có ${num(h.loToi)} lần lỗ. Nếu số ngày theo xu hướng vẫn ít như giai đoạn out-of-sample thì có ${num(h.loXau)} lần lỗ.` : `Chạy lại giai đoạn này 1.000 lần với seed khác thì có ${num(h.loToi)} lần lỗ.`}</span></p>
         : <p class="hint">Sách không kể sau đó thuật toán này chạy ra sao.</p>}
@@ -206,6 +209,7 @@ export default function Lesson36() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <DuyetThuatToan {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} Hai lần chạy dừng ở gần cùng một mức lãi, nhưng đường đi thì khác hẳn (<Page n="134–135" />).</p>

@@ -5,9 +5,11 @@ import { Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { useTron } from '../../core/nhip.js';
 import { BieuDoNen } from '../b14/nen.jsx';
 import { NGAY, NGAY_HIEN, NSC } from './gia-nsc.js';
 import { CHO_TOI, CUOI, DINH, HO_SO, hoa, kyVong, laiMotLan, laiNSC, nenMua, PHI, SACH, SO_LAN, TIN, trungBinh, tyLeLai, vanMay, VON } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b16.css';
 
@@ -98,6 +100,7 @@ const TRUC = { y: { min: 76000, max: 100000, ticks: [80000, 85000, 90000, 95000,
 const ketQua = (r) => `${r >= 0 ? 'made' : 'lost'} ${pct(Math.abs(r), 1)}`;
 function Ca3({ play, keep, unlock, read }) {
   const goc = useRef(null), den = play.den ?? TIN, ngay = play.ngay, xong = ngay !== undefined, mua = Number.isInteger(ngay);
+  const denVe = Math.round(useTron(xong ? CUOI : den, xong, 900)); // chốt xong thì các phiên còn lại hiện dần
   const chot = (x) => { keep({ ngay: x }); unlock(); veDau(goc); };
   const gia = NSC[den][3], da = gia / NSC[TIN - 1][3] - 1;
   return (
@@ -108,7 +111,7 @@ function Ca3({ play, keep, unlock, read }) {
       ) : (
         <p class="lead-in"><b>{mua ? `You bought on ${ngayDai(ngay)} at ${num(NSC[ngay][3])}. By 16 May you had ${ketQua(laiNSC(ngay))} after fees.` : 'You didn’t buy, so you made nothing and lost nothing.'}</b> {ngay !== TIN && `Buying on the day of the news would have ${ketQua(laiNSC(TIN))}. `}{ngay === 12 ? <>You bought just after the price had risen almost to the <Term k="biendo">daily limit</Term> two days in a row.</> : <>If you had waited until 7 March, when the price had risen almost to the <Term k="biendo">daily limit</Term> two days in a row, you would have {ketQua(laiNSC(12))}.</>}</p>
       )}
-      <BieuDoNen nen={NSC} ngay={NGAY} den={xong ? CUOI : den} {...TRUC} che="not shown yet" dau={mua ? [{ t: ngay, v: NSC[ngay][2], mua: true }] : []} label={`NSC candlestick chart, closing at ${num(xong ? NSC[CUOI][3] : gia)} VND`} />
+      <BieuDoNen nen={NSC} ngay={NGAY} den={denVe} {...TRUC} che="not shown yet" dau={mua ? [{ t: ngay, v: NSC[ngay][2], mua: true }] : []} label={`NSC candlestick chart, closing at ${num(xong ? NSC[CUOI][3] : gia)} VND`} />
       {!xong ? (
         <div class="btn-row b16-nut">
           <button type="button" class="btn led solid" onClick={() => chot(den)}>Buy at {num(gia)}</button>
@@ -162,6 +165,7 @@ export default function Bai16() {
         say: (g) => `${g}% chance of success`,
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

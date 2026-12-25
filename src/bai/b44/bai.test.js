@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BA_DUONG, canLai, cham, DAI, duong, GIA, HINH18, hut, LECH, maxDrawdown, ngayMai, NGUONG, OAN_KHAC, SACH_MDD, soNam, sut, sutTien } from './mo-phong.js';
+import * as C from './canh.js';
 import { num, pct } from '../../core/format.js';
 
 const le = (s) => (globalThis.__CHIN_EN__ === true ? s.replace(',', '.') : s); // 21,74% hay 21.74% tùy bản
@@ -63,4 +64,12 @@ test('b44: phép tính trong câu vận dụng', () => {
   assert.ok(m / g > 4); assert.equal(num(11 / 8, 1), le('1,4')); assert.equal(11 / 4, 2.75);
   // Đoạn dài hơn thì MDD chỉ có thể đứng yên hoặc lớn thêm.
   let a = 0; for (let i = 250; i <= 750; i += 50) { const d = maxDrawdown(DAI.slice(0, i)).mdd; assert.ok(d >= a); a = d; }
+});
+const cuoiBuoc = (n) => C.khung(C.GIAY.slice(0, n).reduce((a, b) => a + b));
+test('b44: cảnh đo đỉnh tới đáy khớp mô phỏng', () => {
+  const m = maxDrawdown(HINH18);
+  assert.equal(C.SUT_GIA, sut(115, 90)); assert.equal(C.MDD, m.mdd); assert.equal(C.MDD_LUC, m.to); assert.equal(C.DUOI[6], 0.125);
+  assert.ok(HINH18[3] < C.DINH_TOI[3], 'tháng 4 chưa vượt đỉnh');
+  for (const g of C.GO) assert.ok(Math.abs(g.con * (1 + g.lai) - 1) < 1e-9);
+  assert.equal(cuoiBuoc(1).den, 3); assert.equal(cuoiBuoc(2).den, 7); assert.deepEqual(cuoiBuoc(3).go, [1, 1, 1]);
 });

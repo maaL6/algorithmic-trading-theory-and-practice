@@ -6,6 +6,7 @@ import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { ChayBuoc } from '../../ban/ban.jsx';
 import { money, num, pct, signed } from '../../core/format.js';
 import { cham, dat, dotCua, GIA_DINH, GIAY, giayKhop, lauDai, LECH, LON, NGUONG, SO, SO_NAM, tien } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b39.css';
 
@@ -173,6 +174,7 @@ export default function Lesson39() {
       }
       slip={{ title: 'How much is each real trade losing, compared with paper trading?', options: CHON, say: (g) => NOI[g] }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} The two should match (<Page n="139" />), and you can only check that over the same days.</p>

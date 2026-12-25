@@ -17,7 +17,7 @@ import { EN } from './core/lang.js';
 import { useNen } from './core/nen.js';
 import MAN_HINH from '#man-hinh';
 
-const BAI_VIEWS = Object.fromEntries(Object.entries(MAN_HINH).map(([d, V]) => [maTu(d), V]));
+const THU_MUC = Object.fromEntries(Object.keys(MAN_HINH).map((d) => [maTu(d), d])); // chỉ lấy tên: đọc MAN_HINH[d] là chạy mã của bài đó
 const WEB = 'TRT';
 const NAV = EN ? [['', 'Roadmap'], ['ban', 'Desk'], ['on-tap', 'Review'], ['64-bai', 'Lessons'], ['tien-do', 'Progress']]
   : [['', 'Lộ trình'], ['ban', 'Desk'], ['on-tap', 'Ôn tập'], ['64-bai', '64 bài'], ['tien-do', 'Tiến độ']];
@@ -42,7 +42,7 @@ function Shell() {
   const [nen, doiNen] = useNen(), toi = nen === 'toi';
   const due = dueCards(state.cards, today).length;
   const lesson = route.match(/^(bai|boss)\/([1-9]\d?)$/);
-  const View = lesson ? BAI_VIEWS[lesson[1] === 'bai' ? lesson[2] : `boss-${lesson[2]}`] : Object.hasOwn(PAGES, route) ? PAGES[route] : null;
+  const View = lesson ? MAN_HINH[THU_MUC[lesson[1] === 'bai' ? lesson[2] : `boss-${lesson[2]}`]] : Object.hasOwn(PAGES, route) ? PAGES[route] : null;
   useEffect(() => { if (!lesson && View) document.title = route ? `${NAV.find(([r]) => r === route)?.[1] ?? TEN_KHAC[route]}, ${WEB}` : WEB; }, [route]);
   useEffect(() => veCho(route), []); // vừa đổi thứ tiếng thì về đúng chỗ đang đọc
   return (

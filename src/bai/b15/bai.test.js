@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { FPT, NGAY } from '../b14/gia-fpt.js';
 import { CA, CAO_NHAT, CHON, CUOI, DAY, DEN_DINH, laiCa, LUAT, luatHoiQuy, MUC, MUC_MUA, motCa, muaGiu, namTram, PHI, THAP_LAI, trungBinhCa, XEM } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 const p1 = (x) => Math.round(x * 1000) / 10;
 
@@ -63,4 +64,12 @@ test('Bài 15: số trong câu vận dụng', () => {
   assert.equal(40000 * 0.85, 34000); assert.ok(Math.abs(1 - 37000 / 40000 - 0.075) < 1e-12); assert.ok(Math.abs(1 - 30000 / 50000 - 0.4) < 1e-12);
   assert.ok(FPT[DEN_DINH][0] < 93000 && FPT[DEN_DINH][1] > 93000);
   assert.ok(ND.kiemVan({ buoc: 2, som: true, ban: 95500, chon: ['them', 'cat'], doan: 'khong' }) && !ND.kiemVan({ ban: 95501 }) && !ND.kiemVan({ chon: ['x'] }));
+});
+
+test('Bài 15: cảnh giải thích chạy đúng luật của phần 3 trên hai công ty ở phần 2', () => {
+  assert.ok(!CA[0].hong && CA[2].hong); assert.equal(CANH.YEU, CA[2].gia);
+  assert.deepEqual(CANH.LAN1.lenh.map((l) => [l.mua, l.ban]), [[76020, 86590]]); assert.equal(p1(CANH.LAN1.ret), 13.6);
+  assert.equal(CANH.CAT.lenh.length, 3); assert.ok(CANH.CAT.lenh.every((l) => l.ban < l.mua && l.mua <= 76500));
+  assert.equal(p1(CANH.CAT.ret), -28); assert.equal(p1(CANH.GIU.ret), -24.9);
+  assert.ok(CANH.TUT > 0 && CANH.TUT < XEM); assert.equal(CANH.giaTri(120), 59500); assert.equal(CANH.giaTri(0), 85000);
 });

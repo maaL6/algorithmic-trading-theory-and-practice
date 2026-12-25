@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chayNgay } from '../b61/mo-phong.js';
 import { BANG, CO_N, CO_TP, cong, diemCua, hoaVon, ketQua, KIEU, MOI_BO, ngay, phanNgay, PHI, SO_NGAY, tinhBang, tongTruc, TRUC } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 
 test('b64: bảng ghi sẵn đúng bằng kết quả chạy lại 240 ngày', () => assert.deepEqual(tinhBang(), BANG));
 
@@ -59,4 +60,14 @@ test('b64: dữ liệu lưu', () => {
   assert.equal(MOI_BO.length, KIEU.length * CO_N.length * CO_TP.length);
   assert.ok(ND.kiemVan({ kieu: 'co', n: 2000, tp: 10, lan: ['khong-200-4'], truc: ['yen', 'dung'], xem: 2, vao: true }));
   assert.ok(!ND.kiemVan({ tp: 8 }) && !ND.kiemVan({ lan: ['x'] }) && !ND.kiemVan({ truc: ['valueOf'] }));
+});
+
+const cuoiBuoc = () => CANH.GIAY.map((_, i) => CANH.khung(CANH.GIAY.slice(0, i + 1).reduce((a, b) => a + b)));
+test('b64: cảnh khớp mô phỏng', () => {
+  const [a, b, c] = cuoiBuoc();
+  assert.deepEqual([CANH.TP, CANH.DUOC, CANH.MAT, a.phi], [4, 3, -4, 1]);
+  assert.deepEqual([CANH.LUOT.length, b.thang, b.thua], [15, 6, 9]);
+  assert.ok(CANH.LUOT.every((v) => v.thang ? v.ds.at(-1)[1] === 4 : v.ds.at(-1)[1] === -3), 'lượt nào cũng dừng đúng ở một trong hai mức');
+  assert.equal(CANH.THUC, ketQua('khong', 2000, 4).thang); assert.equal(CANH.CAN, hoaVon(4)); assert.equal(c.tp, 10);
+  assert.ok(CANH.BANG.every((x) => x.thuc < x.can && x.moiVong < 0));
 });

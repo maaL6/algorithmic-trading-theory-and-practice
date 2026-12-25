@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { BEN, chay, CON, DAO, GIU, HAT, LUAT, namGia, PHI, PHI_DIEM, PHI_VONG, PHIEN, TB, uocTinh, viThe, VON } from './mo-phong.js';
 import { PHI_THAT, TRUOT_THAT } from '../../sim/ban.js';
 import ND from './noi-dung.js';
+import { GIA, GIAY, khung, LAI, NAM, SO, TONG, TU } from './canh.js';
 
 test('b58: bảng trung bình 1.000 năm in trên màn hình', () => {
   for (const con of CON) for (const l of LUAT) {
@@ -67,4 +68,14 @@ test('b58: ước tính ở tr. 228–229 và các câu vận dụng', () => {
 test('b58: ván lưu', () => {
   assert.ok(ND.kiemVan({ luat: 'mai', da: ['ngay', 'mai'], con: 0.05, thuCon: [0, 0.05], h: 0.35000000000000003, that: true, cham: true }));
   assert.ok(!ND.kiemVan({ con: 0.1 }) && !ND.kiemVan({ da: ['x'] }) && !ND.kiemVan({ h: 2 }));
+});
+
+test('b58: lãi lỗ sáu phiên trong cảnh giải thích là một đoạn của đúng năm trong bài', () => {
+  for (const l of ['ngay', 'mai']) {
+    const { duong, lai } = chay(HAT, 0, l), a = TU - 3; // phiên đầu của năm là t = 3
+    assert.ok(Math.abs(duong[a + SO] - duong[a] - TONG[l]) < 1e-9); assert.equal(NAM[l], lai);
+    LAI[l].forEach((x, i) => assert.ok(Math.abs(duong[a + i + 1] - duong[a + i] - x) < 1e-9));
+  }
+  assert.ok(TONG.ngay > 0 && TONG.mai < 0 && GIA.length === SO + 1);
+  assert.equal(khung(GIAY[0] + GIAY[1]).lui, 1); assert.equal(khung(99).lui, 0); assert.equal(khung(99).kq, SO);
 });

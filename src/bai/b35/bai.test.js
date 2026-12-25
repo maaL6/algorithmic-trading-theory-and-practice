@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BAN_SACH, choDu, deNghi, dinh, dung, GIEO, NGAY, seedCua, sinh, SO_LUAT, TEN, TOI_DA, trieu, VO_LY } from './mo-phong.js';
 import ND from './noi-dung.js';
+import * as CANH from './canh.js';
 import { TY_LE } from '../../sim/ban.js';
 
 const may = (s) => { const d = sinh(s); return dung(d, choDu(d, [])).buoc; };
@@ -47,4 +48,11 @@ test('b35: ván lưu', () => {
   assert.ok(ND.kiemVan({ v: [{ chon: [], bo: [], xong: false }], mo: false, xem: 'luat' }));
   assert.ok(ND.kiemVan({ v: [{ chon: [1, 2], bo: [3], xong: true }, { chon: [0], bo: [], xong: true }], mo: true, xem: 'cap' }));
   assert.ok(!ND.kiemVan({ v: [{ chon: [1, 1], bo: [], xong: false }] })); assert.ok(!ND.kiemVan({ v: [{ chon: [16], bo: [] }] })); assert.ok(!ND.kiemVan({ v: [{}] }));
+});
+
+test('b35: cảnh giải thích, luật được chọn là luật máy gợi ý ở lượt 1 và năm sau luật nào cũng làm Sharpe giảm', () => {
+  const d = sinh(seedCua(0)), b = may(114);
+  assert.deepEqual(b.slice(0, 2).map((x) => x.j), [0, 1]); assert.equal(CANH.CHON, b[2].j); assert.equal(d.ten[CANH.CHON], CANH.TEN_CHON);
+  assert.equal(CANH.THEM.length, 14); assert.equal(CANH.THEM[0].j, CANH.CHON); assert.ok(CANH.THEM.every((x) => x.ns < CANH.NEN.ns));
+  assert.deepEqual([CANH.NEN.hl, CANH.NEN.ns, CANH.THEM[0].hl, CANH.THEM[0].ns].map((x) => +x.toFixed(2)), [2.35, 2.16, 2.67, 0.58]); assert.equal(CANH.DINH, 1);
 });

@@ -6,8 +6,10 @@ import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { OMa } from '../../py/o-ma.jsx';
 import { chayPython } from '../../py/may.js';
+import { useTien } from '../../core/nhip.js';
 import { num, pct, signed } from '../../core/format.js';
 import { banChep, BAY, CO_N, DO, docDo, gio, KIEM, LO, LOI, LOI_GIAI, MAU, N0, N5, SANG, SAU, soHaiBan, TONG_CHEP } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b61.css';
 
@@ -22,11 +24,11 @@ function truc(ds) {
   return { min, max, ticks: Array.from({ length: (max - min) / b + 1 }, (_, i) => min + i * b), fmt: (v) => num(v), tip: (v) => `${num(v, 2)} points` };
 }
 function DoThi({ n, cao = 230 }) {
-  const d = useMemo(() => banChep(n), [n]);
+  const d = useMemo(() => banChep(n), [n]), p = useTien(n, 900); // vừa đổi N thì hai đường vẽ lại từ đầu buổi
   return (
     <figure class="solo">
       <figcaption><i class="key white" />Price <i class="key dash b61-key" />{num(n)}-tick SMA from the function</figcaption>
-      <LineChart height={cao} label={`Price and the ${num(n)}-tick SMA from the function. At the end the price is ${num(d.gia.at(-1)[1], 1)} and the SMA is ${num(d.sma.at(-1)[1], 1)}.`}
+      <LineChart height={cao} den={p < 1 ? p * SANG : undefined} label={`Price and the ${num(n)}-tick SMA from the function. At the end the price is ${num(d.gia.at(-1)[1], 1)} and the SMA is ${num(d.sma.at(-1)[1], 1)}.`}
         series={[{ id: 'gia', name: 'price', tone: 'white', points: d.gia, end: false }, { id: 'sma', name: 'SMA', tone: 'dash', points: d.sma, end: false }]}
         tipX={(v) => <em>{gio(v)}</em>}
         x={{ min: 0, max: SANG, ticks: [0, 1800, 3600, 5400], fmt: (v) => gio(v).slice(0, 5), label: 'Time' }}
@@ -238,6 +240,7 @@ export default function Lesson61() {
         say: (g) => NOI[g],
       }}
       sim={(p) => <SMA {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} The book’s formula runs from the current price back to the one N − 1 ticks ago, which makes exactly N prices (<Page n="231–232" />). Your colleague went back N ticks, so he added N + 1 prices and still divided by N. It’s a classic off-by-one error, and Python won’t warn you.</p>

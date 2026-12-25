@@ -5,7 +5,9 @@ import { Segments } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { BAN_DAU, chayMot, COC, dam, SEED, SO_LENH, VON } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b09.css';
 
@@ -43,6 +45,7 @@ function LapRap({ guess, play, keep, unlock, unlocked, read }) {
   const den = xem === 20 ? 20 : chay?.het ?? SO_LENH;
   const diem = chay ? chay.duong.slice(0, den + 1) : [VON];
   const b20 = useMemo(() => chayMot(SEED, BAN_DAU, 20), []);
+  const tienDo = useTien(nay ? `${xem}/${lan.length}/${nay.cat}/${nay.hd}/${nay.dat}/${nay.mo}` : null, 900);
   const dang = nay && giong(nay, phieu);
   const am = nay ? dam(nay) : null;
   const mau = (v) => (v > VON + 0.05 ? 'up' : v < VON - 0.05 ? 'down' : 'tc');
@@ -76,7 +79,7 @@ function LapRap({ guess, play, keep, unlock, unlocked, read }) {
           </div>}
           <figure class="solo">
             <figcaption>Account after each trade, in million VND. The yellow line is the 100 million you started with.{truoc.length > 0 && xem === 300 ? ' Faint lines are earlier runs.' : ''}</figcaption>
-            <LineChart height={240} label={chay ? `Account after ${den} trades: ${num(diem.at(-1), 1)} million VND` : 'No trades yet.'}
+            <LineChart height={240} den={tienDo === 1 ? undefined : giua(xem === 300 && lan.length === 1 ? 20 : 0, den, tienDo)} label={chay ? `Account after ${den} trades: ${num(diem.at(-1), 1)} million VND` : 'No trades yet.'}
               series={[...(xem === 300 ? truoc : []).map((t, i) => ({ id: `t${i}`, ghost: true, points: t.duong.map((v, j) => [j, v]) })), { id: 'nay', name: 'account', tone: mau(diem.at(-1)), points: xem ? diem.map((v, i) => [i, v]) : [] }]}
               tipX={(v) => <em>After trade {num(v)}</em>}
               x={{ min: 0, max: xem === 300 ? 300 : 20, ticks: xem === 300 ? [0, 100, 200, 300] : [0, 5, 10, 15, 20], fmt: (v) => num(v), label: 'Trades' }}
@@ -152,6 +155,7 @@ export default function Lesson09() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <LapRap {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

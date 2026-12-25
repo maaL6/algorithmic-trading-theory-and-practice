@@ -6,7 +6,9 @@ import { XepThe } from '../../ui/hinh.jsx';
 import { useBan } from '../../ban/ban.jsx';
 import { GIA_THUYET } from '../../sim/ban.js';
 import { money, num, pct, signed, signedPct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { cat, DAI, DEM, DOI, GHI_SO, GIA, KHAC, LAI, MUC, NAM, NGAN, NHOM, SO_NAM, TEN, THE, tomTat, tuongLai, VET } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b37.css';
 
@@ -39,13 +41,13 @@ function Dai({ k }) {
 }
 
 const MAU = [['up', 'made money'], ['down', 'lost'], ['b37-ngoai', 'stayed out']];
-function Tuong({ ten, y, ds }) {
+function Tuong({ ten, y, ds, tien }) {
   const o = ds.slice().sort((a, b) => (b ?? -9) - (a ?? -9)).map((x) => (x === null ? 'b37-ngoai' : x < 0 ? 'down' : 'up'));
   const dem = MAU.map(([m, t]) => [m, t, o.filter((x) => x === m).length]).filter((x) => x[2]);
   return (
     <figure class="wall">
       <figcaption><b>{ten}</b> {y}</figcaption>
-      <div class="wall-grid" role="img" aria-label={dem.map(([, t, n]) => `${n} ${n === 1 ? 'year' : 'years'} ${t}`).join(', ')}>{o.map((c, i) => <i key={i} class={c} />)}</div>
+      <div class="wall-grid" role="img" aria-label={dem.map(([, t, n]) => `${n} ${n === 1 ? 'year' : 'years'} ${t}`).join(', ')}>{o.map((c, i) => <i key={i} class={i < o.length * tien ? c : 'b37-cho'} />)}</div>
       <ul class="legend">{dem.map(([m, t, n]) => <li key={m}><i class={`sw ${m}`} /><b>{n}</b> {n === 1 ? 'year' : 'years'} {t}</li>)}</ul>
     </figure>
   );
@@ -62,7 +64,7 @@ function NhinLai({ guess, tt }) {
 function Choi({ guess, play, keep, unlock, unlocked, read }) {
   const { thu = [7], mo = false, xep = {}, cham = false, lan = 0 } = play ?? {};
   const [k, setK] = useState(thu[thu.length - 1]);
-  const sau = useRef(null), the = useRef(null);
+  const sau = useRef(null), the = useRef(null), tien = useTien(mo, 900);
   const b = cat(k), tl = useMemo(() => (mo ? tuongLai() : null), [mo]);
   const tt = useMemo(() => tl && tomTat(tl), [tl]);
   const truot = thu.some((x) => !cat(x).dat), du = thu.length >= 3 && truot;
@@ -104,8 +106,8 @@ function Choi({ guess, play, keep, unlock, unlocked, read }) {
             <h3>What happens in year 11?</h3>
             <p>No way of splitting the past can answer that, so here are {SO_NAM} different versions of year 11. Each one is a single market regime, drawn in the same proportions as the ten years you have seen: 4 parts rising, 2 parts falling, 4 parts sideways.</p>
             <div class="two">
-              <Tuong ten="Put the money in on day one." y="Each square is one year." ds={tl.map((d) => d.ngay)} />
-              <Tuong ten={`Paper trade for ${GHI_SO} sessions first.`} y="Money goes in only if they made a profit." ds={tl.map((d) => d.sau)} />
+              <Tuong ten="Put the money in on day one." y="Each square is one year." tien={tien} ds={tl.map((d) => d.ngay)} />
+              <Tuong ten={`Paper trade for ${GHI_SO} sessions first.`} y="Money goes in only if they made a profit." tien={tien} ds={tl.map((d) => d.sau)} />
             </div>
             <NhinLai guess={guess} tt={tt} />
             <p class="hint">The average return is much the same either way: {signedPct(tt.ngay.tb, 1)} a year if the money goes in at once, {signedPct(tt.giay.tb, 1)} with paper trading first. What paper trading cuts is the number of losing years. It cuts that many here because each regime lasts the whole year. In real life the market can change right after your money goes in.</p>
@@ -160,6 +162,7 @@ export default function Bai37() {
       }
       slip={{ kieu: 'chon', title: 'How much money goes in tomorrow morning?', options: CHON, say: (g) => NOI[g] }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => {
         const t = tomTat(tuongLai());
         return (

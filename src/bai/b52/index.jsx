@@ -3,8 +3,10 @@ import { LessonShell } from '../../ui/lesson-shell.jsx';
 import { HienNay, Page, Stat, Term } from '../../ui/bits.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { money, num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { BUOC, DIEM, gio, GIU, NGUOI, PHI, PHIEN_1, SO, SO_NGUOI, SO_PHIEN, TIN, TIN_MAU } from './mo-phong.js';
 import { BOM, batNham, CAU, CHAT, DAU_HIEU, dongHien, LUOT, timDuoc } from './ho-so.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b52.css';
 
@@ -13,26 +15,26 @@ const diem = (x) => `${signed(x, 1)} điểm`;
 const tien = (x) => `${x < 0 ? 'lỗ' : 'lãi'} ${money(Math.abs(x) * DIEM)}`;
 const PHIEU = { nhu: 'lãi gần bằng họ', it: 'lãi, nhưng ít hơn họ', hoa: 'quanh hòa vốn', lo: 'lỗ' };
 
-function Phien({ den }) {
+function Phien({ den, p }) {
   const T = TIN_MAU, pts = PHIEN_1.gia.slice(0, den + 1).map((v, i) => [i, v]);
   return (
     <figure class="solo">
       <figcaption>Giá hợp đồng VN30 trong phiên, tính bằng điểm. Vạch vàng là {num(T.khoe, 1)}, mức giá ghi trong tin.</figcaption>
-      <LineChart height={220} label={`Giá từ đầu phiên tới ${gio(den)}, lúc ${gio(T.t)} là ${num(T.gia, 1)} điểm.`} series={[{ id: 'g', name: 'điểm', tone: 'white', points: pts }]}
+      <LineChart height={220} den={p === 1 ? undefined : T.t + GIU * p} label={`Giá từ đầu phiên tới ${gio(den)}, lúc ${gio(T.t)} là ${num(T.gia, 1)} điểm.`} series={[{ id: 'g', name: 'điểm', tone: 'white', points: pts }]}
         marks={[{ x: T.t, label: 'có tin' }]} tipX={(v) => <em>{gio(v)}</em>}
         x={{ min: 0, max: 240, ticks: [0, 60, 150, 240], fmt: gio, label: 'Giờ' }} y={{ min: 1685, max: 1705, ticks: [1685, 1690, 1695, 1700, 1705], fmt: (v) => num(v), tip: (v) => num(v, 1) }} refs={[T.khoe]} />
     </figure>
   );
 }
 
-function HaiSo() {
+function HaiSo({ p }) {
   const ho = [[0, 0]], ban = [[0, 0]];
   let b = 0;
   TIN.forEach((x, i) => { b += x.ban; ho.push([i + 1, (i + 1) * BUOC]); ban.push([i + 1, b]); });
   return (
     <figure class="solo">
       <figcaption>Lãi lỗ cộng dồn qua {SO.tin} tin, tính bằng điểm. <i class="key dash" />kết quả nhóm đăng, <i class="key" />tài khoản của bạn. Vạch vàng là hòa vốn.</figcaption>
-      <LineChart height={220} label={`Sau ${SO.tin} tin, nhóm đăng ${diem(SO.nhom)}, tài khoản của bạn ${diem(SO.ban)}.`}
+      <LineChart height={220} den={p === 1 ? undefined : p * SO.tin} label={`Sau ${SO.tin} tin, nhóm đăng ${diem(SO.nhom)}, tài khoản của bạn ${diem(SO.ban)}.`}
         series={[{ id: 'b', name: 'tài khoản của bạn', tone: 'white', points: ban }, { id: 'h', name: 'nhóm đăng', tone: 'dash', points: ho }]} tipX={(v) => <em>Sau {num(v)} tin</em>}
         x={{ min: 0, max: SO.tin, ticks: [0, 20, 40, 60], fmt: (v) => num(v), label: 'Số tin' }} y={{ min: -60, max: 400, ticks: [0, 100, 200, 300, 400], fmt: (v) => signed(v), tip: (v) => signed(v, 1) }} refs={[0]} />
     </figure>
@@ -47,13 +49,13 @@ elif moc - gia >= 5:
     moc = gia`;
 
 function TheoTin({ guess, p, keep }) {
-  const T = TIN_MAU;
+  const T = TIN_MAU, ve = useTien(`${p.gia}/${p.chay}`, 900);
   return (
     <div class="board">
       <div class="board-head"><h3>{p.chay ? `Theo đủ ${SO_PHIEN} phiên, mỗi tin một hợp đồng` : 'Phiên đầu tiên, tin thứ tư trong ngày'}</h3><span>Mô phỏng, giá lên xuống ngẫu nhiên</span></div>
       {!p.chay && <>
         <div class="b52-tin"><b>{gio(T.t)}, Thầy Cuội</b>Đã LONG ở {num(T.khoe, 1)}! Đang lãi {BUOC} điểm, ai vào theo vẫn kịp.</div>
-        <Phien den={p.gia ? T.t + GIU : T.t} />
+        <Phien den={p.gia ? T.t + GIU : T.t} p={ve} />
         {!p.gia ? <><p>Điện thoại vừa rung là bạn bấm mua ngay. Lệnh của bạn khớp ở giá nào?</p><div class="actions"><button type="button" class="btn led" onClick={() => keep({ ...p, gia: 'cu' })}>{num(T.khoe, 1)}, như trong tin</button><button type="button" class="btn led" onClick={() => keep({ ...p, gia: 'nay' })}>{num(T.gia, 1)}, giá lúc này</button></div></>
           : <><p><b>{p.gia === 'nay' ? 'Đúng vậy.' : 'Mức giá đó đã qua rồi.'}</b> Lệnh của bạn khớp ở {num(T.gia, 1)}. Mười lăm phút sau giá là {num(T.ra, 1)}, bạn đóng vị thế và {tien(T.ban)}, tính cả phí. Trong nhóm, lệnh đó vẫn được ghi là thắng {BUOC} điểm.</p>
             <button type="button" class="btn led solid" onClick={() => keep({ ...p, chay: true })}>Theo tiếp cho hết {SO_PHIEN} phiên</button></>}
@@ -64,7 +66,7 @@ function TheoTin({ guess, p, keep }) {
           <Stat label="Tài khoản của bạn" value={tien(SO.ban)} tone="down" note={`thắng ${SO.thang}/${SO.tin} lệnh`} />
           <Stat label={`${num(SO_NGUOI)} người khác cũng theo`} value={`${num(NGUOI.lo)} người lỗ`} note={`trung bình ${tien(NGUOI.tb)}`} />
         </div>
-        <HaiSo />
+        <HaiSo p={ve} />
         <p>Bạn đã đoán: <b>{PHIEU[guess]}</b>. Tin nào của nhóm cũng “đúng”, vì họ chờ giá chạy xong {BUOC} điểm rồi mới đăng. Cả con bot AI chỉ có chừng này dòng code:</p>
         <pre class="b52-ma" aria-label="Code của con bot">{MA}</pre>
         {!p.tra && <button type="button" class="btn led solid" onClick={() => keep({ ...p, tra: true })}>Mở nhóm chat ra điều tra</button>}
@@ -169,6 +171,7 @@ export default function Bai52() {
         say: (g) => PHIEU[g],
       }}
       sim={(p) => <VuAn {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{ it: 'Bạn đoán lãi ít hơn họ.', nhu: 'Bạn đoán lãi gần bằng họ.', lo: 'Bạn đoán đúng.', hoa: 'Bạn đoán hòa vốn, và nếu chưa trừ phí thì gần đúng như vậy.' }[g]} Tài khoản của bạn {tien(SO.ban)}, còn nhóm thì khoe thắng {SO.tin}/{SO.tin}. Khi tin tới, giá đã đi xong đoạn đó rồi. Phần bạn thật sự giao dịch chỉ là đoạn ngẫu nhiên phía sau, trừ đi phí.</p>

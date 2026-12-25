@@ -5,6 +5,7 @@ import { Segments } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { CAT, CO_N, CO_TP, diemCua, hoaVon, ketQua, phanNgay, PHI, SO_NGAY, tongTruc, TRUC, VIEC, VONG } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b64.css';
 
@@ -154,6 +155,7 @@ export default function Lesson64() {
         say: (g) => NOI[g],
       }}
       sim={(p) => <CaHai {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

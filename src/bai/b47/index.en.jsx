@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { num, pct, signedPct } from '../../core/format.js';
+import { useTron } from '../../core/nhip.js';
 import { chay, gac, gacTheoLuat, KHONG_SAN, lo3, LUAT, NAC, NAM_THUA, SO_PHIEN, SO_TK, TIN } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b47.css';
 
@@ -16,6 +18,7 @@ const tu = (n) => Array.from({ length: n }, () => true);
 
 function TrucBeta({ beta, vung, cot, nhan }) {
   const [ref, w] = useWidth();
+  const truot = useTron(beta, beta, 350); // chấm trượt sang mức mới, còn số thì đổi ngay
   const lo = -1, hi = 5, W = Math.max(w, 260), H = cot ? 200 : 96, m = 12, y0 = H - 34;
   const x = (v) => m + ((v - lo) / (hi - lo)) * (W - 2 * m), rong = x(NAC) - x(0);
   const dem = useMemo(() => { if (!cot) return null; const d = {}; for (const b of cot) d[Math.round(b * 10)] = (d[Math.round(b * 10)] ?? 0) + 1; return Object.entries(d).map(([k, n]) => [k / 10, n]); }, [cot]);
@@ -28,7 +31,7 @@ function TrucBeta({ beta, vung, cot, nhan }) {
           {dem?.filter(([b]) => b >= lo).map(([b, n]) => <rect key={b} class="b47-cot" x={x(b) - rong * 0.42} y={y0 - (n / cao) * (y0 - 14)} width={rong * 0.84} height={(n / cao) * (y0 - 14)} />)}
           <line class="b47-truc" x1={x(lo)} x2={x(hi)} y1={y0} y2={y0} />
           {[-1, 0, 1, 2, 3, 4, 5].map((t) => <g key={t}><line class="b47-truc" x1={x(t)} x2={x(t)} y1={y0} y2={y0 + 5} /><text class="tick" x={x(t)} y={y0 + 20} text-anchor="middle">{num(t)}</text></g>)}
-          {beta !== undefined && <g><circle class="dot white" cx={x(beta)} cy={y0} r="8" /><text class="mark-label b47-chu" x={x(beta)} y={y0 - 16} text-anchor="middle">beta {b1(beta)}</text></g>}
+          {beta !== undefined && <g><circle class="dot white" cx={x(truot)} cy={y0} r="8" /><text class="mark-label b47-chu" x={x(truot)} y={y0 - 16} text-anchor="middle">beta {b1(beta)}</text></g>}
         </svg>
       )}
     </div>
@@ -160,6 +163,7 @@ export default function Lesson47() {
         say: (g) => ({ het: 'accept everything', rong: 'keep beta within 0.5 to 1.5', hep: 'keep beta within 0.8 to 1.2', khong: 'bring beta down to around 0' })[g],
       }}
       sim={(x) => <Choi {...x} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO[g]} When many algorithms run at once, positions can pile up on one side unnoticed, until a <Term k="thiennganden">black swan</Term> shows up (<Page n="176" />).</p>

@@ -19,6 +19,8 @@ const gomBai = {
     b.onLoad({ filter: /.*/, namespace: 'gom-bai' }, async (a) => {
       const file = a.path === '#noi-dung' ? 'noi-dung.js' : 'index.jsx';
       const ds = (await readdir(goc)).filter((d) => /^(b|boss)\d\d$/.test(d) && (!chi || chi.includes(d)) && ['noi-dung.js', 'index.jsx'].every((f) => existsSync(`${goc}/${d}/${f}`))).sort();
+      // Màn hình của một bài chỉ chạy khi mở bài đó: require() để esbuild gói lười, vì nhiều bài tính sẵn số cho mô phỏng và cảnh ngay khi nạp.
+      if (file === 'index.jsx') return { resolveDir: goc, loader: 'js', contents: `export default { ${ds.map((d) => `get ${d}() { return require('./${d}/${file}').default; }`).join(', ')} };` };
       return { resolveDir: goc, loader: 'js', contents: `${ds.map((d) => `import ${d} from './${d}/${file}';`).join('\n')}\nexport default { ${ds.join(', ')} };` };
     });
   },

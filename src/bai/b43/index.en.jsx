@@ -7,6 +7,8 @@ import { GhiBan } from '../../ban/ban.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { donBay, HO_SO, hon, sharpeCua, TEN, tungXu, tyLe, xep } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b43.css';
 
@@ -136,7 +138,7 @@ const CHOT = {
   D: 'D is exactly as good as B, with twice the leverage. Fund B, set the leverage to 2x yourself, and you get the same results as D while keeping the choice in your own hands. How much leverage is right is the subject of lesson 45.',
 };
 function Buoc3({ guess, xu, chot, keep, unlock, read }) {
-  const [doan, setDoan] = useState(xu), ket = useRef(null);
+  const [doan, setDoan] = useState(xu), ket = useRef(null), pXu = useTien(xu, 900);
   return (
     <>
       <p class="lead-in">C made only 6 trades and won 4 of them. Imagine 1,000 people who know nothing about markets. They make 6 trades each and flip a coin to decide every one. <b>How many of them win 4 or more?</b></p>
@@ -146,7 +148,7 @@ function Buoc3({ guess, xu, chot, keep, unlock, read }) {
           <p><b>{num(tungXu('C'))} people.</b> {xu === 340 ? 'You guessed right.' : `You guessed about ${num(xu)}.`} Winning 4 out of 6 is a 67% win rate. That sounds impressive, but one in three coin flippers can do it.</p>
           <figure class="solo">
             <figcaption>Out of 1,000 coin flippers, how many win at least as many trades as each proposal</figcaption>
-            <Bars label="Coin flippers who match or beat each proposal" max={350} fmt={(v) => num(v)} rows={TEN.map((k) => ({ id: k, ten: `Proposal ${k}`, note: `${HO_SO[k].thang}/${HO_SO[k].lenh} wins`, v: tungXu(k) }))} />
+            <Bars label="Coin flippers who match or beat each proposal" max={350} tien={pXu} fmt={(v) => num(v)} rows={TEN.map((k) => ({ id: k, ten: `Proposal ${k}`, note: `${HO_SO[k].thang}/${HO_SO[k].lenh} wins`, v: tungXu(k) }))} />
           </figure>
           <div class="verdict">
             <p>That was the last of the three questions. <b>So which proposal gets the 1 billion VND?</b></p>
@@ -201,6 +203,7 @@ export default function Lesson43() {
         say: (g) => `proposal ${g}, up ${p(HO_SO[g].lai)}`,
       }}
       sim={(x) => <Choi {...x} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} A return means little until you ask three more questions (<Page n="158" />).</p>

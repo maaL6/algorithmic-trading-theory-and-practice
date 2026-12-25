@@ -5,6 +5,7 @@ import { Segments, Switch } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { num } from '../../core/format.js';
 import { chayThu, GIO_DON, GOI, goi, MA_TT, NGAN_SACH, THUAT_TOAN, thua, tong } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b26.css';
 
@@ -114,6 +115,7 @@ export default function Bai26() {
         say: (g) => SO[g],
       }}
       sim={(p) => <MuaDuLieu {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} Đó là dữ liệu thị trường: mã, giờ khớp, <Term k="khoplenh">giá khớp</Term>, khối lượng và các mức <Term k="giacho">bid, ask</Term>. Bấy nhiêu là đủ cho hầu hết chiến lược <Term k="phantichkythuat">phân tích kỹ thuật</Term> (<Page n="88" />).</p>

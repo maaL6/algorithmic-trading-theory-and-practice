@@ -6,7 +6,9 @@ import { Bars } from '../../ui/hinh.jsx';
 import { OMa } from '../../py/o-ma.jsx';
 import { chayPython } from '../../py/may.js';
 import { num, pct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { CA_E, DO, KIEM, LOI_GIAI, MA, MAU, TIEN, docDo, hoanDoi, voiE } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b22.css';
 
@@ -14,12 +16,12 @@ const TEN_CA = { 15: '15, yesterday', 40: '40, today', 60: '60', '-3': '−3, a 
 const trieu = (w) => `${num((w * TIEN) / 1e6)} million VND`;
 const DOAN = { khong: 'A’s weight would barely change', it: 'A’s weight would rise a few points', vot: 'A would get more than half of the money', giam: 'A’s weight would fall' };
 
-function PhanTien({ ten, w, e }) {
+function PhanTien({ ten, w, e, tien }) {
   const pe = voiE(e);
   return (
     <figure>
       <figcaption>{ten}</figcaption>
-      <Bars label={ten} max={0.65} fmt={(v) => pct(v, 1)} rows={MA.map((m) => ({ id: m, ten: `Stock ${m}`, note: pe[m] < 0 ? 'has a loss' : `P/E ${num(pe[m])}`, v: w[m] }))} />
+      <Bars label={ten} tien={tien} max={0.65} fmt={(v) => pct(v, 1)} rows={MA.map((m) => ({ id: m, ten: `Stock ${m}`, note: pe[m] < 0 ? 'has a loss' : `P/E ${num(pe[m])}`, v: w[m] }))} />
     </figure>
   );
 }
@@ -33,7 +35,7 @@ function ChuyenGi({ e, w }) {
 function SuaHam({ guess, play, keep, unlock, unlocked, read }) {
   const e = play?.e ?? null, cua = play?.cua, dat = play?.dat;
   const [dangDo, setDangDo] = useState(false);
-  const kq = useRef(null), ma = useRef(play?.ma ?? MAU);
+  const kq = useRef(null), ma = useRef(play?.ma ?? MAU), tienCu = useTien(e === null, 900), tienBan = useTien(!cua, 900);
   const cu = hoanDoi(voiE(e ?? 15));
   const cuaBan = cua && Object.fromEntries(MA.map((m, i) => [m, cua[CA_E.indexOf(e)][i]]));
 
@@ -64,8 +66,8 @@ function SuaHam({ guess, play, keep, unlock, unlocked, read }) {
           <>
             <div class="controls"><Segments label="E’s P/E" value={e} onChange={(v) => keep({ e: v })} options={CA_E.map((v) => ({ v, ten: TEN_CA[v] }))} /></div>
             <div class="two">
-              <PhanTien ten="Old function" w={cu} e={e} />
-              {cuaBan ? <PhanTien ten="Your new function" w={cuaBan} e={e} />
+              <PhanTien ten="Old function" w={cu} e={e} tien={tienCu} />
+              {cuaBan ? <PhanTien ten="Your new function" w={cuaBan} e={e} tien={tienBan} />
                 : <figure><figcaption>Your function</figcaption><p class="hint">Nothing here yet. Fix the function in the editor below, and its result will show up here once it passes every test.</p></figure>}
             </div>
             <p class="verdict" aria-live="polite"><ChuyenGi e={e} w={cu} /></p>
@@ -141,6 +143,7 @@ export default function Lesson22() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <SuaHam {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} In the book’s table, A gets 15/50 and E gets 5/50 (<Page n="65" />). The cheapest stock borrows the P/E of the most expensive one as its score. The old function does the same, so when E’s P/E goes up, A’s weight does too.</p>

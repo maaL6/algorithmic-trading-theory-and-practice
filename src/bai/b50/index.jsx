@@ -6,7 +6,9 @@ import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { GhiBan, useBan } from '../../ban/ban.jsx';
 import { money, num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { BAN_TOI, congTy, NGAY, phong, PHI, SO_BAN, soLai, thuePhi, tong } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b50.css';
 
@@ -16,7 +18,7 @@ const TEN_VN = { '-0.2': 'giảm 20%', 0: 'đi ngang', 0.3: 'tăng 30%' };
 const trieu = (x) => `${signed(x / 1e6, Math.abs(x) < 1e8 ? 1 : 0)} triệu`;
 const CAN_THU = 4;
 
-function CotBan({ l }) {
+function CotBan({ l, p }) {
   const [ref, w] = useWidth();
   const ds = l.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
   const lo = Math.min(-60e6, ds[0][0]), hi = Math.max(20e6, ds[ds.length - 1][0]), W = Math.max(w, 240), H = 190, L = 46;
@@ -29,7 +31,7 @@ function CotBan({ l }) {
       <div ref={ref}>
         {w > 0 && <svg width={W} height={H} role="img" aria-label={`${soLai(l)} trên ${SO_BAN} desk có lãi, desk lãi nhiều nhất ${trieu(ds[SO_BAN - 1][0])}, desk lỗ nhiều nhất ${trieu(ds[0][0])}`}>
           {vach.map((t) => <g key={t}><line class="grid" x1={L} x2={W} y1={y(t)} y2={y(t)} /><text class="tick" x={L - 8} y={y(t) + 4} text-anchor="end">{signed(t / 1e6)}</text></g>)}
-          {ds.map(([v, i], k) => <rect key={k} class={i === BAN_TOI ? 'b50-toi' : `b50-cot ${v > 0 ? 'b50-lai' : ''}`} x={L + k * b} width={Math.max(1, b - 1)} y={y(Math.max(v, 0))} height={Math.max(1, Math.abs(y(v) - y(0)))} />)}
+          {ds.map(([v, i], k) => <rect key={k} class={i === BAN_TOI ? 'b50-toi' : `b50-cot ${v > 0 ? 'b50-lai' : ''}`} x={L + k * b} width={Math.max(1, b - 1)} y={y(Math.max(v, 0) * p)} height={Math.max(1, Math.abs(y(v) - y(0)) * p)} />)}
           <line class="ref" x1={L} x2={W} y1={y(0)} y2={y(0)} />
         </svg>}
       </div>
@@ -49,7 +51,7 @@ const loiPhieu = (g, thu) => (g === 'duong' && thu.some((k) => k.startsWith('0.3
 
 function PhongVN30({ guess, p, keep }) {
   const l = useMemo(() => phong(p), [p.vn, p.gioi, p.vong]);
-  const T = tong(l), da = p.thu.length > 0, con = Math.max(0, CAN_THU - p.thu.length);
+  const T = tong(l), da = p.thu.length > 0, con = Math.max(0, CAN_THU - p.thu.length), moc = useTien(da && `${p.vn}/${p.gioi}/${p.vong}`, 900);
   const doi = (them) => { const q = { ...p, ...them }, k = `${q.vn}/${q.gioi}/${q.vong}`; keep({ ...q, thu: q.thu.includes(k) ? q.thu : [...q.thu, k] }); };
   return (
     <div class="board">
@@ -61,7 +63,7 @@ function PhongVN30({ guess, p, keep }) {
           <Stat label="Số desk có lãi" value={`${soLai(l)}/${SO_BAN}`} note={`desk lãi nhất ${trieu(Math.max(...l))}`} />
           <Stat label="Desk của bạn" value={trieu(l[BAN_TOI])} tone={tone(l[BAN_TOI])} />
         </div>
-        <CotBan l={l} />
+        <CotBan l={l} p={moc} />
         <p class="hint">{loiPhieu(guess, p.thu)}</p>
         <div class="chon-nhanh">
           <p><b>Hãy thử làm cho cả phòng cộng lại ra số dương.</b> Bạn được chỉnh ba thứ dưới đây.</p>
@@ -150,6 +152,7 @@ export default function Bai50() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <HaiPhong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{

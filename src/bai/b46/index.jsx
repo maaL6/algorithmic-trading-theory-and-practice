@@ -4,7 +4,9 @@ import { HienNay, Page, Stat, TableView, Term } from '../../ui/bits.jsx';
 import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { chay, DAI_DOAN, rong, SACH, TACH, taiMuc } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b46.css';
 
@@ -36,8 +38,9 @@ function MotNgay({ guess, vt0, ket, keep }) {
   );
 }
 
-function HinhRong({ kieu, K }) {
-  const x = chay(kieu), o = taiMuc(kieu, K);
+// p: năm mô phỏng đã vẽ được bao nhiêu phần, 1 là vẽ xong.
+function HinhRong({ kieu, K, p }) {
+  const x = chay(kieu), o = taiMuc(kieu, K), den = p === 1 ? undefined : p * DAI_DOAN;
   const series = useMemo(() => [
     { id: 'giu', name: 'đang giữ', tone: 'white', end: false, points: o.giu.map((v, i) => [i, v]) },
     { id: 'muon', name: 'muốn giữ', tone: 'dash', end: false, points: x.muon.map((v, i) => [i, v]) },
@@ -45,7 +48,7 @@ function HinhRong({ kieu, K }) {
   return (
     <figure class="solo">
       <figcaption>Net position trong 20 phiên của năm mô phỏng. Hai vạch vàng là giới hạn vốn ±{K}. Đường liền là vị thế đang giữ, nét đứt là vị thế mà ba thuật toán muốn giữ, còn chấm tròn là lúc có tín hiệu bị bỏ.</figcaption>
-      <LineChart height={250} series={series} refs={[-K, K]} dots={o.cam.map((t) => ({ x: t, y: x.muon[t] }))} label={`Net position qua 20 phiên với vốn cho ${K} hợp đồng. Có ${o.cam.length} lúc phải bỏ tín hiệu.`}
+      <LineChart height={250} series={series} den={den} refs={[-K, K]} dots={o.cam.filter((t) => t <= (den ?? DAI_DOAN)).map((t) => ({ x: t, y: x.muon[t] }))} label={`Net position qua 20 phiên với vốn cho ${K} hợp đồng. Có ${o.cam.length} lúc phải bỏ tín hiệu.`}
         x={{ min: 0, max: DAI_DOAN, ticks: [0, 20, 40, 60, 80], fmt: (v) => String(v / 4), label: 'Phiên' }}
         y={{ min: -130, max: 130, ticks: [-120, -80, -40, 0, 40, 80, 120], fmt: (v) => num(Math.abs(v)), tip: chieu }} tipX={(v) => `Phiên ${Math.floor(v / 4) + 1}`} />
       <p class="hint">Trên mốc 0 là long, dưới mốc 0 là short.</p>
@@ -61,7 +64,7 @@ const BaSo = ({ o }) => (
   </div>
 );
 
-function MotNam({ dau, tim, keep }) {
+function MotNam({ dau, tim, keep, p }) {
   const [K, setK] = useState(tim ? 70 : dau), o = taiMuc('khac', K);
   const s = taiMuc('khac', 60);
   return (
@@ -69,7 +72,7 @@ function MotNam({ dau, tim, keep }) {
       <p class="lead-in">Lần này ba thuật toán dựa vào ba loại tín hiệu khác nhau và chạy trong một năm mô phỏng. Với đủ vốn cho 120 hợp đồng, chúng có return 20% và max drawdown 12%. <b>Bạn hãy tìm mức vốn nhỏ nhất mà vẫn không bỏ lỡ quá 5% số tín hiệu.</b></p>
       <div class="controls"><Slider label="Vốn chung" min={40} max={120} step={10} value={K} onInput={setK} onChange={(v) => keep({ khac: v, ...(v === 70 ? { tim1: true } : {}) })} fmt={(v) => `${v} hợp đồng`} /></div>
       <BaSo o={o} />
-      <HinhRong kieu="khac" K={K} />
+      <HinhRong kieu="khac" K={K} p={p} />
       {!tim ? <p class="hint" aria-live="polite">{o.lo > 0.05 ? `Vốn ${K} bỏ lỡ ${p1(o.lo)} số tín hiệu, quá mức cho phép.` : `Vốn ${K} mới bỏ lỡ ${p1(o.lo)}, nên bạn còn giảm được nữa.`}</p> : (
         <div class="verdict">
           <p><b>Vốn cho 70 hợp đồng là đủ, bớt được 50 so với ba tài khoản riêng.</b> Return tăng từ 20% lên {p1(taiMuc('khac', 70).lai)}. Nhưng max drawdown cũng tăng từ 12% lên {p1(taiMuc('khac', 70).sut)}, vì bạn vẫn giữ gần chừng ấy vị thế mà vốn thì ít hơn. Như vậy cũng là một kiểu dùng <Term k="donbay">leverage</Term>.</p>
@@ -82,7 +85,7 @@ function MotNam({ dau, tim, keep }) {
 }
 
 function DoiBan({ guess, doan, tim, dang, keep, unlock, read }) {
-  const [g, setG] = useState(doan), [K, setK] = useState(tim ? 100 : dang ?? 70), o = taiMuc('giong', K), K0 = Number(guess);
+  const [g, setG] = useState(doan), [K, setK] = useState(tim ? 100 : dang ?? 70), o = taiMuc('giong', K), K0 = Number(guess), p = useTien(doan, 900);
   const moi = taiMuc('giong', 70);
   return (
     <>
@@ -93,7 +96,7 @@ function DoiBan({ guess, doan, tim, dang, keep, unlock, read }) {
           <p><b>{p1(moi.lo)}.</b> {doan === 16 ? 'Bạn đoán đúng.' : `Bạn đoán khoảng ${doan}%.`} {!tim && <b>Giờ bạn kéo vốn tới mức nhỏ nhất mà vẫn không bỏ lỡ quá 5%.</b>}</p>
           <div class="controls"><Slider label="Vốn chung" min={40} max={120} step={10} value={K} onInput={setK} onChange={(v) => { keep({ giong: v, ...(v === 100 ? { tim2: true } : {}) }); if (v === 100) unlock(); }} fmt={(v) => `${v} hợp đồng`} /></div>
           <BaSo o={o} />
-          <HinhRong kieu="giong" K={K} />
+          <HinhRong kieu="giong" K={K} p={p} />
           {!tim ? <p class="hint" aria-live="polite">{o.lo > 0.05 ? `Vốn ${K} bỏ lỡ ${p1(o.lo)} số tín hiệu, vẫn quá mức cho phép.` : `Vốn ${K} bỏ lỡ ${p1(o.lo)}, bạn thử giảm xuống xem.`}</p> : (
             <div class="verdict">
               <p><b>Bạn phải có vốn cho 100 hợp đồng.</b> Với ba thuật toán khác nhau thì bớt được 50 hợp đồng, còn với ba thuật toán gần giống nhau thì chỉ bớt được 20. Bạn tiết kiệm được vốn là nhờ các thuật toán khác nhau, nên có lúc bên này long thì bên kia lại short.</p>
@@ -110,7 +113,7 @@ function DoiBan({ guess, doan, tim, dang, keep, unlock, read }) {
 }
 
 function Choi({ guess, play = {}, keep, unlock, read }) {
-  const mo = play.mo ?? 1, [xem, setXem] = useState(null), o = Math.min(xem ?? mo, mo), dau = useRef(null);
+  const mo = play.mo ?? 1, [xem, setXem] = useState(null), o = Math.min(xem ?? mo, mo), dau = useRef(null), p = useTien(mo, 900);
   const ghi = (x) => { keep(x); if (x.mo) { setXem(null); setTimeout(() => { dau.current?.focus({ preventScroll: true }); dau.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }, 0); } };
   return (
     <>
@@ -118,7 +121,7 @@ function Choi({ guess, play = {}, keep, unlock, read }) {
         <div class="board-head"><h3>{['Khi nào thì vốn 80 không đủ?', 'Bỏ lỡ bao nhiêu tín hiệu là vừa?', 'Ba thuật toán gần giống nhau'][o - 1]}</h3><span>Phần {o} trong 3</span></div>
         {mo > 1 && <Segments label="Xem lại" value={o} options={TAB.slice(0, mo)} onChange={setXem} />}
         {o === 1 && <MotNgay guess={guess} vt0={play.vt} ket={play.ket} keep={ghi} />}
-        {o === 2 && <MotNam dau={play.khac ?? Number(guess)} tim={play.tim1} keep={ghi} />}
+        {o === 2 && <MotNam dau={play.khac ?? Number(guess)} tim={play.tim1} keep={ghi} p={p} />}
         {o === 3 && <DoiBan guess={guess} doan={play.doan} tim={play.tim2} dang={play.giong} keep={ghi} unlock={unlock} read={read} />}
       </section>
       {o > 1 && <p class="fine">Mô phỏng chạy qua 100 năm giả định, mỗi năm các thuật toán xem lại vị thế 1.000 lần. Return và max drawdown là trung bình của một năm, với giả định tín hiệu càng mạnh thì lãi kỳ vọng càng cao.</p>}
@@ -152,6 +155,7 @@ export default function Bai46() {
         say: (g) => `vốn cho ${g} hợp đồng`,
       }}
       sim={(x) => <Choi {...x} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO[g]} Trong một tài khoản, long 20 và short 30 chỉ còn <Term k="vitherong">net position</Term> short 10, nên cần ít vốn hơn (<Page n="181" />).</p>

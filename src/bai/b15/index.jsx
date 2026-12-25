@@ -5,9 +5,11 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { giua, useTien, useTron } from '../../core/nhip.js';
 import { FPT, NGAY, NGAY_HIEN } from '../b14/gia-fpt.js';
 import { BieuDoNen } from '../b14/nen.jsx';
 import { BUOC, CA, CAO_NHAT, CUOI, DEN_DINH, DINH_GIA, laiCa, LUAT, luatHoiQuy, MUA, MUC, MUC_MUA, muaGiu, namTram, PHI, SAU, SO_LAN, THAP_LAI, THAT, trungBinhCa, VON_CA, XEM } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b15.css';
 
@@ -27,6 +29,7 @@ function Ca1({ guess, play, keep }) {
   const somRet = (FPT[DEN_DINH + 1][0] / MUC_MUA) * (1 - PHI) - 1, ket = play.som ? somRet : k.ret;
   const dau = [{ t: 0, v: MUC_MUA, mua: true }, ...(daBan ? [{ t: l.t1, v: l.ban, mua: false }] : play.som ? [{ t: DEN_DINH + 1, v: FPT[DEN_DINH + 1][0], mua: false }] : [])];
   const treo = FPT[den][3] / MUC_MUA - 1;
+  const denVe = Math.round(useTron(den, buoc, 900)); // nến hiện dần, còn chữ đổi ngay
   const di = (patch) => { keep(patch); veDau(goc); };
   return (
     <section class="board" ref={goc}>
@@ -38,7 +41,7 @@ function Ca1({ guess, play, keep }) {
           : <><b>Lệnh bán {num(dat)} chưa khớp.</b> Hôm nay là 14/4, giá vừa lên tới {num(CAO_NHAT)} rồi đóng cửa ở {num(FPT[den][3])}. Bạn đang lãi {pct(treo, 1)} trên giấy.</>)}
         {buoc === 2 && <><b>{daBan || play.som ? `Bạn lãi ${pct(ket, 1)} sau phí.` : `Lệnh bán ${num(dat)} không khớp lần nào. Bạn vẫn còn giữ cổ phiếu, tính theo giá cuối cùng thì được ${signedPct(ket, 1)}.`}</b> {daBan || play.som ? `Sau đó giá xuống thấp nhất là ${num(THAP_LAI)} vào ngày 10/5, vẫn cao hơn mức mua ${num(MUC_MUA)} của bạn ${num(THAP_LAI - MUC_MUA)} đồng, nên bạn không có dịp mua lại. Giá đọc từ hình có thể lệch tới 100 đồng, nên ngoài đời lệnh mua đó có thể đã khớp.` : `Khoản lãi ${pct(FPT[DEN_DINH][3] / MUC_MUA - 1, 1)} hôm 14/4 đã mất gần một nửa.`}</>}
       </p>
-      <BieuDoNen nen={FPT} ngay={NGAY} den={den} {...TRUC} muc={mucHien(dat)} dau={dau.filter((d) => d.t <= den)} che="chưa mở" label={`Biểu đồ nến FPT tới ${NGAY_HIEN[den]}, mức mua 75.000, mức bán ${num(dat)}`} />
+      <BieuDoNen nen={FPT} ngay={NGAY} den={denVe} {...TRUC} muc={mucHien(dat)} dau={dau.filter((d) => d.t <= denVe)} che="chưa mở" label={`Biểu đồ nến FPT tới ${NGAY_HIEN[den]}, mức mua 75.000, mức bán ${num(dat)}`} />
       <p class="fine">{chuMuc(dat)}</p>
       <div class="actions">
         {buoc === 0 && <button type="button" class="btn led solid" onClick={() => di({ buoc: 1 })}>Mở tiếp tới 14/4</button>}
@@ -79,6 +82,7 @@ function ThuMucBan({ dat, play, keep }) {
 const TEN = { them: 'Mua thêm 50 triệu', giu: 'Giữ nguyên', cat: 'Cắt lỗ' };
 function Ca2({ chon = [], keep }) {
   const goc = useRef(null), [xem, setXem] = useState(chon.length ? chon.length - 1 : 0), i = Math.min(xem, chon.length), c = CA[i], da = chon[i];
+  const p = useTien(chon.length, 900);
   const nay = c.gia[XEM], sau = c.gia[XEM + SAU], lai = da && laiCa(c, da);
   const tong = (a, b, f) => CA.slice(a, b).reduce((s, x, j) => s + laiCa(x, f ? f(x) : chon[a + j]), 0);
   const het = chon.length === CA.length;
@@ -89,7 +93,7 @@ function Ca2({ chon = [], keep }) {
       <div class="board-head"><h3>Phần 2: giá rẻ, hay công ty đã yếu đi?</h3><span>Công ty {i + 1} trên {CA.length}, giá mô phỏng</span></div>
       <p class="lead-in">Bạn ước <Term k="giatrinoitai">intrinsic value</Term> của công ty này là 85.000 đồng (vạch vàng) và đã mua {VON_CA} triệu đồng cổ phiếu ở giá 76.500. Bây giờ giá vừa rơi xuống {num(nay)}. Có hai khả năng: giá chỉ lệch đi một thời gian rồi sẽ quay về, hoặc giá trị thật đã giảm 30% mà bạn chưa biết. {i === 0 && !da && 'Bạn sẽ gặp sáu công ty, lẫn cả hai loại.'}</p>
       <p class={`b15-tin ${c.tin ? '' : 'trong'}`}>{c.tin ? <><b>Bạn đọc thêm tin:</b> {c.tin}</> : 'Lần này bạn chỉ có biểu đồ giá.'}</p>
-      <LineChart height={230} label={da ? `Sau ${SAU} phiên, giá là ${num(sau)}` : `Giá hiện tại là ${num(nay)}`}
+      <LineChart height={230} den={da && p < 1 ? giua(0, SAU, p) : undefined} label={da ? `Sau ${SAU} phiên, giá là ${num(sau)}` : `Giá hiện tại là ${num(nay)}`}
         series={[{ id: 'a', name: 'giá', tone: 'white', points: pts(0, XEM), end: !da }, ...(da ? [{ id: 'b', name: 'sau đó', tone: sau > nay ? 'up' : 'down', points: pts(XEM, XEM + SAU) }] : [])]}
         x={{ min: -XEM, max: SAU, ticks: [-60, -30, 0, 30, 60], fmt: (v) => (v === 0 ? 'hôm nay' : signed(v)), label: 'Phiên' }} y={{ min: 50, max: 102, ticks: [55, 70, 85, 100], fmt: num, tip: (v) => `${num(v, 1)} nghìn` }} refs={[THAT / 1000]} tipX={(v) => <em>Phiên {signed(v)}</em>} />
       {!da ? (
@@ -120,7 +124,7 @@ function Ca2({ chon = [], keep }) {
 
 const DOAN = [{ v: 'nhieu', ten: 'Nhẹ đi nhiều' }, { v: 'it', ten: 'Nhẹ đi chút ít' }, { v: 'khong', ten: 'Không nhẹ hơn' }];
 function Ca3({ doan, keep, unlock, read }) {
-  const [d, setD] = useState(doan);
+  const [d, setD] = useState(doan), p = useTien(doan, 900);
   const hang = (hong) => LUAT.map((l) => { const x = namTram(l.id, hong); return { id: l.id, ten: l.ten, note: `${num(x.lenh, 1)} lệnh`, v: Math.abs(x.ret) * 100, tone: mau(x.ret) }; });
   const a = namTram('khong', true), b = namTram('lai', true), c = namTram('nghi', true), dau = (ds, s) => (v) => `${s}${num(v, 1)}%`;
   return (
@@ -132,8 +136,8 @@ function Ca3({ doan, keep, unlock, read }) {
         <div class="verdict b14-loi">
           <p><b>Không nhẹ hơn: lỗ trung bình là {pct(-b.ret, 1)}, còn nặng hơn trước. {doan === 'khong' ? 'Bạn đoán trúng.' : `Bạn đoán là ${DOAN.find((x) => x.v === doan).ten.toLowerCase()}.`}</b> Sau khi cắt lỗ, thuật toán lại so giá với con số 85.000 cũ, thấy vẫn rẻ nên mua lại, rồi lại phải cắt lỗ. Một lần lỗ to biến thành trung bình {num(b.lo, 1)} lần lỗ nhỏ.</p>
           <div class="two">
-            <figure><figcaption>Khi công ty yếu đi giữa chừng</figcaption><Bars label="Lỗ trung bình khi công ty yếu đi" rows={hang(true)} fmt={dau(0, '−')} max={20} /></figure>
-            <figure><figcaption>Khi công ty vẫn ổn</figcaption><Bars label="Lãi trung bình khi công ty vẫn ổn" rows={hang(false)} fmt={dau(0, '+')} max={20} /></figure>
+            <figure><figcaption>Khi công ty yếu đi giữa chừng</figcaption><Bars label="Lỗ trung bình khi công ty yếu đi" tien={p} rows={hang(true)} fmt={dau(0, '−')} max={20} /></figure>
+            <figure><figcaption>Khi công ty vẫn ổn</figcaption><Bars label="Lãi trung bình khi công ty vẫn ổn" tien={p} rows={hang(false)} fmt={dau(0, '+')} max={20} /></figure>
           </div>
           <p>Nếu chỉ cắt lỗ một lần rồi nghỉ hẳn thì mức lỗ còn {pct(-c.ret, 1)}, mà khi công ty vẫn ổn thì cũng chẳng thiệt bao nhiêu. Nghỉ ở đây nghĩa là thuật toán dừng lại và chờ bạn ước lại intrinsic value.</p>
           <div class="actions"><button type="button" class="btn led solid" onClick={read}>Xem giải thích</button></div>
@@ -174,6 +178,7 @@ export default function Bai15() {
         say: (g) => `bán ở ${g}.000 đồng`,
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

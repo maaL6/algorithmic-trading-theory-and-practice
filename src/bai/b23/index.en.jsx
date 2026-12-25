@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { num, pct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { BANG1, BANG2, BAT, CO, DAI, DAT, DOI, GIO, HIEM_1000, HIEM_10000, LECH, NGUONG, NHIP, OAN, SO_BANG, SO_DAI, bang, daiDong, giaBang, gioCua, hiem, phanLen, quet, trongDai } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b23.css';
 
@@ -13,7 +15,7 @@ const gio = (t) => { const s = Math.floor(t); return `${10 + Math.floor(s / 3600
 const TEN_CO = CO.map((c) => ({ v: c, ten: num(c) }));
 
 // Each row is P seconds long and rows stack downward, so evenly spaced orders form a vertical column.
-function HinhGap({ lenh, P, tu = 0, dai, hien, label, cao = 280 }) {
+function HinhGap({ lenh, P, tu = 0, den = Infinity, dai, hien, label, cao = 280 }) {
   const [ref, w] = useWidth();
   const W = Math.max(w, 240), l = 8, r = 8, t = 6, b = 34, iw = W - l - r, ih = cao - t - b, vong = GIO / P;
   const x = (s) => l + (s / P) * iw, y = (k) => t + ((k + 0.5) / vong) * ih;
@@ -24,7 +26,7 @@ function HinhGap({ lenh, P, tu = 0, dai, hien, label, cao = 280 }) {
         <svg width={W} height={cao} role="img" aria-label={label}>
           <rect class="b23-khung" x={l} y={t} width={iw} height={ih} />
           {vien.map(([a, c]) => <rect key={a} class="b23-dai" x={x(a)} y={t} width={x(c) - x(a)} height={ih} />)}
-          {lenh.map((d, i) => <circle key={i} class={`dot ${hien && d.len ? 'tc' : hien ? 'b23-mo' : ''}`} cx={x(d.t % P)} cy={y(Math.floor((d.t - tu) / P))} r="3.6" />)}
+          {lenh.map((d, i) => d.t - tu <= den && <circle key={i} class={`dot ${hien && d.len ? 'tc' : hien ? 'b23-mo' : ''}`} cx={x(d.t % P)} cy={y(Math.floor((d.t - tu) / P))} r="3.6" />)}
           {[0, P / 2, P].map((s, i) => <text key={s} class="tick" x={x(s)} y={cao - 14} text-anchor={['start', 'middle', 'end'][i]}>{num(s, Number.isInteger(s) ? 0 : 1)}{i === 2 ? ' seconds' : ''}</text>)}
         </svg>
       )}
@@ -101,6 +103,7 @@ function Bang2({ play, keep }) {
     const cung = het.filter((x) => x.kl === q.co), sau = cung.filter((x) => x.t >= GIO);
     return { n: ds.length, q, hiem: hiem(ds, q), truoc: cung.filter((x) => x.t < GIO), sau, demSau: sau.filter((x) => trongDai(x.t, q.nhip, q.tu)).length, choSau: (sau.length * DAI) / q.nhip };
   }, []);
+  const p = useTien(chon, 900); // chốt xong thì giờ kế tiếp hiện dần từng hàng
   const quyet = (k) => { keep({ b2: k }); setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
   return (
     <>
@@ -118,7 +121,7 @@ function Bang2({ play, keep }) {
           </figure>
           <figure>
             <figcaption>{chon ? 'The next hour, same order size, same yellow band.' : 'The next hour: hasn’t happened yet.'}</figcaption>
-            <HinhGap cao={230} lenh={chon ? v.sau : []} tu={GIO} P={v.q.nhip} dai={v.q.tu} label={chon ? `The next hour: the yellow band holds only ${v.demSau} orders.` : 'No data yet.'} />
+            <HinhGap cao={230} lenh={chon ? v.sau : []} den={p === 1 ? undefined : p * GIO} tu={GIO} P={v.q.nhip} dai={v.q.tu} label={chon ? `The next hour: the yellow band holds only ${v.demSau} orders.` : 'No data yet.'} />
           </figure>
         </div>
         {!chon && (
@@ -232,6 +235,7 @@ export default function Lesson23() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <DieuTra {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} An algorithm that slices an order on a fixed schedule leaves a straight column of dots. Nobody trading by hand is that regular.</p>

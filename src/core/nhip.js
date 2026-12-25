@@ -62,3 +62,10 @@ export function useCanh(dai, tu) {
     doan: (a, b) => { cho.current = false; if (giam) return setT(b); setT(a); setDen(b); setChay(true); }, // chạy riêng một bước rồi dừng
   };
 }
+
+// Đang ở bước nào của cảnh: [số thứ tự bước, số giây đã trôi trong bước]. Đúng ranh giới thì vẫn thuộc bước trước, để dừng ở đó đọc được.
+export function buocCua(giay, t) {
+  let i = 0, dau = 0;
+  while (i < giay.length - 1 && t > dau + giay[i]) dau += giay[i++];
+  return [i, t - dau];
+}

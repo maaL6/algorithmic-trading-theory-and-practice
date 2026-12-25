@@ -6,6 +6,7 @@ import { useBan } from '../../ban/ban.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { num, pct } from '../../core/format.js';
 import { BA_DUONG, canLai, cham, DAI, hut, LECH, NAM, ngayMai, NGUONG, OAN_KHAC, SACH_MDD, soNam, sut, sutTien } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b44.css';
 
@@ -210,6 +211,7 @@ export default function Bai44() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}: (115.000 − 90.000) ÷ 115.000 = 21,74% (<Page n="170" />). Phải so với đỉnh, vì lúc giá lên tới đó thì 115 triệu đã là tiền của bạn.</p>

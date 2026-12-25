@@ -6,7 +6,9 @@ import { Bars } from '../../ui/hinh.jsx';
 import { OMa } from '../../py/o-ma.jsx';
 import { chayPython } from '../../py/may.js';
 import { num, pct } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { CA_E, DO, KIEM, LOI_GIAI, MA, MAU, TIEN, docDo, hoanDoi, voiE } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b22.css';
 
@@ -14,12 +16,12 @@ const TEN_CA = { 15: '15, hôm qua', 40: '40, sáng nay', 60: '60', '-3': '−3,
 const trieu = (w) => `${num((w * TIEN) / 1e6)} triệu đồng`;
 const DOAN = { khong: 'tỷ trọng của A gần như không đổi', it: 'tỷ trọng của A tăng vài điểm', vot: 'tỷ trọng của A tăng lên quá nửa', giam: 'tỷ trọng của A giảm' };
 
-function PhanTien({ ten, w, e }) {
+function PhanTien({ ten, w, e, tien }) {
   const pe = voiE(e);
   return (
     <figure>
       <figcaption>{ten}</figcaption>
-      <Bars label={ten} max={0.65} fmt={(v) => pct(v, 1)} rows={MA.map((m) => ({ id: m, ten: `Mã ${m}`, note: pe[m] < 0 ? 'đang lỗ' : `P/E ${num(pe[m])}`, v: w[m] }))} />
+      <Bars label={ten} tien={tien} max={0.65} fmt={(v) => pct(v, 1)} rows={MA.map((m) => ({ id: m, ten: `Mã ${m}`, note: pe[m] < 0 ? 'đang lỗ' : `P/E ${num(pe[m])}`, v: w[m] }))} />
     </figure>
   );
 }
@@ -33,7 +35,7 @@ function ChuyenGi({ e, w }) {
 function SuaHam({ guess, play, keep, unlock, unlocked, read }) {
   const e = play?.e ?? null, cua = play?.cua, dat = play?.dat;
   const [dangDo, setDangDo] = useState(false);
-  const kq = useRef(null), ma = useRef(play?.ma ?? MAU);
+  const kq = useRef(null), ma = useRef(play?.ma ?? MAU), tienCu = useTien(e === null, 900), tienBan = useTien(!cua, 900);
   const cu = hoanDoi(voiE(e ?? 15));
   const cuaBan = cua && Object.fromEntries(MA.map((m, i) => [m, cua[CA_E.indexOf(e)][i]]));
 
@@ -64,8 +66,8 @@ function SuaHam({ guess, play, keep, unlock, unlocked, read }) {
           <>
             <div class="controls"><Segments label="P/E của E" value={e} onChange={(v) => keep({ e: v })} options={CA_E.map((v) => ({ v, ten: TEN_CA[v] }))} /></div>
             <div class="two">
-              <PhanTien ten="Hàm cũ" w={cu} e={e} />
-              {cuaBan ? <PhanTien ten="Hàm bạn vừa viết" w={cuaBan} e={e} />
+              <PhanTien ten="Hàm cũ" w={cu} e={e} tien={tienCu} />
+              {cuaBan ? <PhanTien ten="Hàm bạn vừa viết" w={cuaBan} e={e} tien={tienBan} />
                 : <figure><figcaption>Hàm của bạn</figcaption><p class="hint">Chỗ này còn trống. Bạn sửa hàm ở ô code bên dưới, khi nó đạt hết các test thì kết quả sẽ hiện ở đây.</p></figure>}
             </div>
             <p class="verdict" aria-live="polite"><ChuyenGi e={e} w={cu} /></p>
@@ -141,6 +143,7 @@ export default function Bai22() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <SuaHam {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} Trong bảng của sách, A được 15/50 còn E được 5/50 (<Page n="67" />), tức là mã rẻ nhất lấy P/E của mã đắt nhất làm điểm. Hàm cũ làm đúng như vậy, nên khi P/E của E tăng, A bị kéo theo.</p>

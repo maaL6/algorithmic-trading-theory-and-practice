@@ -7,7 +7,9 @@ import { XepThe } from '../../ui/hinh.jsx';
 import { GhiBan, useBan, veThiTruong } from '../../ban/ban.jsx';
 import { useApp } from '../../core/app.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { boGiau, daSoLai, GIAO, HE, KIEU, KIEUS, lai, loat, LUAT, mayChon, MAY_LON, N, NAM, namLa, PHI, phanVi, SO_TT, seedGiua, soBo, THUOC, tranDau } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND, { THE } from './noi-dung.js';
 import './b12.css';
 
@@ -22,10 +24,11 @@ const trieu = (r) => `${num(100 * (1 + r))} million`;
 const mau = (r) => (r > 0 ? 'up' : 'down');
 
 // Position by day: bars up are long, bars down are short.
-function DaiLenh({ pos, chon, nhan }) {
+const hienToi = (p) => (p === 1 ? undefined : { clipPath: `inset(0 ${100 * (1 - p)}% 0 0)` }); // reveal from left to right
+function DaiLenh({ pos, chon, nhan, p = 1 }) {
   const w = 300 / pos.length;
   return (
-    <svg class="b12-dai" viewBox="0 0 300 20" preserveAspectRatio="none" role="img" aria-label={nhan}>
+    <svg class="b12-dai" style={hienToi(p)} viewBox="0 0 300 20" preserveAspectRatio="none" role="img" aria-label={nhan}>
       {Array.from(pos, (p, i) => (p ? <rect key={i} class={p > 0 ? 'mua' : 'ban'} x={i * w} width={w} y={p > 0 ? 10 - 10 * p : 10} height={10 * Math.abs(p)} /> : null))}
       <line x1="0" x2="300" y1="10" y2="10" />
       {chon !== undefined && <rect class="chon" x={chon * w - 0.6} width="1.2" y="0" height="20" />}
@@ -43,8 +46,8 @@ const GiaNho = ({ gia, toi = gia.length, moc = [], nhan, bien: [lo, hi] }) => {
     </div>
   );
 };
-const VonNho = ({ equity, nhan, bien: [lo, hi] }) => {
-  return <div class="b12-von"><Spark values={equity} lo={lo} hi={hi} tone={mau(equity[equity.length - 1] - 1)} label={nhan} /></div>;
+const VonNho = ({ equity, nhan, bien: [lo, hi], p = 1 }) => {
+  return <div class="b12-von" style={hienToi(p)}><Spark values={equity} lo={lo} hi={hi} tone={mau(equity[equity.length - 1] - 1)} label={nhan} /></div>;
 };
 
 // The button sits below three charts, so on a phone we scroll back to the top of the board to show the result.
@@ -85,6 +88,7 @@ function SanDau({ play, keep, dauTien, vao, thuGon, dau }) {
   const du = KIEUS.filter((k) => doan[k]).length;
   const dung = KIEUS.filter((k) => (doan[k] === 'lai') === daSoLai(luat, k)).length;
   const tiep = LUAT.find((l) => l !== luat && !play.da.includes(l));
+  const tienDo = useTien(`${play.da.length}/${dem}`, 900);
   const tran = KIEUS.map((k) => tranDau(dem ? ((seedGiua(k) + dem * 7) % SO_TT) + 1 : seedGiua(k), k));
   const bienGia = thang(tran.map((t) => t.gia)), bienVon = thang(tran.map((t) => t.kq[luat].equity));
   const doi = (l) => { keep({ luat: l }); setDem(0); };
@@ -105,8 +109,8 @@ function SanDau({ play, keep, dauTien, vao, thuGon, dau }) {
               <GiaNho gia={tt.gia} bien={bienGia} nhan={`One simulated year of a ${KIEU[k].ten.toLowerCase()} market, from ${num(tt.gia[0])} to ${num(tt.gia[NAM - 1])} points`} />
               {xong ? (
                 <>
-                  <DaiLenh pos={kq.pos} nhan={`Daily position of the ${TEN[luat].toLowerCase()} rule`} />
-                  <VonNho equity={kq.equity} bien={bienVon} nhan={`100 million became ${trieu(kq.ret)}`} />
+                  <DaiLenh p={tienDo} pos={kq.pos} nhan={`Daily position of the ${TEN[luat].toLowerCase()} rule`} />
+                  <VonNho p={tienDo} equity={kq.equity} bien={bienVon} nhan={`100 million became ${trieu(kq.ret)}`} />
                   <p>In this chart, 100 million became <b class={mau(kq.ret)}>{trieu(kq.ret)}</b>.</p>
                   <p>Across {SO_TT} markets: <b class={mau(n - SO_TT / 2)}>{num(n)} made money, {num(SO_TT - n)} lost</b>. <span class="b12-cham">{trung ? '✓ You got it.' : `✕ You guessed most would ${doan[k] === 'lai' ? 'win' : 'lose'}.`}</span></p>
                 </>
@@ -171,7 +175,7 @@ const CHON = [...LUAT, 'ngoai'];
 const NGAN = { 'quan-tinh': 'Momentum', 'hoi-quy': 'Mean reversion', luoi: 'Grid', ngoai: 'Stay out' };
 function GiauTen({ play, keep, dau }) {
   const bo = play.bo ?? 0, giao = play.giao ?? {}, chay = play.chay;
-  const ds = useMemo(() => boGiau(soBo(bo)), [bo]);
+  const ds = useMemo(() => boGiau(soBo(bo)), [bo]), tienDo = useTien(chay, 900);
   const bien = thang(ds.map((t) => (chay ? t.gia : t.gia.slice(0, HE))));
   const du = Object.keys(giao).length, kq = ds.map((t, i) => (giao[i] === 'ngoai' ? 0 : t.kq[giao[i]] ?? 0)), tong = kq.reduce((a, b) => a + b, 0);
   const may = mayChon();
@@ -185,7 +189,7 @@ function GiauTen({ play, keep, dau }) {
           return (
             <figure key={`${bo}-${i}`}>
               <figcaption><b>Market {i + 1}{chay && ':'}</b> {chay && <>{KIEU[t.doan[0].kieu].ten.toLowerCase()}{d ? <> at first, then <b>{KIEU[d.kieu].ten.toLowerCase()}</b> from day {d.tu}</> : ' from start to finish'}.</>}</figcaption>
-              <GiaNho gia={t.gia} bien={bien} toi={chay ? NAM : HE} moc={chay && d ? [HE, d.tu] : [HE]} nhan={chay ? 'Price over the whole year' : `Price over the first ${HE} days, the rest is hidden`} />
+              <GiaNho gia={t.gia} bien={bien} toi={chay ? Math.round(giua(HE, NAM, tienDo)) : HE} moc={chay && d ? [HE, d.tu] : [HE]} nhan={chay ? 'Price over the whole year' : `Price over the first ${HE} days, the rest is hidden`} />
               {chay ? (
                 <>
                   <p>{giao[i] === 'ngoai' ? 'You stayed out' : `You picked ${ten(giao[i])}`}: <b class={kq[i] ? mau(kq[i]) : 'tc'}>{signed(kq[i] * 100)} million</b>.</p>
@@ -315,6 +319,7 @@ export default function Bai12() {
         say: (g) => (g === 'chia' ? 'an even split across all three rules' : `everything on ${ten(g)}`),
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

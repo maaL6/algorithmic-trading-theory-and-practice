@@ -3,7 +3,9 @@ import { LessonShell } from '../../ui/lesson-shell.jsx';
 import { HienNay, Page, Stat, TableView, Term } from '../../ui/bits.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { DOI, HAN, haiNam, HET, KIEU, tinh, TOT, VIEC } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b04.css';
 
@@ -35,7 +37,7 @@ const namHai = (r, h) => (r.coKho && r.coSo
     : r.coSo ? `Your order log shows where it loses, but you have no past data to backtest a new version on. You have to build the database first, ${h.sua} weeks in all.`
       : `You have no order log to show where it loses and no past data to backtest a new version on. You have to build both first, ${h.sua} weeks in all.`);
 
-function KetQua({ thuTu, kieu }) {
+function KetQua({ thuTu, kieu, p }) {
   const r = tinh(thuTu, kieu), h = haiNam(r, kieu), rt = tinh(TOT[kieu], kieu), ht = haiNam(rt, kieu);
   const bang = Math.abs(ht.tien - h.tien) < 0.05;
   return (
@@ -48,7 +50,7 @@ function KetQua({ thuTu, kieu }) {
       </div>
       <figure class="solo">
         <figcaption>Cumulative result over two years, in million VND. Simulated.</figcaption>
-        <LineChart height={250} label={`Cumulative result over two years. Your way: ${trieu(h.tien)} VND. Algorithm first, nothing left out: ${trieu(ht.tien)} VND.`}
+        <LineChart height={250} den={p === 1 ? undefined : p * HET} label={`Cumulative result over two years. Your way: ${trieu(h.tien)} VND. Algorithm first, nothing left out: ${trieu(ht.tien)} VND.`}
           series={[{ id: 'ban', name: 'Your way', tone: 'white', points: h.duong }, ...(bang ? [] : [{ id: 'tot', name: 'Algorithm first', tone: 'dash', points: ht.duong }])]}
           tipX={(v) => <em>Week {num(v)}</em>} marks={[{ x: DOI, label: 'market changes' }]} refs={[0]}
           x={{ min: 0, max: HET, ticks: [0, 26, 52, 78, 104], fmt: (v) => num(v), label: 'Week' }}
@@ -66,7 +68,7 @@ function KetQua({ thuTu, kieu }) {
 function Xuong({ guess, play, keep, unlock, unlocked, read }) {
   const xong = play?.xong ?? [], n = xong.length;
   const dang = play?.dang ?? (n === 0 ? PHIEU[guess] : null);
-  const dauVan = useRef(null), ketQua = useRef(null);
+  const dauVan = useRef(null), ketQua = useRef(null), p = useTien(n, 900);
   const toi = (ref) => setTimeout(() => { ref.current?.focus({ preventScroll: true }); ref.current?.scrollIntoView({ block: 'start' }); }, 0);
   const choi = dang !== null, i = choi ? n : n - 1, kieu = kieuVan(i), thuTu = choi ? dang : xong[i];
   const r = tinh(thuTu, kieu), K = KIEU[kieu];
@@ -112,7 +114,7 @@ function Xuong({ guess, play, keep, unlock, unlocked, read }) {
         )}
         {!choi && (
           <section ref={ketQua} tabIndex={-1} aria-label="Two years later">
-            <KetQua thuTu={thuTu} kieu={kieu} />
+            <KetQua thuTu={thuTu} kieu={kieu} p={p} />
             {n > 1 && <TableView title={`Your ${n} rounds so far`} head={['Round', 'Algorithm', 'Live after week', 'After two years, VND']} rows={xong.map((x, j) => { const q = tinh(x, kieuVan(j)); return [num(j + 1), KIEU[kieuVan(j)].ten, num(q.tong), trieu(haiNam(q, kieuVan(j)).tien)]; })} />}
             <div class="actions" style={{ marginTop: '16px' }}>
               {n >= 2 && <button type="button" class="btn led solid" onClick={read}>See why</button>}
@@ -154,6 +156,7 @@ export default function Bai04() {
         say: (g) => ({ api: 'the API first', kho: 'the database first', tt: 'the algorithm first', deu: 'all five side by side' })[g],
       }}
       sim={(p) => <Xuong {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{DAU[g]} The book puts the algorithm first because it decides what all the other components look like (<Page n="11" />). Both ideas need a database, but one fills it with every trade in a single contract and the other with years of financial statements.</p>

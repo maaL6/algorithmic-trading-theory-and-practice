@@ -83,3 +83,10 @@ test('b11: vài câu người học hay viết', () => {
 test('b11: ván chơi do bài ghi ra thì đọc lại được', () => {
   assert.ok(ND.kiemVan({ n: 8, nam: [{ n: 24, s: 1 }], mo: true, hieu: true, doc: true, phieu: { vao: 'x' } })); assert.ok(!ND.kiemVan({ phieu: { la: 'x' } }));
 });
+test('b11: cảnh giải thích: lịch đủ 48 tuần, số lọt sàng khớp tỷ lệ của mô phỏng', async () => {
+  const { CACH, GIAY, khung, LICH, SANG } = await import('./canh.js');
+  CACH.forEach((n, h) => { assert.equal(LICH[h].length, 48); assert.equal(LICH[h].filter((w) => w.thu).length, n * 2); assert.equal(LICH[h].at(-1).y, n - 1); });
+  assert.deepEqual(SANG.map((s) => [s.tot, s.may, s.dat]), [[1, 10, 11], [20, 9, 29]]);
+  for (const s of SANG) { gan(s.tot / s.dat, hangThat(s.n), 0.005); assert.equal(new Set(s.thu).size, s.dat); assert.equal(s.loai.filter((x) => x !== 'truot').length, s.dat); }
+  assert.equal(khung(GIAY[0]).tuan, 48); assert.ok(khung(GIAY[0] + GIAY[1]).lo);
+});

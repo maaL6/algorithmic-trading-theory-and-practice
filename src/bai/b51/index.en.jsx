@@ -5,7 +5,9 @@ import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { GhiBan, TRUONG, useBan } from '../../ban/ban.jsx';
 import { num, signed } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { chay, CHAY_LIEU, congDon, DOAN, DUNG_OAN, KET, lenhBan, LOI_THE, MAU, motNam, N, NGUONG, nhieuNam, PHI, SEED, SO_NAM, SU, sut, tong } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b51.css';
 
@@ -46,7 +48,7 @@ function MotNam({ guess, play, keep, unlock, unlocked, read }) {
   const chon = play?.chon ?? [guess], k = chon.length, xong = k === SU.length, s = SU[k];
   const hop = useRef(null), ket = useRef(null);
   const l = useMemo(() => chay(X, chon), [chon.join()]);
-  const cum = congDon(l), t = l.length, tien = cum[t];
+  const cum = congDon(l), t = l.length, tien = cum[t], di = useTien(k, 900); // the line runs on from the last event to the next one
   // Stopping at the threshold leaves the algorithm with 200 trades. During the year we compare with the algorithm left alone, at the end with a desk that followed the procedure.
   const mayChay = xong && chon[6] === 'tat' ? SU[6].tai : t, moc = xong ? QUY_TRINH : DE_YEN, tenMoc = xong ? 'Following the procedure' : 'The algorithm left alone';
   const ban = lenhBan(chon), tay = chon.filter((c, i) => SU[i].loai !== 'hong' && (c === 'tat' || c === 'dao')).length;
@@ -82,7 +84,7 @@ function MotNam({ guess, play, keep, unlock, unlocked, read }) {
         </div>
         <figure class="solo">
           <figcaption>Running total of profit and loss, in million VND. <i class="key" />your desk, <i class="key dash" />{tenMoc.toLowerCase()}. The yellow line is break-even.</figcaption>
-          <LineChart height={220} label={`After ${t} trades, your desk: ${doi(tien)}, ${tenMoc.toLowerCase()}: ${doi(moc[t])}.`}
+          <LineChart den={di === 1 ? undefined : giua(SU[k - 1].tai, t, di)} height={220} label={`After ${t} trades, your desk: ${doi(tien)}, ${tenMoc.toLowerCase()}: ${doi(moc[t])}.`}
             series={[{ id: 'b', name: 'your desk', tone: 'white', points: cum.map((v, i) => [i, v]) }, { id: 'q', name: tenMoc.toLowerCase(), tone: 'dash', points: moc.slice(0, t + 1).map((v, i) => [i, v]) }]}
             marks={xong ? [{ x: 200, label: 'threshold hit' }] : []} tipX={(v) => <em>After {num(v)} trades</em>}
             x={{ min: 0, max: N, ticks: [0, 50, 100, 150, 200, 250], fmt: (v) => num(v), label: 'Trades' }}
@@ -164,6 +166,7 @@ export default function Lesson51() {
         say: (g) => ({ tat: 'stop the algorithm', dao: 'stop it and trade the other way', ghi: 'let it run and write the doubt down', nho: 'let it run and trade small in another account' })[g],
       }}
       sim={(p) => <MotNam {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{

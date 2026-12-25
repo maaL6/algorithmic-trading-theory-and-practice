@@ -46,3 +46,10 @@ test('b46: phép tính trong câu vận dụng và hạn mức gửi lệnh', ()
   assert.ok(Math.abs(rong({ A: 15, B: -36 })) > 20 && Math.abs(rong({ A: 16, B: -35 })) < 20);
   assert.ok(50_000 / 50 / 60 < 17 && 50_000 / 50 / 60 > 16);
 });
+
+test('b46: cảnh cộng vị thế đúng và dùng chung số bỏ lỡ với phần thử', async () => {
+  const C = await import('./canh.js');
+  assert.equal(C.noi(SACH).at(-1)[1], -10); assert.equal(C.noi(C.CUNG).at(-1)[1], 120); assert.equal(C.VON, 80); assert.equal(C.K, nhoNhat('khac'));
+  for (const k of C.NHOM) assert.equal(C.nam(k).lo, taiMuc(k, 70).lo);
+  assert.deepEqual(C.khung(C.GIAY.reduce((a, b) => a + b)).den, [79, 79]);
+});

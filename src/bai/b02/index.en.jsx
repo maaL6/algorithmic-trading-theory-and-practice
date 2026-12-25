@@ -4,8 +4,10 @@ import { Term, Page, TableView } from '../../ui/bits.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { FAIR, LOADED, rollSeries, errorRate } from '../../sim/dice.js';
 import { rng } from '../../core/rng.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import { num, signed, pct } from '../../core/format.js';
+import { useTron } from '../../core/nhip.js';
 
 const MAX = 10_000;
 const STEPS = [1, 10, 100, 1000];
@@ -57,6 +59,8 @@ function DiceGame({ play, keep, unlock, unlocked, read }) {
     { id: 1, name: 'Die 1', tone: 'white', points: line(1) },
     { id: 2, name: 'Die 2', tone: 'dash', points: line(2) },
   ];
+  // Vừa bấm tung thì hai đường chạy tiếp từ chỗ cũ tới số lần mới, đi đều trên trục log.
+  const denN = Math.exp(useTron(Math.log(Math.max(1, n)), `${round}/${n}`, 900));
   const right = call === game.loaded;
   const wrongPer1000 = n ? Math.round(errorRate(n) * 1000) : 0;
 
@@ -100,7 +104,7 @@ function DiceGame({ play, keep, unlock, unlocked, read }) {
         <figure class="solo">
         <figcaption>Average of all rolls so far. The yellow line is the <Term k="thamchieu">reference</Term>, here the 3.5 of a fair die.</figcaption>
         <LineChart height={250} label={n ? `Average after ${num(n)} rolls. Die 1: ${num(game[1].means[n - 1], 2)}, die 2: ${num(game[2].means[n - 1], 2)}.` : 'Empty chart, no rolls yet.'}
-          series={series} tipX={(v) => <em>After {num(v)} {v === 1 ? 'roll' : 'rolls'}</em>}
+          series={series} den={denN < n - 0.5 ? denN : undefined} tipX={(v) => <em>After {num(v)} {v === 1 ? 'roll' : 'rolls'}</em>}
           x={{ min: 1, max: MAX, log: true, ticks: [1, 10, 100, 1000, 10000], fmt: (v) => num(v), label: 'Number of rolls (each tick is 10×)' }}
           y={{ min: 2, max: 5, ticks: [2, 3, 4, 5], fmt: (v) => num(v), tip: (v) => num(v, 2) }}
           refs={[3.5]} />
@@ -181,6 +185,7 @@ export default function Lesson02() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <DiceGame {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

@@ -7,6 +7,8 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { useWidth } from '../../core/app.jsx';
 import { money, num, pct, signedPct } from '../../core/format.js';
 import { BO, HIEM, KIN, MA_THAT, NHIEU_VAN, O, SAU, SO_BO, TAU, TIEN, TOI_THIEU, TONG, TRO_LY, TRONG, boKhoe, cot, duongVon, lechNam, moiBo, tuongQuan, xepHang, xepLoai } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { giua, useTien, useTron } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b31.css';
 
@@ -17,11 +19,13 @@ const bo = (n) => `${num(n)} ${n === 1 ? 'set' : 'sets'}`;
 const DOAN = { giu: 'close to in-sample', nua: 'about half of in-sample', khong: 'around 0%', lo: 'a heavy loss' };
 
 // One box per parameter set tried, stacked by return.
-function DongGach({ van, n, nhat }) {
+function DongGach({ van, n }) {
   const [ref, w] = useWidth();
-  const lai = moiBo(van).slice(0, n).map((x) => x.trong), c = cot(lai);
+  const daVe = Math.round(useTron(n, `${van}/${n}`, 900)); // vừa bấm thử thêm thì các ô xếp dần lên
+  const ds = moiBo(van).slice(0, daVe), nhat = ds.length ? ds.reduce((b, x) => (x.trong > b.trong ? x : b)) : null;
+  const lai = ds.map((x) => x.trong), c = cot(lai);
   const lo = -16, hi = 16, cao = 190, day = cao - 24, W = Math.max(w, 260), bw = W / (hi - lo);
-  const dinh = Math.max(12, ...c.values()), ky = (k) => (n * O * Math.exp(-((k * O) ** 2) / (2 * lechNam(TRONG) ** 2))) / (lechNam(TRONG) * Math.sqrt(2 * Math.PI));
+  const dinh = Math.max(12, ...c.values()), ky = (k) => (daVe * O * Math.exp(-((k * O) ** 2) / (2 * lechNam(TRONG) ** 2))) / (lechNam(TRONG) * Math.sqrt(2 * Math.PI));
   const u = Math.min(9, (day - 44) / dinh), x = (v) => (v / O - lo) * bw, o = nhat ? Math.floor(nhat.trong / O + 1e-9) : 0;
   const treo = day - Math.max(0, ...[...c].filter(([k]) => Math.abs(k - o) < 7).map(([, so]) => so)) * u - 22; // keep the label above every column near it
   const chuong = Array.from({ length: 65 }, (_, i) => lo + i / 2).map((k, i) => `${i ? 'L' : 'M'}${((k - lo) * bw).toFixed(1)} ${(day - ky(k) * u).toFixed(1)}`).join('');
@@ -33,7 +37,7 @@ function DongGach({ van, n, nhat }) {
           {[...c].map(([k, so]) => (u >= 4
             ? Array.from({ length: so }, (_, i) => <rect key={`${k}-${i}`} class={k < 0 ? 'down' : 'up'} x={(k - lo) * bw + 1} width={Math.max(1, bw - 2)} y={day - (i + 1) * u + 1} height={u - 1} />)
             : <rect key={k} class={k < 0 ? 'down' : 'up'} x={(k - lo) * bw + 1} width={Math.max(1, bw - 2)} y={day - so * u} height={so * u} />))}
-          {n >= TOI_THIEU && <path class="line dash" d={chuong} />}
+          {daVe >= TOI_THIEU && <path class="line dash" d={chuong} />}
           {nhat && <g><line class="b31-chi" x1={(o - lo + 0.5) * bw} x2={(o - lo + 0.5) * bw} y1={day - c.get(o) * u - 3} y2={treo + 4} />
             <text class="mark-label" x={(o - lo + 0.5) * bw + (o > 8 ? 6 : 0)} y={treo} text-anchor={o > 8 ? 'end' : 'middle'}>best set</text></g>}
         </svg>
@@ -42,13 +46,13 @@ function DongGach({ van, n, nhat }) {
   );
 }
 
-function DuongVon({ van, bo: b0, den, cao = 220 }) {
+function DuongVon({ van, bo: b0, den, toi, cao = 220 }) {
   const diem = useMemo(() => duongVon(van, b0.j, den), [van, b0.j, den]);
   const v = diem.map((d) => d[1]), buoc = 20, a = Math.floor((Math.min(...v) - 4) / buoc) * buoc, b = Math.ceil((Math.max(...v) + 4) / buoc) * buoc;
   const moc = den > TRONG + KIN ? [{ x: TRONG, label: '' }, { x: TRONG + KIN, label: 'the next year' }] : den > TRONG ? [{ x: TRONG, label: 'in-sample ends' }] : [];
   return (
     <LineChart height={cao} label={`Capital of the set “${tenBo(b0.j)}”: 100 becomes ${num(v[TRONG])} after ${TRONG} in-sample sessions${den > TRONG ? `, ${num(v[TRONG + KIN])} at the end of the out-of-sample data` : ''}${den > TRONG + KIN ? `, ${num(v[den])} after one more year` : ''}.`}
-      series={[{ id: 'v', name: 'capital', tone: 'white', points: diem }]} marks={moc} tipX={(x) => <em>Session {num(x)}</em>}
+      series={[{ id: 'v', name: 'capital', tone: 'white', points: diem }]} den={toi} marks={moc} tipX={(x) => <em>Session {num(x)}</em>}
       x={{ min: 0, max: den, ticks: [0, TRONG, ...(den > TRONG ? [TRONG + KIN] : []), ...(den > TRONG + KIN ? [den] : [])], fmt: (x) => num(x), label: 'Session' }}
       y={{ min: a, max: b, ticks: Array.from({ length: Math.round((b - a) / buoc) + 1 }, (_, i) => a + i * buoc).filter((_, i, d) => d.length < 7 || i % 2 === 0), fmt: (y) => num(y), tip: (y) => num(y, 1) }} refs={[100]} />
   );
@@ -80,6 +84,8 @@ function ThuThuatToan({ guess, play, keep, unlock, read }) {
   const dau = useRef(null);
   const hang = useMemo(() => xepHang(van, n), [van, n]), nhat = hang[0];
   const khoe = useMemo(() => (buoc === 2 ? boKhoe(van, n) : null), [van, n, buoc]);
+  // Mở thêm một đoạn giá thì đường vốn chạy dần qua đoạn đó.
+  const pMo = useTien(`${van}/${buoc}/${quyet}`, 900), toi = (a, b) => (pMo === 1 ? undefined : giua(a, b, pMo));
   const dat = (patch) => keep({ ...MOI, ...play, ...patch });
   // Each stage replaces the one before it, so go back to the top to show the new result.
   const sang = (patch) => { dat(patch); setTimeout(() => { dau.current?.focus({ preventScroll: true }); dau.current?.scrollIntoView({ block: 'start' }); }, 0); };
@@ -107,7 +113,7 @@ function ThuThuatToan({ guess, play, keep, unlock, read }) {
             </div>
             <figure class="solo">
               <figcaption>Each box is one parameter set, stacked by its yearly return over the first {TRONG} sessions. The yellow line is break-even.{n >= TOI_THIEU && ' The dashed curve is the shape you’d get from pure luck.'}</figcaption>
-              <DongGach van={van} n={n} nhat={nhat} />
+              <DongGach van={van} n={n} />
             </figure>
             <div class="controls">
               <div class="btn-row" role="group" aria-label="Try more parameter sets">
@@ -126,7 +132,7 @@ function ThuThuatToan({ guess, play, keep, unlock, read }) {
               <Stat label={`${KIN} sessions out-of-sample`} value={p0(nhat.kin)} tone={mau(nhat.kin)} note="per year" />
               <Stat label="Your guess" value={DOAN[guess]} />
             </div>
-            <figure class="solo"><figcaption>Capital starts at 100 (yellow line). Everything to the right of the vertical line is out-of-sample.</figcaption><DuongVon van={van} bo={nhat} den={TRONG + KIN} /></figure>
+            <figure class="solo"><figcaption>Capital starts at 100 (yellow line). Everything to the right of the vertical line is out-of-sample.</figcaption><DuongVon van={van} bo={nhat} den={TRONG + KIN} toi={toi(TRONG, TRONG + KIN)} /></figure>
             <div class="verdict">
               <p><b>{doanTrung ? 'This run came out the way you guessed.' : 'This run didn’t come out the way you guessed.'}</b> {van === 1 && nhat.trong >= HIEM.lai ? `Sets that make ${pct(HIEM.lai)} are rare. In 100 runs of 300 tries, you’d come across one only about ${HIEM.moi100} times. ` : 'Any single run is partly luck. '}Over thousands of runs with 300 tries each, the best set averages {p0(NHIEU_VAN.trong300)} a year in-sample. Out-of-sample, those winners average {num(0)}%, and half of them lose money.</p>
               <div class="actions"><button type="button" class="btn led solid" onClick={() => sang({ buoc: 2 })}>Go to lunch, leave your assistant to it</button></div>
@@ -154,7 +160,7 @@ function ThuThuatToan({ guess, play, keep, unlock, read }) {
               <Stat label="Out-of-sample" value={p0(khoe.kin)} tone={mau(khoe.kin)} note={`highest of ${TRO_LY} sets`} />
               <Stat label="The next year" value={p0(khoe.sau)} tone={mau(khoe.sau)} note={quyet === 'rot' ? `100 million became ${money(TIEN * (1 + khoe.sau))}` : quyet === 'giay' ? 'on paper only, so no money at risk' : 'you still have your 100 million'} />
             </div>
-            <figure class="solo"><figcaption>Capital of the set your assistant suggested, starting at 100 (yellow line). The out-of-sample data is between the two vertical lines.</figcaption><DuongVon van={van} bo={khoe} den={TONG} /></figure>
+            <figure class="solo"><figcaption>Capital of the set your assistant suggested, starting at 100 (yellow line). The out-of-sample data is between the two vertical lines.</figcaption><DuongVon van={van} bo={khoe} den={TONG} toi={toi(TRONG + KIN, TONG)} /></figure>
             <div class="verdict">
               <p>If 1,000 people each put money into a set picked this way, about {num(NHIEU_VAN.loMotNam)} would be losing money a year later, and only around {num(NHIEU_VAN.dat40)} would have made 40% or more. Here is the code inside the algorithm:</p>
               <pre class="b31-ma" tabIndex={0}>{MA_THAT}</pre>
@@ -206,6 +212,7 @@ export default function Lesson31() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <ThuThuatToan {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} The results of 300 coins pile up in a bell shape around zero, as in Figure 08 (<Page n="102–103" />). The best set sits at the far right edge of that bell, about 54% a year in this simulation. More tries push it higher.</p>

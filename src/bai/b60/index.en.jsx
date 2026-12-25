@@ -5,6 +5,7 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { num, signed } from '../../core/format.js';
 import { chayDu, chayTuan, dat, KY_QUY, matKhiLoi, MAX, MIN, NGAY, NGAY_LOI, NGAY_NGAN, nguoi, NGUOC, SO_NGUOI, SO_TUAN, soHopDong, THANG, THUA, VONG_NGAY } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import { ConDung } from './con-dung.jsx';
 import './b60.css';
@@ -126,6 +127,7 @@ export default function Bai60() {
         say: (g) => `deposit ${num(g)} million VND`,
       }}
       sim={(p) => <ChayThu {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU(g)} The book’s advice is to deposit only enough to open one futures contract (<Page n="229" />). However badly the system fails, it can’t open more contracts than your deposit pays for. But “enough” should include a cushion. Losing the first 14 trades in a row costs 5.6 million, so about 35 million is a safe amount.</p>

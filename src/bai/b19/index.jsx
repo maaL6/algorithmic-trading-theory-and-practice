@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { money, num, pct, signedPct } from '../../core/format.js';
+import { giua, useTien } from '../../core/nhip.js';
 import { cacKy, canMua, dapAn, DAY, DIEU_KIEN, G_MAU, ketQua, LUC, MA, PE_BQ, phanDaVao, QUY, SO_HD, SO_KY, theoThiTruong, tomTat, VON } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b19.css';
 
@@ -81,6 +83,7 @@ function ChonLuc({ guess, lan, g, keep }) {
   const da = lan.includes(luc), k = ketQua(luc, g), l = LUC[luc];
   const duong = useMemo(() => Array.from({ length: 71 }, (_, i) => { const t = -25 + i / 2; return [t, phanDaVao(t, g) * DAY * 100]; }), [g]);
   const cao = (t) => phanDaVao(t, g) * DAY * 100;
+  const p = useTien(lan.length, 900), den = p === 1 ? undefined : giua(-25, 10, p); // vừa bấm mua thì giá chạy dần ra
   const mo = lan.length >= 2, tot = Object.keys(LUC).reduce((a, b) => (ketQua(b, g).tb > ketQua(a, g).tb ? b : a));
   return (
     <div class="board b19-viec">
@@ -100,7 +103,7 @@ function ChonLuc({ guess, lan, g, keep }) {
           <figcaption>Giá Biển tăng bao nhiêu phần trăm so với lúc đầu, không kể phần lên xuống theo thị trường chung. Chấm vàng là lúc bạn mua, chấm còn lại là lúc bạn bán. Danh sách chính thức được công bố khi còn 10 phiên.</figcaption>
           <LineChart height={250} label={`Giá tăng dần tới ${pct(DAY, 1)} vào phiên quỹ mua rồi giảm lại. Bạn mua khi giá đã tăng ${num(cao(l.mua), 1)}% và bán khi giá đang cao hơn lúc đầu ${num(cao(l.ban), 1)}%.`}
             series={[{ id: 'g', name: 'so với lúc đầu', tone: 'white', points: duong, end: false }]}
-            dots={[{ x: l.mua, y: cao(l.mua), tone: 'tc', big: true }, { x: l.ban, y: cao(l.ban), tone: mau(k.dung), big: true }]}
+            dots={[{ x: l.mua, y: cao(l.mua), tone: 'tc', big: true }, { x: l.ban, y: cao(l.ban), tone: mau(k.dung), big: true }].filter((d) => den === undefined || d.x <= den)} den={den}
             marks={[{ x: -16, label: 'báo cáo' }, { x: 0, label: 'quỹ mua' }]} tipX={(t) => <em>{t < 0 ? `Còn ${num(-t, 0)} phiên` : t > 0 ? `Sau ${num(t, 0)} phiên` : 'Phiên quỹ mua'}</em>}
             x={{ min: -25, max: 10, ticks: [-25, -10, 0, 10], fmt: (v) => num(v), label: 'Số phiên tính từ ngày quỹ mua' }}
             y={{ min: 0, max: 6, ticks: [0, 2, 4, 6], fmt: (v) => `${num(v)}%`, tip: (v) => `+${num(v, 1)}%` }} />
@@ -164,6 +167,7 @@ export default function Bai19() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <Quy {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>Bạn đoán nên {DOAN[g]}. Mô phỏng cho kết quả trung bình {signedPct(ketQua(g).tb, 1)} mỗi đợt. {g === 'som' ? 'Đây là cách lãi nhiều nhất.' : `Mua sớm được ${signedPct(ketQua('som').tb, 1)}, dù 10 lần thì sai mã 3 lần.`}</p>

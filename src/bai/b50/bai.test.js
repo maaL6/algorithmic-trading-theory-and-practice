@@ -34,3 +34,10 @@ test('Bài 50: tiến độ lưu dở', () => {
   assert.ok(ND.kiemVan({ thu: ['0/0/1', '-0.2/10/5', '0.3/30/2'], vn: 0.3, gioi: 30, vong: 2, V: 115, cao: 150, chiu: true, hoa: true, xong: true }));
   assert.ok(!ND.kiemVan({ thu: ['x'] }) && !ND.kiemVan({ V: 500 }));
 });
+
+test('Bài 50: cảnh cộng đúng phí, số desk lãi và lãi lỗ bảy người', async () => {
+  const C = await import('./canh.js'), n = C.nam(), cuoi = C.khung(C.GIAY.reduce((a, b) => a + b));
+  assert.equal(n.lai, 22); assert.equal(n.tong, -n.phi); assert.equal(C.TIEN, 800_000);
+  assert.equal(cuoi.V, 150); assert.equal(cuoi.tong, 50);
+  assert.equal(C.NGUOI.reduce((s, id) => { const [bo, nhan] = C.cuaAi(id, 150); return s + nhan - bo; }, 0), 50);
+});

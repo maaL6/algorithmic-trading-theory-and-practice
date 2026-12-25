@@ -6,6 +6,7 @@ import { NhatKy } from '../../ui/hinh.jsx';
 import { HIEN_NAY } from '../../data/hien-nay.js';
 import { num, pct, signed } from '../../core/format.js';
 import { CACH, DAO_DONG, MUON, NGAY, PD, PHAN, PHI, SO_NGAY, haoPhi, nhieuNgay, thuPham } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b42.css';
 
@@ -181,6 +182,7 @@ export default function Lesson42() {
         say: (g) => ({ ngay: 'buy every share right away', cho: 'limit order at 60,000', thieu: 'wait 5 minutes, don’t chase', du: 'wait 5 minutes, buy every share' })[g],
       }}
       sim={(p) => <MuaVIC {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{{

@@ -6,6 +6,7 @@ import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { BAN_TIN, CUOI, DIEM, DUONG, gio, HOI, HOP_DONG, KHOP, MUC, mucPt, mucTy, quyDoi, ROI, SAN, THOA_THUAN, TONG } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b59.css';
 
@@ -137,6 +138,7 @@ export default function Bai59() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <DocSo {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]} (<Page n="233" />). Khung hình tự co theo đường vẽ nên cú rơi nhỏ trông cũng dốc.</p>

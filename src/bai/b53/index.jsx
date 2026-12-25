@@ -5,7 +5,9 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed } from '../../core/format.js';
+import { useTien } from '../../core/nhip.js';
 import { HAN, KHOI, LUOT, P, SO_PHIEN, chayPhien, ghep, namPhien, xacSuatLech } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b53.css';
 
@@ -13,12 +15,13 @@ const DOAN = { khong: 'hầu như không phiên nào', muoi: 'khoảng 10 phiên
 const thua = (n) => (n === 0 ? 'về 0, đúng như phần mềm nghĩ' : n > 0 ? `đang long ${n} hợp đồng` : `đang short ${-n} hợp đồng`);
 
 function MotPhien({ i }) {
+  const chay = useTien(i, 900);
   const x = useMemo(() => chayPhien(i), [i]);
   return (
     <>
       <figure>
         <figcaption>Số hợp đồng thật trong tài khoản sau mỗi <Term k="vonggiaodich">round trip</Term>. Vạch vàng là con số phần mềm tin là đúng, lúc nào cũng bằng 0.</figcaption>
-        <LineChart height={210} label={`Phiên ${i + 1}: sau ${LUOT} round trip, tài khoản còn ${signed(x.cuoi)} hợp đồng.`}
+        <LineChart height={210} den={chay === 1 ? undefined : chay * LUOT} label={`Phiên ${i + 1}: sau ${LUOT} round trip, tài khoản còn ${signed(x.cuoi)} hợp đồng.`}
           series={[{ id: 'that', name: 'tài khoản thật', tone: 'white', points: [[0, 0], ...x.sau.map((v, k) => [k + 1, v])] }]}
           tipX={(v) => <em>Sau {num(v)} round trip</em>} refs={[0]}
           x={{ min: 0, max: LUOT, ticks: [0, 5, 10, 15, 20], fmt: (v) => num(v), label: 'Số round trip' }}
@@ -33,14 +36,14 @@ function MotPhien({ i }) {
   );
 }
 
-function TramPhien({ p, cach }) {
+function TramPhien({ p, cach, tien }) {
   const k = useMemo(() => namPhien(p / 100, cach), [p, cach]);
   const lo = Math.max(3, k.max);
   const rows = Array.from({ length: 2 * lo + 1 }, (_, i) => lo - i).map((v) => ({ id: v, ten: signed(v), v: k.dem[v] ?? 0, tone: v === 0 ? 'tc' : 'white' }));
   return (
     <figure>
       <figcaption>Cuối phiên tài khoản còn giữ mấy hợp đồng, đếm trên {SO_PHIEN} phiên. Dòng vàng là những phiên tài khoản khớp với phần mềm.</figcaption>
-      <Bars label="Số phiên theo số hợp đồng còn lại cuối phiên" rows={rows} max={Math.max(40, k.dem[0] ?? 0)} fmt={(v) => `${num(v)} phiên`} />
+      <Bars label="Số phiên theo số hợp đồng còn lại cuối phiên" rows={rows} tien={tien} max={Math.max(40, k.dem[0] ?? 0)} fmt={(v) => `${num(v)} phiên`} />
     </figure>
   );
 }
@@ -96,7 +99,7 @@ function PhanMemMu({ guess, play: luu, keep, unlock, unlocked, read }) {
   const { phien, tram, p, cach } = play;
   const kq = useRef(null);
   const k = useMemo(() => namPhien(p / 100, cach), [p, cach]);
-  const goc = useMemo(() => namPhien(P, 'tin'), []);
+  const goc = useMemo(() => namPhien(P, 'tin'), []), moc = useTien(`${tram}/${cach}`, 900);
   const chay = () => { keep({ tram: true }); setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
   return (
     <>
@@ -122,7 +125,7 @@ function PhanMemMu({ guess, play: luu, keep, unlock, unlocked, read }) {
               <Segments label="Trước mỗi lệnh, phần mềm" value={cach} onChange={(v) => keep({ cach: v, ...(v === 'doc' ? { thuDoc: true } : {}) })} options={[{ v: 'tin', ten: 'Tin là đã khớp' }, { v: 'doc', ten: 'Đọc tài khoản' }]} />
               <Slider label="Fill rate" min={80} max={100} value={p} fmt={(v) => `${v}%`} onInput={(v) => keep({ p: v })} />
             </div>
-            <TramPhien p={p} cach={cach} />
+            <TramPhien p={p} cach={cach} tien={moc} />
             <p class="hint" aria-live="polite">
               {cach === 'doc' ? <>Trước mỗi lệnh, phần mềm hỏi xem tài khoản đang giữ mấy hợp đồng rồi chỉ gửi phần còn thiếu. Cuối phiên, nó gửi tiếp cho tới khi tài khoản về 0.{p < 100 && ` Vẫn có ${100 - p}% số lệnh không khớp, nhưng chỗ hụt không còn cộng dồn nữa.`}</>
                 : k.lech ? <>Giả sử sáng nào cũng có người đưa tài khoản về 0 trước khi bật phần mềm, thì sau {SO_PHIEN} đêm vẫn có tổng cộng {num(k.qua)} hợp đồng bị giữ qua đêm ngoài ý muốn. Nếu sáng hôm sau giá mở cửa lệch 10 điểm, mỗi hợp đồng đó lãi hoặc lỗ 1 triệu đồng, dù bạn không hề quyết định giữ nó.{p >= 95 && p < 100 ? ' Khớp lệnh tốt hơn chỉ làm lỗi này nhẹ đi.' : ''}</>
@@ -166,6 +169,7 @@ export default function Bai53() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <PhanMemMu {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO[g]} Tín hiệu vẫn luôn đúng, chỉ có <Term k="vithe">vị thế</Term> là sai.</p>

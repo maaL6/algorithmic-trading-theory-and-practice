@@ -5,6 +5,7 @@ import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { CAP, CAU, HAO, KHACH, KY_SU, MOI, NEN_NHAN, PHIEN, SO_CAU, SUAT, TIEU_CHI, gioTay, laiCu, lenhNham, nenLam, nuaNam, tienDay, tong, trung, CU } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b54.css';
 
@@ -184,6 +185,7 @@ export default function Bai54() {
         say: (g) => tenNhieu(g),
       }}
       sim={(p) => <TuVan {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>At the start you picked {trung(g)} of the 3 clients worth accepting. {g.includes('moi') ? 'The beginner’s 40% sounds tempting, but it’s 22 trades before costs, made while the whole market was going up.' : g.includes('ky-su') ? 'The engineer writes great code but has no method to put into it yet.' : g.includes('tien-si') ? 'The PhD’s formula has never been backtested with costs taken out.' : 'All three already have a clear job for an algorithm to do.'}</p>

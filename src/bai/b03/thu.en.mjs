@@ -1,5 +1,6 @@
-// The test browser asks for reduced motion, so the clock starts in "3-second steps" mode.
+// Pick the "3-second steps" clock so the walk is step by step, even when testing with real motion (--dong).
 export async function choi(p, h, may) {
+  await h.chon('3-second steps');
   await h.bam('Start the algorithm at 9:00');
   if (may === 'dt') { // stop too early once, then watch again
     await h.bam('Show the next 3 seconds');

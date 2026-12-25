@@ -6,6 +6,7 @@ import { NhatKy, XepThe } from '../../ui/hinh.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, signed } from '../../core/format.js';
 import { batNgo, cuaBan, DE_XUAT, DIEM, DUNG, MAY, MAY_MOT_MINH, NHOM, SO_GUI } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b05.css';
 
@@ -133,6 +134,7 @@ export default function Bai05() {
         say: (g) => `${g} trên 7 phần mềm vẫn gửi lệnh`,
       }}
       sim={(p) => <BanThu {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{g === SO_GUI ? `Bạn đoán ${g}, và đúng là có ${SO_GUI} phần mềm gửi lệnh.` : `Bạn đoán ${g}, còn thực tế có ${SO_GUI} phần mềm gửi lệnh.`} {g > SO_GUI ? 'Cái nào cũng tự gọi là “robot” nên rất dễ đếm dư.' : g < SO_GUI ? 'Có phần mềm quảng cáo là bạn cầm lái, nhưng nó vẫn tự gửi lệnh.' : 'Tên gọi không nói lên điều gì, phải hỏi xem ai là người đặt lệnh.'} Theo cách chia của sách, trừ Sắt Đá thì sáu phần mềm còn lại đều là bán tự động: máy tính lo phần nhanh, ổn định và chính xác, còn người chịu trách nhiệm chính khi ra quyết định (<Page n="14" />).</p>

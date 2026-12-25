@@ -8,7 +8,7 @@
 .b29-chu { max-width: 70ch; }
 .b29-hai .verdict > p { margin-top: 14px; }
 .board .b29-phieu rect { fill: var(--led-ink); } .board .b29-phieu text { fill: #000; font-size: 13px; } .board .b29-phieu .b29-mua { font-size: 15px; font-weight: 700; }
-.board .b29-phieu.mo rect { fill: #000; stroke: #6d7579; stroke-width: 2; stroke-dasharray: 4 4; } .board .b29-phieu.mo text { fill: var(--led-ink-2); }
+.board .b29-phieu.trong rect { fill: #000; stroke: #6d7579; stroke-width: 2; stroke-dasharray: 4 4; } .board .b29-phieu.trong text { fill: var(--led-ink-2); }
 .b29-trong { fill: #000; } .b29-khung { fill: none; stroke: var(--led-ink-2); stroke-width: 2; } .b29-cua { fill: var(--cell-2); }
 .b29-tin rect { fill: #000; stroke: var(--led-ink); stroke-width: 2; } .board .b29-tin text { fill: var(--led-ink); font-weight: 650; }
 .b29-tin.hoi rect { stroke-dasharray: 4 4; }

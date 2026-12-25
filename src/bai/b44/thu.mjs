@@ -8,7 +8,8 @@ export async function choi(p, h, may) {
     await h.keo(/^Đáy$/, 6); await h.bam('Chốt chỗ này');
     await h.bam('Chỉ cho tôi xem');
   } else { // chạm thẳng vào đường: tháng 2 rồi tháng 5
-    const b = await p.locator('.b44-cham').boundingBox();
+    let b = await p.locator('.b44-cham').boundingBox(); // chuyển sang chặng mới thì trang cuộn mượt, đợi biểu đồ đứng yên rồi mới đo chỗ chạm
+    for (let i = 0, y = null; i < 40 && y !== b.y; i++) { y = b.y; await h.cho(150); b = await p.locator('.b44-cham').boundingBox(); }
     const x = (i) => b.x + 50 + (i / 7) * (b.width - 68);
     await p.touchscreen.tap(x(1), b.y + 100); await h.cho(80);
     await p.touchscreen.tap(x(4), b.y + 100); await h.cho(80);

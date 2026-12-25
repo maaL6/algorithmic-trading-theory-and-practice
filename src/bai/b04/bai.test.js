@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HAN, haiNam, KIEU, THU_TU, tinh, TOT, VIEC } from './mo-phong.js';
+import * as C from './canh.js';
 import ND from './noi-dung.js';
 import { normal, rng } from '../../core/rng.js';
 
@@ -74,4 +75,12 @@ test('Bài 4: hàm kiểm', () => {
   assert.ok(ND.kiemVan({ xong: [['api', 'tt', 'gia']], dang: undefined }));
   assert.ok(!ND.kiemVan({ xong: [['tt', 'tt']] })); assert.ok(!ND.kiemVan({ dang: ['deu', 'tt'] })); assert.ok(!ND.kiemVan({ dang: ['x'] }));
   assert.equal(KIEU.ps.canGia, true);
+});
+
+test('Bài 4: cảnh khớp mô phỏng', () => {
+  const [a, b, c] = [6, 10.5, 16].map(C.khung);
+  assert.deepEqual([C.GIAY.reduce((x, y) => x + y), a.tuan, b.tuan, c.tuan], [16, HAN, C.SAU.tong, C.TRUOC.tong]);
+  assert.deepEqual([C.SAU.tong, C.SAU.lamLai, C.TRUOC.tong, C.TRUOC.lamLai], [37, 11, 26, 0]);
+  assert.deepEqual(a.phan.map((p) => p.hong), [true, true, true, false]);
+  for (const k of [b, c]) for (const p of k.phan) assert.deepEqual([p.day, p.len, p.hong], [1, 1, false]);
 });

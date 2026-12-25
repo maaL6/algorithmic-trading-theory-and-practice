@@ -6,6 +6,8 @@ import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { money, num, pct, signed } from '../../core/format.js';
 import { BOT, chamCap, CO, coGioi, congDon, DAU, DIEM_DONG, GIOI, hoaVon, lenhCuaBot, NHIEU, PHI, SO_BOT, thangNgauNhien, TONG, tuongBot } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b18.css';
 
@@ -54,6 +56,7 @@ function ChayTiep({ T, hd, xem, keep }) {
   const chay = hd !== undefined, soHd = hd || 1;
   const thang = useMemo(() => lenhCuaBot(bot.b), [bot.b]);
   const von = useMemo(() => congDon(thang).map((v, i) => [i, (v * soHd * DIEM_DONG) / 1e6]), [thang, soHd]);
+  const p = useTien(`${hd}/${xem}`, 900); // vừa cho chạy, hoặc vừa đổi bot, thì đường lãi lỗ đi dần từ lệnh đầu
   const cuoi = von[TONG][1], sau = cuoi - von[DAU][1], thua = thang.filter((w) => !w).length, dauTien = thang.indexOf(false) + 1;
   const lo = Math.min(...von.map((v) => v[1])), b = soHd === 1 ? 5 : 15, hi = Math.max(...von.map((v) => v[1]));
   const min = Math.floor(lo / b) * b, max = Math.max(b, Math.ceil(hi / b) * b), ticks = []; for (let t = min; t <= max; t += b) ticks.push(t);
@@ -74,7 +77,7 @@ function ChayTiep({ T, hd, xem, keep }) {
         </div>
         <figure class="solo">
           <figcaption>Lãi lỗ cộng dồn của bot số {bot.b}, tính bằng triệu đồng, đã trừ phí. Vạch vàng là hòa vốn.</figcaption>
-          <LineChart height={260} label={`Lãi lỗ cộng dồn qua ${TONG} lệnh, cuối cùng ${money(cuoi * 1e6)}`} series={[{ id: bot.b, name: 'lãi lỗ', tone: mau(cuoi), points: von }]}
+          <LineChart height={260} label={`Lãi lỗ cộng dồn qua ${TONG} lệnh, cuối cùng ${money(cuoi * 1e6)}`} series={[{ id: bot.b, name: 'lãi lỗ', tone: mau(cuoi), points: von }]} den={p === 1 ? undefined : TONG * p}
             marks={[{ x: DAU, label: 'hết phần có trong sao kê' }]} tipX={(v) => <em>Sau {num(v)} lệnh</em>}
             x={{ min: 0, max: TONG, ticks: [0, 50, 100, 150, 200], fmt: (v) => num(v), label: 'Số lệnh' }}
             y={{ min, max, ticks, fmt: (v) => num(v), tip: (v) => `${signed(v, 2)} triệu` }} refs={[0]} />
@@ -150,6 +153,7 @@ export default function Bai18() {
         say: (g) => PHIEU_CHU[g],
       }}
       sim={(p) => <Bot {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

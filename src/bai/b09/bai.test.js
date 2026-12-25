@@ -57,3 +57,10 @@ test('b09: vốn của người mẫu không vượt khung hình', () => {
   for (const mo of [false, true]) for (const cat of [0, 4, 10]) for (const hd of [1, 2, 3]) for (const dat of ['ngay', 'cho']) { const d = chayMot(SEED, { cat, hd, dat, mo }).duong; cao = Math.max(cao, ...d); thap = Math.min(thap, ...d); }
   assert.ok(cao <= 150 && thap >= 40, `${thap} tới ${cao}`);
 });
+test('b09: cảnh giải thích: đường giá vẽ ra đúng là đường giá của mô phỏng, tổng các lệnh khớp vốn', async () => {
+  const { CO, duongGia, GIAY, khung, KHONG, PHI, THUA1 } = await import('./canh.js');
+  for (let i = 0; i < KHONG.n; i++) gan(duongGia(i).at(-1)[1] - PHI, KHONG.kq[i], 1e-9);
+  assert.equal(THUA1, 16); assert.deepEqual([KHONG.n, KHONG.thang, KHONG.thua, CO.n, CO.thang, CO.thua], [95, 86, 9, 81, 54, 27]);
+  for (const c of [KHONG, CO]) gan(100 + (c.duoc + c.mat) * 0.3, c.con, 1e-9);
+  gan(CO.te, -4.95, 1e-9); assert.equal(khung(GIAY[0] + GIAY[1]).n, 95); assert.equal(khung(GIAY.reduce((a, b) => a + b)).n, 81);
+});

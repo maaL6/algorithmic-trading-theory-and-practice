@@ -6,7 +6,9 @@ import { LineChart } from '../../ui/chart.jsx';
 import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { ChayBuoc, GhiBan } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
+import { giua, useTien, useTron } from '../../core/nhip.js';
 import { ap, chamBan, CHUOI, chuoiDai, duong, GIAY, henCua, HONG, ketQua, locCua, NGOAI_MAU, SO_LOC, SO_PHIEN, sut, SUT_CU, SUT_GIUA, thuaLien, tong, TOT, tyLeTat } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b38.css';
 
@@ -44,7 +46,7 @@ const NUT = {
   dung: (c, T, hua) => ['Dừng thuật toán', c ? 'Đã chạm ngưỡng thì dừng, đúng như bạn đã chốt.' : hua === 'tat' ? 'Thua năm lệnh liên tiếp thì dừng, đúng như bạn đã chốt.' : 'Chưa chạm ngưỡng, nhưng thua năm lệnh liên tiếp là đủ rồi.'],
 };
 
-function BieuDo({ chinh, mo, net, nguong, ten }) {
+function BieuDo({ chinh, mo, net, nguong, ten, den }) {
   const d = duong(chinh), all = [...d, ...(mo ? duong(mo) : []), ...(net ? duong(net) : [])];
   let dinh = 0;
   const san = d.map((v, i) => { dinh = Math.max(dinh, v); return [i, dinh - nguong]; });
@@ -55,7 +57,7 @@ function BieuDo({ chinh, mo, net, nguong, ten }) {
   return (
     <figure class="solo">
       <figcaption>Lãi lỗ cộng dồn, tính bằng triệu đồng. Đường bậc thang màu vàng là ngưỡng dừng, luôn thấp hơn đỉnh {trieu(nguong)}. Vạch đứt là mức 0.{ten && ` ${ten}`}</figcaption>
-      <LineChart height={260} label={`Sau ${d.length - 1} phiên, lãi lỗ cộng dồn là ${dau(cuoi)}`}
+      <LineChart height={260} den={den} label={`Sau ${d.length - 1} phiên, lãi lỗ cộng dồn là ${dau(cuoi)}`}
         series={[...(mo ? [{ id: 'm', name: '', ghost: true, points: diem(duong(mo)) }] : []), { id: 'c', name: 'paper trading', tone: mau(cuoi) ?? 'white', points: diem(d) }, { id: 's', name: 'ngưỡng dừng', tone: 'tc', points: san, end: false },
           ...(net ? [{ id: 'n', name: 'nếu có bộ lọc', tone: 'dash', points: diem(duong(net)) }] : [])]}
         tipX={(v) => <em>Phiên {num(v)}</em>}
@@ -111,13 +113,14 @@ function NghinBan({ guess }) {
 function Choi({ guess, play, keep, unlock, unlocked, read }) {
   const { T, cham } = henCua(guess.nguong);
   const { quyet = null, xong = false } = play ?? {}, n = quyet ? T : Math.min(play?.n ?? 0, T);
-  const tin = useRef(null), ket = useRef(null);
+  const tin = useRef(null), ket = useRef(null), [lan, setLan] = useState(0);
+  const ve = useTron(n, lan, 900), not = useTien(xong, 900); // chạy nhiều phiên một lúc thì đường vẽ dần, còn số đổi ngay
   const toi = (ref) => setTimeout(() => { ref.current?.focus({ preventScroll: true }); ref.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); }, 0);
   const daChay = GIAY.slice(0, n), den = n === T;
   const loc = useMemo(() => ap(GIAY, locCua(T)), [T]);
   const boThua = loc.slice(T - thuaLien(GIAY.slice(0, T)), T).filter((x) => x === 0).length;
   const kq = quyet && ketQua(guess, quyet);
-  const chayThem = (k) => { const m = Math.min(T, n + k); keep({ n: m }); if (m === T) toi(tin); };
+  const chayThem = (k) => { const m = Math.min(T, n + k); if (k > 1) setLan(lan + 1); keep({ n: m }); if (m === T) toi(tin); };
   const chon = (q) => { if (quyet) return; keep({ n: T, quyet: q, xong: q === 'dung' }); if (q === 'dung') { unlock(); toi(ket); } };
   const chayNot = () => { keep({ xong: true }); unlock(); toi(ket); };
   const buocLe = n >= 15 || n >= T - 1;
@@ -145,8 +148,8 @@ function Choi({ guess, play, keep, unlock, unlocked, read }) {
             : <Stat label="Đang thua liên tiếp" value={`${thuaLien(hien)} lệnh`} note={`out-of-sample: nhiều nhất ${CHUOI_CU} lệnh`} />}
         </div>
         {xong
-          ? <BieuDo chinh={kq.x} mo={quyet === 'giu' ? null : GIAY} nguong={guess.nguong} ten={quyet === 'giu' ? '' : quyet === 'lai' ? 'Đường mờ là lần chạy đã bỏ và phần nó sẽ đi tiếp.' : quyet === 'loc' ? 'Đường mờ là kết quả nếu bạn không sửa luật.' : 'Đường mờ là phần sau khi dừng thuật toán.'} />
-          : <BieuDo chinh={daChay} net={den ? loc.slice(0, T) : null} nguong={guess.nguong} ten={den ? 'Đường chấm trắng là kết quả tính lại với bộ lọc.' : ''} />}
+          ? <BieuDo den={not < 1 ? giua(quyet === 'lai' ? 0 : T, kq.x.length, not) : undefined} chinh={kq.x} mo={quyet === 'giu' ? null : GIAY} nguong={guess.nguong} ten={quyet === 'giu' ? '' : quyet === 'lai' ? 'Đường mờ là lần chạy đã bỏ và phần nó sẽ đi tiếp.' : quyet === 'loc' ? 'Đường mờ là kết quả nếu bạn không sửa luật.' : 'Đường mờ là phần sau khi dừng thuật toán.'} />
+          : <BieuDo den={ve < n ? ve : undefined} chinh={daChay} net={den ? loc.slice(0, T) : null} nguong={guess.nguong} ten={den ? 'Đường chấm trắng là kết quả tính lại với bộ lọc.' : ''} />}
         {!den && (
           <div class="controls">
             <div class="btn-row">
@@ -205,6 +208,7 @@ export default function Bai38() {
         say: (g) => `dừng khi drawdown tới ${trieu(g.nguong)}, ${dieuKienDat(g.lai)}, thua liên tiếp thì ${NOI_HUA[g.hua]}`,
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g.hua]} Đổi luật giữa chừng, dù chỉ một chút, cũng biến paper trading thành <Term k="toiuu">optimization</Term>. Buộc phải đổi thì nên bắt đầu lại từ đầu (<Page n="143" />).</p>
