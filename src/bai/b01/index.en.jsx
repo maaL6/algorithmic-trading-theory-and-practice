@@ -5,7 +5,9 @@ import { Slider, Switch } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { num, signed } from '../../core/format.js';
-import { chayNgay, duongTB, hetLai, MAY, ngay, SEED, TAY, tayLam, trungBinh, vongLap } from './mo-phong.js';
+import { chayNgay, duongTB, hetLai, MAY, ngay, SEED, TAY, tayLam, trungBinh, tungLenh, vongLap } from './mo-phong.js';
+import { useTien } from '../../core/nhip.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b01.css';
 
@@ -27,11 +29,22 @@ const NHO = {
   khong: 'You expected both to keep losing, but rule A now makes money.',
 };
 
+// Một ô là một lệnh, theo thứ tự trong ngày. Vừa bấm nút thì các ô sáng dần như đang chạy lại ngày hôm qua.
+function BonMuoiLenh({ q, tienDo }) {
+  const lai = tungLenh(DS[q], MAY), n = lai.filter((x) => x > 0).length;
+  return (
+    <figure class="b01-lenh">
+      <figcaption>Rule {TEN[q]}’s 40 trades, one square each: {n} made money, {lai.length - n} lost.</figcaption>
+      <div aria-hidden="true">{lai.map((x, i) => <i key={i} class={i < tienDo * lai.length ? (x > 0 ? 'b01-lai' : 'b01-lo') : ''} />)}</div>
+    </figure>
+  );
+}
+
 function BanChay({ guess, play, keep, unlock, unlocked, read }) {
   const chay = play?.chay ?? [], du = chay.length === 2;
   const [tre, setTre] = useState(play?.tre ?? MAY);
   const xong = play?.cham && play?.nhanh;
-  const kq = useRef(null);
+  const kq = useRef(null), tienDo = useTien(chay.length, 900);
   const cho = (q) => { keep({ chay: [...chay, q] }); setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
   const cuoi = chay[chay.length - 1];
   const L = { mot: chayNgay(DS.mot, tre), hai: chayNgay(DS.hai, tre) };
@@ -63,6 +76,7 @@ function BanChay({ guess, play, keep, unlock, unlocked, read }) {
         <div class="actions">
           {['mot', 'hai'].map((q) => <button key={q} type="button" class={`btn led ${!chay.includes(q) && (guess === q || !['mot', 'hai'].includes(guess) || chay.length) ? 'solid' : ''}`} disabled={chay.includes(q)} onClick={() => cho(q)}>{chay.includes(q) ? `Rule ${TEN[q]} done` : `Let the computer run rule ${TEN[q]}`}</button>)}
         </div>
+        {cuoi && <BonMuoiLenh q={cuoi} tienDo={tienDo} />}
         {cuoi && (
           <div class="verdict" tabIndex={-1} ref={kq}>
             {!du && <p><b>Rule {TEN[cuoi]} went from {tien(TAY_KQ[cuoi].tien)} to <span class={mau(MAY_KQ[cuoi].tien)}>{tien(MAY_KQ[cuoi].tien)} VND</span>.</b> {cuoi === 'mot' ? 'It was the same day. Only the speed of the orders changed.' : 'The computer did exactly what the rule says, traded more often, and lost more.'} Now run the other rule to compare.</p>}
@@ -155,6 +169,7 @@ export default function Bai01() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <BanChay {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

@@ -1,0 +1,24 @@
+/* Cảnh giải thích ở đầu phần “hiểu” và các chuyển động trong phần thử. */
+.canh { margin: 16px 0 0; padding: 18px 18px 16px; }
+.canh-hinh svg { display: block; }
+.canh-hinh text { fill: var(--led-ink-2); font-size: 14.5px; font-stretch: 85%; font-variant-numeric: tabular-nums; }
+.canh-hinh .to { fill: var(--led-ink); font-size: 22px; font-weight: 700; font-stretch: 88%; }
+.canh-hinh .dam { fill: var(--led-ink); font-weight: 650; }
+.canh-hinh text.up { fill: var(--up); } .canh-hinh text.down { fill: var(--down-text); } .canh-hinh text.tc { fill: var(--tc); }
+.canh-hinh rect.up { fill: var(--up); } .canh-hinh rect.down { fill: var(--down); } .canh-hinh rect.o { fill: var(--cell-2); } .canh-hinh rect.trang { fill: var(--led-ink); }
+.canh-hinh .net { stroke: var(--led-ink); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; } .canh-hinh .net.mo { stroke: #6d7579; }
+.canh-nut { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; align-items: start; margin-top: 10px; }
+.canh-nut > .canh-tua:only-child { grid-column: 1 / -1; }
+.canh-chay { min-width: 104px; }
+.canh .canh-tua { display: block; } .canh .canh-tua input { display: block; }
+.canh-buoc { display: flex; gap: 3px; margin-top: -4px; }
+.canh-buoc button { flex: 1 1 0; min-height: 28px; padding: 2px 0; border: 0; border-top: 3px solid var(--led-rule); background: none; color: var(--led-ink-2); font-size: 15px; text-align: left; font-variant-numeric: tabular-nums; }
+.canh-buoc button:hover { color: var(--led-ink); border-top-color: var(--led-ink-2); }
+.canh-buoc button.on { color: var(--led-ink); font-weight: 700; border-top-color: var(--led-ink); }
+.canh-chu { display: grid; margin-top: 10px; }
+.canh-chu p { grid-area: 1 / 1; visibility: hidden; max-width: 62ch; }
+.canh-chu p.on { visibility: visible; }
+.canh + .prose { margin-top: 20px; }
+@media (max-width: 760px) {
+  .canh { padding: 14px 12px; } .canh-chay { min-width: 92px; padding-inline: 10px; } .canh-buoc button { min-height: 36px; }
+}

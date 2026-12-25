@@ -6,6 +6,8 @@ import { LineChart } from '../../ui/chart.jsx';
 import { Bars } from '../../ui/hinh.jsx';
 import { num, pct, signed, signedPct } from '../../core/format.js';
 import { BETA, chanBan, chanMua, haiNam, HD, SEED, soCan, SO_LAN, THANG, thangXau, tienCoc, tong } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b13.css';
 
@@ -63,7 +65,7 @@ function Ca1({ guess, xong, keep }) {
 function Ca2({ chot, keep }) {
   const [n, setN] = useState(chot ?? HD);
   const a = tong(-0.1, 0.02, BETA, n), b = tong(0.1, 0.02, BETA, n), can = soCan(BETA), xong = chot !== undefined;
-  const co = haiNam(SEED, chot ?? 0), khong = haiNam(SEED, 0);
+  const co = haiNam(SEED, chot ?? 0), khong = haiNam(SEED, 0), p = useTien(chot, 900);
   return (
     <section class="board">
       <div class="board-head"><h3>Part 2: a basket that moves more than the market</h3><span>Beta {num(BETA, 1)}, still 2 points ahead</span></div>
@@ -81,7 +83,7 @@ function Ca2({ chot, keep }) {
           <figure class="solo">
             <figcaption>Running total over {THANG} simulated months, in million VND. The colored line has {chot} {chot === 1 ? 'contract' : 'contracts'} sold. The dotted gray line is the same basket with no short leg.</figcaption>
             <LineChart height={220} label={`After ${THANG} months, ${tr(co.cong[THANG])} with the short leg, ${tr(khong.cong[THANG])} without it`} tipX={(v) => <em>After {v} {v === 1 ? 'month' : 'months'}</em>}
-              series={[{ id: 'c', name: 'with short leg', tone: co.cong[THANG] > 0 ? 'up' : 'down', points: co.cong.map((v, i) => [i, v]) }, { id: 'k', name: 'basket only', tone: 'dash', points: khong.cong.map((v, i) => [i, v]) }]}
+              series={[{ id: 'c', name: 'with short leg', tone: co.cong[THANG] > 0 ? 'up' : 'down', points: co.cong.map((v, i) => [i, v]) }, { id: 'k', name: 'basket only', tone: 'dash', points: khong.cong.map((v, i) => [i, v]) }]} den={p === 1 ? undefined : p * THANG}
               x={{ min: 0, max: THANG, ticks: [0, 6, 12, 18, 24], fmt: num, label: 'Month' }} y={{ min: -180, max: 220, ticks: [-150, 0, 150], fmt: (v) => num(v), tip: tr }} refs={[0]} />
           </figure>
           <figure class="solo">
@@ -149,6 +151,7 @@ export default function Bai13() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <Choi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

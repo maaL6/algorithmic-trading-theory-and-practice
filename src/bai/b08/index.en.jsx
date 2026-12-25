@@ -7,6 +7,8 @@ import { LineChart } from '../../ui/chart.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { CACH, CAN, chiaDeu, datHan, GIA, HAN, mua, TROI, VANG_TU } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { giua, useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b08.css';
 
@@ -21,6 +23,8 @@ function MuaLenh({ guess, play, keep }) {
   const cach = play?.cach ?? guess, toi = play?.toi ?? 0, doi = play?.doi ?? null, luot = play?.luot ?? [];
   const kq = useRef(null);
   const chay = useMemo(() => mua(cach, { doi, toi: toi === 0 ? 0 : toi === 5 ? 5 : 400 }), [cach, doi, toi]);
+  // Vừa bấm chạy thì hai biểu đồ đi từng phiên. Quyết định ở phiên 6 xong thì đi tiếp từ phiên 5.
+  const p = useTien(`${toi}/${luot.length}`, 900), den = p === 1 ? undefined : giua(toi === 99 && cach !== 'gap' ? 5 : 0, chay.phien, p);
   const truoc = useMemo(() => luot.slice(0, toi === 99 ? -1 : undefined).slice(-3).map((x) => ({ x, k: mua(x.cach, { doi: x.doi }) })), [play?.luot, toi]);
   const nhin = () => setTimeout(() => { kq.current?.focus({ preventScroll: true }); kq.current?.scrollIntoView({ block: 'nearest' }); }, 0);
   const xong = (d) => { keep({ cach, toi: 99, doi: d, luot: [...luot, { cach, doi: d }].slice(-20) }); nhin(); };
@@ -57,7 +61,7 @@ function MuaLenh({ guess, play, keep }) {
         <figure>
           <figcaption>Shares bought so far, in millions. The yellow line marks the 5 million you need.{truoc.length > 0 && ' Faint lines are your earlier runs.'}</figcaption>
           <LineChart height={230} label={`${num(chay.da.at(-1)[1], 2)} million shares bought after ${chay.phien} sessions`}
-            series={[...truoc.map((t, i) => ({ id: `t${i}`, ghost: true, points: t.k.da })), { id: 'nay', name: 'bought', tone: 'white', points: chay.da }]}
+            series={[...truoc.map((t, i) => ({ id: `t${i}`, ghost: true, points: t.k.da })), { id: 'nay', name: 'bought', tone: 'white', points: chay.da }]} den={den}
             tipX={(v) => <em>End of session {num(v)}</em>}
             x={{ min: 0, max: 40, ticks: [0, 10, 20, 30, 40], fmt: (v) => num(v), label: 'Session' }}
             y={{ min: 0, max: 5.4, ticks: [0, 1, 2, 3, 4, 5], fmt: (v) => num(v), tip: (v) => `${num(v, 2)} million` }} refs={[5]} />
@@ -65,7 +69,7 @@ function MuaLenh({ guess, play, keep }) {
         <figure>
           <figcaption>Your buying in each session, as a % of everyone else’s volume. The higher this goes, the more you push the price up yourself.</figcaption>
           <LineChart height={230} label={`At its highest, your buying equals ${num(chay.dinh * 100)}% of everyone else’s volume`}
-            series={[...truoc.map((t, i) => ({ id: `t${i}`, ghost: true, points: t.k.ty })), { id: 'nay', name: 'of others’ volume', tone: 'white', points: chay.ty }]}
+            series={[...truoc.map((t, i) => ({ id: `t${i}`, ghost: true, points: t.k.ty })), { id: 'nay', name: 'of others’ volume', tone: 'white', points: chay.ty }]} den={den}
             tipX={(v) => <em>Session {num(v)}</em>}
             marks={toi ? [{ x: VANG_TU, label: 'liquidity halves' }] : []}
             x={{ min: 0, max: 40, ticks: [0, 10, 20, 30, 40], fmt: (v) => num(v), label: 'Session' }}
@@ -157,6 +161,7 @@ export default function Lesson08() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <ThucThi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

@@ -7,6 +7,8 @@ import { LineChart } from '../../ui/chart.jsx';
 import { GhiBan } from '../../ban/ban.jsx';
 import { num, pct, signed } from '../../core/format.js';
 import { CACH, CAN, chiaDeu, datHan, GIA, HAN, mua, TROI, VANG_TU } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { giua, useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b08.css';
 
@@ -21,6 +23,8 @@ function MuaLenh({ guess, play, keep }) {
   const cach = play?.cach ?? guess, toi = play?.toi ?? 0, doi = play?.doi ?? null, luot = play?.luot ?? [];
   const kq = useRef(null);
   const chay = useMemo(() => mua(cach, { doi, toi: toi === 0 ? 0 : toi === 5 ? 5 : 400 }), [cach, doi, toi]);
+  // Vừa bấm chạy thì hai biểu đồ đi từng phiên. Quyết định ở phiên 6 xong thì đi tiếp từ phiên 5.
+  const p = useTien(`${toi}/${luot.length}`, 900), den = p === 1 ? undefined : giua(toi === 99 && cach !== 'gap' ? 5 : 0, chay.phien, p);
   const truoc = useMemo(() => luot.slice(0, toi === 99 ? -1 : undefined).slice(-3).map((x) => ({ x, k: mua(x.cach, { doi: x.doi }) })), [play?.luot, toi]);
   const nhin = () => setTimeout(() => { kq.current?.focus({ preventScroll: true }); kq.current?.scrollIntoView({ block: 'nearest' }); }, 0);
   const xong = (d) => { keep({ cach, toi: 99, doi: d, luot: [...luot, { cach, doi: d }].slice(-20) }); nhin(); };
@@ -57,7 +61,7 @@ function MuaLenh({ guess, play, keep }) {
         <figure>
           <figcaption>Số cổ phiếu đã mua được, tính bằng triệu. Vạch vàng là mốc 5 triệu cần mua{truoc.length > 0 && ', nét mờ là các lần chạy trước'}.</figcaption>
           <LineChart height={230} label={`Đã mua được ${num(chay.da.at(-1)[1], 2)} triệu cổ phiếu sau ${chay.phien} phiên`}
-            series={[...truoc.map((t, i) => ({ id: `t${i}`, ghost: true, points: t.k.da })), { id: 'nay', name: 'đã mua', tone: 'white', points: chay.da }]}
+            series={[...truoc.map((t, i) => ({ id: `t${i}`, ghost: true, points: t.k.da })), { id: 'nay', name: 'đã mua', tone: 'white', points: chay.da }]} den={den}
             tipX={(v) => <em>Hết phiên {num(v)}</em>}
             x={{ min: 0, max: 40, ticks: [0, 10, 20, 30, 40], fmt: (v) => num(v), label: 'Phiên' }}
             y={{ min: 0, max: 5.4, ticks: [0, 1, 2, 3, 4, 5], fmt: (v) => num(v), tip: (v) => `${num(v, 2)} triệu` }} refs={[5]} />
@@ -65,7 +69,7 @@ function MuaLenh({ guess, play, keep }) {
         <figure>
           <figcaption>Khối lượng bạn mua mỗi phiên, tính bằng % khối lượng khớp của những người khác. Tỷ lệ này càng cao thì bạn càng tự đẩy giá lên.</figcaption>
           <LineChart height={230} label={`Lúc cao nhất, lệnh của bạn bằng ${num(chay.dinh * 100)}% khối lượng khớp của những người khác`}
-            series={[...truoc.map((t, i) => ({ id: `t${i}`, ghost: true, points: t.k.ty })), { id: 'nay', name: 'so với người khác', tone: 'white', points: chay.ty }]}
+            series={[...truoc.map((t, i) => ({ id: `t${i}`, ghost: true, points: t.k.ty })), { id: 'nay', name: 'so với người khác', tone: 'white', points: chay.ty }]} den={den}
             tipX={(v) => <em>Phiên {num(v)}</em>}
             marks={toi ? [{ x: VANG_TU, label: 'thanh khoản còn một nửa' }] : []}
             x={{ min: 0, max: 40, ticks: [0, 10, 20, 30, 40], fmt: (v) => num(v), label: 'Phiên' }}
@@ -157,6 +161,7 @@ export default function Bai08() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <ThucThi {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>

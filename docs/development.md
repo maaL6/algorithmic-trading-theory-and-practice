@@ -37,6 +37,21 @@ The theme follows the device until the learner presses the switch in the header,
 
 Both themes are sets of variables at the top of `src/styles/main.css`. The dark one is neutral graphite with a white accent, so prices are the only thing in color. Outside `.board`, use the variables instead of fixed colors, and never borrow the five price board colors: a right answer must not look like a falling price.
 
+## Animations
+
+A lesson can open its explanation with a short scene. Pass `canh` to the lesson shell; lessons without it are unchanged.
+
+| File in the lesson folder | What it holds |
+|---|---|
+| `canh.js` | `GIAY`, the length of each step in seconds, and `khung(t)`, a pure function that returns everything on screen at second `t` |
+| `canh.jsx` | Draws that frame as SVG, shared by both languages |
+| `canh-chu.js`, `canh-chu.en.js` | One caption per step, plus labels |
+
+- A scene plays once when it scrolls into view, then stops on its last frame. It never loops.
+- The last frame of every step must read as a still picture, because learners who turn off motion only see those. At a boundary, `khung(t)` returns the end of the earlier step.
+- Numbers come from the lesson’s simulation, never typed in. `test/canh.test.js` checks them.
+- In the interactive part, `useTien` in `src/core/nhip.js` runs from 0 to 1 when its key changes. Animate button presses and released sliders only, for at most 0.9 seconds. A slider being dragged must follow at once.
+
 ## Saved progress
 
 Progress is stored in `localStorage` under `chin.tien-do.v1`. Everything read back is validated in `src/core/state.js`, and an invalid entry is dropped without losing the rest. Don’t rename the key, or existing learners lose their progress.
@@ -51,7 +66,7 @@ npm run thu-trang           # shared pages, export and import, language switch
 npm run thu-desk            # links between the lessons and the desk
 ```
 
-Run `npm run build` first. The `thu` scripts drive a real browser, so they need the Playwright browsers on your machine. Add `--webkit` to `npm run thu` for Safari’s engine, `--nen=toi` for the dark theme and `--tuong-phan` to report text that is hard to read.
+Run `npm run build` first. The `thu` scripts drive a real browser, so they need the Playwright browsers on your machine. The browser runs with motion off unless you add `--dong` to `npm run thu`, which also checks that scenes play, pause and stop. Add `--webkit` to `npm run thu` for Safari’s engine, `--nen=toi` for the dark theme and `--tuong-phan` to report text that is hard to read.
 
 ## Deployment
 

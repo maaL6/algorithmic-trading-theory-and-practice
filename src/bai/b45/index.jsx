@@ -6,7 +6,10 @@ import { LineChart } from '../../ui/chart.jsx';
 import { ChayBuoc, useBan } from '../../ban/ban.jsx';
 import { EX, DESKS, LOST, desks, kellyInvest, losers, pairReturn, typicalPath, typicalReturn } from '../../sim/kelly.js';
 import { maxDrawdown } from '../../core/stats.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
+import './b45.css';
 import { money, num, pct, signed, signedPct } from '../../core/format.js';
 
 const START = 100e6;
@@ -28,14 +31,14 @@ const BANDS = [
   { id: 'down', name: 'Lỗ', test: (x) => x > 0.1 },
   { id: 'floor', name: 'Mất từ 90% trở lên', test: () => true },
 ];
-function Wall({ L }) {
+function Wall({ L, tien }) {
   const cells = useMemo(() => desks(L).slice().sort((a, b) => b - a).map((x) => BANDS.find((b) => b.test(x)).id), [L]);
   const count = (id) => cells.filter((c) => c === id).length;
   return (
     <figure class="wall">
       <figcaption><b>{DESKS} desk khác cùng chạy thuật toán này với leverage {times(L)}</b> Mỗi ô là một desk sau 3.000 lệnh. Các desk chỉ khác nhau ở may rủi.</figcaption>
       <div class="wall-grid" role="img" aria-label={BANDS.map((b) => `${b.name}: ${count(b.id)} desk`).join('. ')}>
-        {cells.map((c, i) => <i key={i} class={c} />)}
+        {cells.map((c, i) => <i key={i} class={i < tien * DESKS ? c : 'b45-cho'} />)}
       </div>
       <ul class="legend">{BANDS.map((b) => <li key={b.id}><i class={`sw ${b.id}`} /><b>{count(b.id)}</b> {b.name.toLowerCase()}</li>)}</ul>
     </figure>
@@ -45,7 +48,7 @@ function Wall({ L }) {
 function KellyGame({ guess, play, keep, unlock, unlocked: open, read }) {
   const tries = play?.levels ?? [guess];
   const [L, setL] = useState(tries[tries.length - 1]);
-  const found = useRef(null);
+  const found = useRef(null), tien = useTien(tries.length, 900); // vừa thả thanh kéo ở một mức mới thì 3.000 lệnh chạy lại từ đầu
   const path = useMemo(() => typicalPath(L), [L]);
   const ghosts = useMemo(() => tries.filter((t) => t !== L).slice(-4).map((t) => ({ id: `g${t}`, name: times(t), ghost: true, points: thin(typicalPath(t)) })), [tries, L]);
   const end = path[path.length - 1];
@@ -77,7 +80,7 @@ function KellyGame({ guess, play, keep, unlock, unlocked: open, read }) {
           <figure>
             <figcaption><Term k="duongvon">Equity curve</Term> của desk điển hình, đơn vị triệu đồng. Vạch vàng là 100 triệu ban đầu.</figcaption>
             <LineChart height={270} label={`Equity curve của desk điển hình với leverage ${times(L)}, từ 100 triệu thành ${money(end * START)}`}
-              series={[...ghosts, { id: 'now', name: `ở ${times(L)}`, tone: toneOf(end), points: thin(path) }]}
+              series={[...ghosts, { id: 'now', name: `ở ${times(L)}`, tone: toneOf(end), points: thin(path) }]} den={tien === 1 ? undefined : tien * 3000}
               tipX={(v) => <em>Sau {num(v)} lệnh</em>}
               x={{ min: 0, max: 3000, ticks: [0, 1000, 2000, 3000], fmt: (v) => num(v), label: 'Số lệnh' }}
               y={{ min: 1, max: 100000, log: true, ticks: [1, 10, 100, 1000, 10000, 100000], fmt: (v) => num(v), tip: (v) => `${num(v, v < 10 ? 1 : 0)} triệu` }}
@@ -102,7 +105,7 @@ function KellyGame({ guess, play, keep, unlock, unlocked: open, read }) {
           {open && <p class="hint" tabIndex={-1} ref={found}>{Math.abs(best - KELLY) < 0.15 ? `Bạn tìm ra mức ${times(best)}, rất sát đỉnh thật ở ${num(KELLY, 2)} lần.` : `Mức tốt nhất bạn đã thử là ${times(best)}, còn đỉnh thật nằm ở ${num(KELLY, 2)} lần.`}</p>}
           {open && <button type="button" class="btn led solid" onClick={read}>Xem giải thích</button>}
         </div>
-        <Wall L={L} />
+        <Wall L={L} tien={tien} />
         <TableView title="Xem bảng số theo leverage" head={['Leverage', 'Một thắng một thua', 'Sau 3.000 lệnh', 'Số desk lỗ hơn 5%, trong 200 desk']}
           rows={(open ? BOOK : [...tries].sort((a, b) => a - b)).map((l) => [times(l), signedPct(pairReturn(l), 2), signedPct(typicalReturn(l), 1), num(losers(l))])} />
       </div>
@@ -158,6 +161,7 @@ export default function Lesson45() {
         say: (g) => `leverage ${times(g)}`,
       }}
       sim={(p) => <KellyGame {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => {
         const r = typicalReturn(g);
         return (

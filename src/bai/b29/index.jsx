@@ -5,6 +5,8 @@ import { Segments, Slider, Switch } from '../../ui/dieu-khien.jsx';
 import { Bars, NhatKy, XepThe } from '../../ui/hinh.jsx';
 import { num } from '../../core/format.js';
 import { CACH, demHoi, demMu, du, HAN_MUC, hoiGia, KET_CUC, MA_THAT, NGHI, nghiItNhat, SO_MA, SU_THAT, TONG, TRA_LOI, tronVen, VIEC } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b29.css';
 
@@ -12,8 +14,8 @@ const DOAN = { 'gui-lai': 'gửi lại ngay', hoi: 'hỏi xem lệnh đang ở �
 const giay = (s) => `${num(s, Number.isInteger(s) ? 0 : 1)} giây`;
 const phut = (s) => `${num(s / 60, 0)} phút`;
 
-function KetCuc({ d, ten }) {
-  return <Bars label={ten} max={TONG} fmt={(v) => num(v)} rows={Object.entries(KET_CUC).map(([k, t]) => ({ id: k, ten: t.ten, note: t.y, v: d[k] }))} />;
+function KetCuc({ d, ten, tien }) {
+  return <Bars label={ten} tien={tien} max={TONG} fmt={(v) => num(v)} rows={Object.entries(KET_CUC).map(([k, t]) => ({ id: k, ten: t.ten, note: t.y, v: d[k] }))} />;
 }
 
 const CHE = {
@@ -27,7 +29,7 @@ function GuiLenh({ guess, play, keep, unlock, unlocked, read }) {
   const cach = play?.cach ?? (guess === 'hoi' ? 'gui-lai' : guess), xep = play?.xep ?? {}, chay = play?.chay, lan = play?.lan ?? 0;
   const C = CACH[cach], d = demMu(cach), dHoi = chay && demHoi(chay), xong = chay && tronVen(chay);
   const doi = chay && TRA_LOI.some((t) => chay[t.id] !== xep[t.id]);
-  const kq = useRef(null);
+  const kq = useRef(null), tien = useTien(lan, 900);
   const chayThu = () => { keep({ chay: xep, lan: lan + 1 }); setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
 
   return (
@@ -51,7 +53,7 @@ function GuiLenh({ guess, play, keep, unlock, unlocked, read }) {
         {!xong && <button type="button" class="btn led solid" disabled={!du(xep) || (chay && !doi)} onClick={chayThu}>{chay && !doi ? 'Đổi chỗ một thẻ rồi chạy lại' : `Chạy thử ${num(TONG)} lần timeout`}</button>}
         {dHoi && (
           <div class="verdict" ref={kq} tabIndex={-1}>
-            <KetCuc d={dHoi} ten="Kết quả của khối except bạn vừa ghép" />
+            <KetCuc tien={tien} d={dHoi} ten="Kết quả của khối except bạn vừa ghép" />
             <p>{xong ? <><b>Cả {num(TONG)} lần, bạn đều có đúng 1 lệnh và chương trình biết điều đó.</b> Khối except này chỉ gửi lại khi công ty chứng khoán trả lời chắc chắn là không có lệnh nào mang ID đó.</> : <><b>Khối except này vẫn còn lỗ hổng.</b> {cheBai(dHoi)}</>}{doi && ' (Đây là kết quả của lần xếp trước.)'}</p>
             {!xong && lan > 2 && <p class="hint">Gợi ý: trong bốn kết quả, chỉ có một kết quả cho phép gửi lại lệnh. Còn khi câu hỏi cũng bị timeout, bạn chưa biết thêm được gì so với lúc đầu.</p>}
           </div>
@@ -123,6 +125,7 @@ export default function Bai29() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <GuiLenh {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

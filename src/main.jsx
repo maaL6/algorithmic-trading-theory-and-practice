@@ -3,6 +3,7 @@ import { useEffect } from 'preact/hooks';
 import './styles/main.css';
 import './styles/bai.css';
 import './styles/py.css';
+import './styles/canh.css';
 import { AppProvider, useApp, useRoute } from './core/app.jsx';
 import { dueCards } from './core/srs.js';
 import { ghiCho, veCho } from './core/cho-doc.js';

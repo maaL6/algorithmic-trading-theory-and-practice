@@ -1,7 +1,7 @@
 // Tự đi hết từng bài trên trình duyệt thật, cỡ máy tính và cỡ điện thoại cùng lúc.
 //   node scripts/thu.mjs b03 boss01 --anh=/thư/mục/ảnh      đóng gói riêng các bài đó rồi thử
 //   node scripts/thu.mjs --het --dist                        thử mọi bài trên dist đã đóng gói
-//   thêm --en để thử bản tiếng Anh (dùng noi-dung.en.js và thu.en.mjs), --webkit để chạy bằng nhân của Safari, --nen=toi để chơi ở nền tối, --tuong-phan để đo chữ khó đọc ở từng bước, --phieu=2 để chọn phương án thứ hai trong phiếu, --cham=3 khi máy đang bận
+//   thêm --en để thử bản tiếng Anh (dùng noi-dung.en.js và thu.en.mjs), --webkit để chạy bằng nhân của Safari, --nen=toi để chơi ở nền tối, --tuong-phan để đo chữ khó đọc ở từng bước, --dong để chạy với chuyển động thật (mặc định là tắt chuyển động cho nhanh), --phieu=2 để chọn phương án thứ hai trong phiếu, --cham=3 khi máy đang bận
 // Mỗi bài có src/bai/bNN/thu.mjs: export async function choi(p, h) để chơi hết phần mô phỏng,
 // và nếu phiếu đoán không phải dạng chọn một câu thì thêm export async function phieu(p, h).
 import { execFileSync } from 'node:child_process';
@@ -86,12 +86,13 @@ async function tran(p, loi, luc) { // tràn ngang ở bốn bề rộng
   for (const w of [320, 390, 768, 1280]) {
     await p.setViewportSize({ width: w, height: 860 });
     await p.waitForTimeout(120);
-    const x = await p.evaluate(() => {
+    const do1 = () => p.evaluate(() => {
       const W = document.documentElement.clientWidth;
       if (document.documentElement.scrollWidth <= W) return null;
       const e = [...document.querySelectorAll('main *')].filter((n) => n.getBoundingClientRect().right > W + 1 && !n.closest('.table-scroll,.nhat-ky,.o-ma')).slice(0, 3);
       return e.map((n) => `${n.tagName.toLowerCase()}.${String(n.className?.baseVal ?? n.className).split(' ')[0]} "${(n.textContent ?? '').slice(0, 30)}"`).join('; ') || 'không rõ phần tử';
     });
+    let x = await do1(); if (x) { await p.waitForTimeout(500 * cham); x = await do1(); } // biểu đồ vẽ lại ở khung hình sau, máy bận thì chậm hơn 120ms
     if (x) loi.push(`tràn ngang ở ${w}px (${luc}): ${x}`);
   }
   await p.setViewportSize(goc);
@@ -119,6 +120,49 @@ async function nutChet(p, vung, loi, luc) {
     await nap();
   }
   return bam;
+}
+
+// Cảnh giải thích: có chuyển động thì tự chạy đúng một lần rồi đứng ở khung cuối; tắt chuyển động thì đứng sẵn ở đó.
+async function thuCanh(p, loi, chup) {
+  const c = p.locator('.canh'), tua = c.locator('input[type=range]'), nut = c.locator('.canh-chay'), buoc = c.locator('.canh-buoc button');
+  const luc = () => tua.evaluate((e) => Number(e.value)), cuoi = Number(await tua.getAttribute('max')), dong = coCo('dong');
+  // luot: đang ở giữa chuyển động, phiếu bay ngang qua chữ khác một lát thì không tính là đè.
+  const khung = async (ten, luot = false) => {
+    const x = await c.evaluate((e, luot) => {
+      const s = e.querySelector('svg'), b = s.getBoundingClientRect(), nhin = (n) => { for (let q = n; q !== s; q = q.parentElement) if (Number(getComputedStyle(q).opacity) < 0.05) return false; return true; };
+      const chu = [...s.querySelectorAll('text')].filter((n) => n.textContent && nhin(n)).map((n) => ({ n, t: n.textContent, r: n.getBoundingClientRect() }));
+      // Chữ nằm trên phiếu hay nhãn có nền riêng thì được phép che chữ vẽ trước nó; hình tô kín vẽ sau cũng che chữ.
+      const che = (a, h) => { if (!(a.n.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) || getComputedStyle(h).fill === 'none') return false; const q = h.getBoundingClientRect(), x = (a.r.left + a.r.right) / 2, y = (a.r.top + a.r.bottom) / 2; return x > q.left && x < q.right && y > q.top && y < q.bottom; };
+      const hinh = [...s.querySelectorAll('rect')], thay = chu.filter((a) => !hinh.some((h) => che(a, h)));
+      const de = []; thay.forEach((a, i) => thay.slice(i + 1).forEach((q) => { if (a.n.parentElement !== s && a.n.parentElement === q.n.parentElement && a.n.parentElement.querySelector(':scope > rect') && a.n.parentElement.children.length <= 3) return; if (luot && q.n.parentElement.children.length <= 3 && q.n.parentElement.querySelector(':scope > rect')) return; const w = Math.min(a.r.right, q.r.right) - Math.max(a.r.left, q.r.left), h = Math.min(a.r.bottom, q.r.bottom) - Math.max(a.r.top, q.r.top); if (w > 2 && h > 9) de.push(`“${a.t}” đè “${q.t}”`); }));
+      return { hong: /NaN|undefined|Infinity/.test(s.outerHTML), tran: chu.filter(({ r }) => r.left < b.left - 2 || r.right > b.right + 2 || r.top < b.top - 8 || r.bottom > b.bottom + 4).map((a) => a.t), de };
+    }, luot);
+    if (x.hong) loi.push(`cảnh có số hỏng (${ten})`);
+    if (x.tran.length) loi.push(`chữ trong cảnh tràn khỏi khung (${ten}): ${x.tran.join(', ')}`);
+    if (x.de.length) loi.push(`chữ trong cảnh đè nhau (${ten}): ${x.de.join('; ')}`);
+  };
+  if (dong) {
+    await c.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await p.waitForTimeout(900 * cham);
+    const a = await luc(); if (!(a > 0 && a < cuoi)) loi.push(`cảnh không tự chạy khi cuộn tới (giây ${a})`);
+    await nut.click(); await p.waitForTimeout(150); const d1 = await luc(); await p.waitForTimeout(300); if (await luc() !== d1) loi.push('bấm Dừng mà cảnh vẫn chạy');
+    await nut.click();
+    for (let i = 0; i < (cuoi + 6) * 5 * cham && await luc() < cuoi; i++) await p.waitForTimeout(200);
+    await p.waitForTimeout(700); if (await luc() !== cuoi) loi.push('cảnh không dừng ở khung cuối');
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(200); await c.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(500); if (await luc() !== cuoi) loi.push('cuộn đi rồi cuộn lại thì cảnh chạy lần nữa');
+    await buoc.first().click(); await p.waitForTimeout(400); const b = await luc(); if (!(b > 0 && b < cuoi / 2)) loi.push(`bấm bước 1 mà cảnh ở giây ${b}`);
+  } else {
+    if (await luc() !== cuoi) loi.push('tắt chuyển động mà cảnh không đứng ở khung cuối');
+    if (await nut.count()) loi.push('tắt chuyển động mà vẫn có nút chạy');
+    for (let i = 0; i < await buoc.count(); i++) { await buoc.nth(i).click(); await p.waitForTimeout(80); if ((await buoc.nth(i).getAttribute('aria-current')) !== 'step') loi.push(`bấm bước ${i + 1} mà không sang bước đó`); await khung(`cuối bước ${i + 1}`); await chup(`4-canh-${i + 1}`, '.canh'); }
+  }
+  // Dò dọc theo cảnh ở bề rộng đang thử và ở màn hình hẹp nhất.
+  const goc = p.viewportSize();
+  for (const w of [goc.width, 320]) {
+    await p.setViewportSize({ width: w, height: goc.height }); await p.waitForTimeout(150);
+    for (let i = 0; i <= 24; i++) { await tua.evaluate((e, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }, String((cuoi * i) / 24)); await p.waitForTimeout(30); await khung(`rộng ${w}, giây ${((cuoi * i) / 24).toFixed(1)}`, i < 24); }
+  }
+  await p.setViewportSize(goc); await p.waitForTimeout(150);
 }
 
 async function thuBai(d, may, ctx) {
@@ -197,6 +241,7 @@ async function thuBai(d, may, ctx) {
       ghi.chu = chu.trim().split(/\s+/).length;
       if (ghi.chu >= 200) loi.push(`giải thích ${ghi.chu} chữ, phải dưới 200`);
       if (!CHU.trang.test(chu)) loi.push('giải thích không ghi số trang sách');
+      if (await p.locator('.canh').count()) await thuCanh(p, loi, chup);
       await chup('4-giai-thich', '.stage:has(> .prose):not(:first-of-type)');
       await h.bam(CHU.cau);
       for (const q of nd.cauHoi) await traLoi(p.locator('.question').nth(nd.cauHoi.indexOf(q)), q);
@@ -220,7 +265,7 @@ const viec = ds.flatMap((d) => Object.keys(CO_MAY).map((may) => [d, may])), kq =
 const luong = Math.min(viec.length, Number(co('luong')) || Math.max(2, Math.min(6, Math.floor(cpus().length / 2))));
 await Promise.all(Array.from({ length: luong }, async () => {
   for (let v; (v = viec.shift());) {
-    const ctx = await br.newContext({ ...CO_MAY[v[1]], reducedMotion: 'reduce', colorScheme: co('nen') === 'toi' ? 'dark' : 'light', locale: en ? 'en-US' : 'vi-VN' });
+    const ctx = await br.newContext({ ...CO_MAY[v[1]], reducedMotion: coCo('dong') ? 'no-preference' : 'reduce', colorScheme: co('nen') === 'toi' ? 'dark' : 'light', locale: en ? 'en-US' : 'vi-VN' });
     kq.push(await thuBai(v[0], v[1], ctx));
     await ctx.close();
   }

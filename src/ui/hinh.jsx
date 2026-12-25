@@ -4,14 +4,14 @@ import { useWidth } from '../core/app.jsx';
 import { Rich } from './bits.jsx';
 import { EN } from '../core/lang.js';
 
-// Cột ngang. rows: [{ id, ten, v, tone, note }]. Có số âm thì vẽ hai phía của mốc 0.
-export function Bars({ rows, fmt = String, label, max }) {
+// Cột ngang. rows: [{ id, ten, v, tone, note }]. Có số âm thì vẽ hai phía của mốc 0. tien: cột đã mọc bao nhiêu phần, từ 0 tới 1; số ghi bên cạnh luôn là số cuối.
+export function Bars({ rows, fmt = String, label, max, tien = 1 }) {
   const hi = max ?? Math.max(1e-9, ...rows.map((r) => Math.abs(r.v)));
   const am = rows.some((r) => r.v < 0);
   return (
     <ul class={`bars ${am ? 'two-way' : ''}`} aria-label={label}>
       {rows.map((r) => {
-        const w = Math.min(100, (Math.abs(r.v) / hi) * 100);
+        const w = Math.min(100, (Math.abs(r.v) / hi) * 100) * tien;
         return (
           <li key={r.id ?? r.ten}>
             <span class="bar-name">{r.ten}{r.note && <small>{r.note}</small>}</span>

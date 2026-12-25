@@ -1,2 +1,5 @@
 .b08-chay { align-self: flex-end; }
 .b08-ket { scroll-margin-bottom: 72px; } /* chừa chỗ cho thanh điều hướng dưới màn hình điện thoại */
+.board .b08-ho { fill: #4a5257; }
+.b08-gia { stroke-width: 3; }
+.b08-gap { stroke-width: 3; }

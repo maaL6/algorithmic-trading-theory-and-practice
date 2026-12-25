@@ -10,7 +10,8 @@ const STAGES = EN ? ['Try', 'Understand', 'Apply'] : ['Thử', 'Hiểu', 'Vận 
 
 // Khung chung cho mọi bài: đoán trước, rồi thử, rồi mới được đọc giải thích.
 // stage: 0 chưa đoán, 1 đang thử, 2 đọc giải thích, 3 làm câu vận dụng, 4 xong.
-export function LessonShell({ id, intro, slip, sim, explain, questions, legacy }) {
+// canh(p): cảnh giải thích, xem canh.jsx. p.tu cho biết có được tự chạy không: mở lại bài đã học qua thì cảnh đứng yên.
+export function LessonShell({ id, intro, slip, sim, canh, explain, questions, legacy }) {
   const { state, setLesson, missCard } = useApp();
   const meta = lessonById[id];
   const saved = state.lessons[id] ?? {};
@@ -22,7 +23,7 @@ export function LessonShell({ id, intro, slip, sim, explain, questions, legacy }
   }[slip.kieu] ?? (EN ? { dau: 'Guess', nut: 'Lock in my guess', cua: 'Your guess: ', da: 'You guessed: ' } : { dau: 'Đoán', nut: 'Chốt dự đoán', cua: 'Bạn đã đoán: ', da: 'Bạn đã đoán: ' });
   const [draft, setDraft] = useState(slip.initial ?? null);
   const refs = [useRef(null), useRef(null), useRef(null), useRef(null), useRef(null)];
-  const jumped = useRef(stage);
+  const jumped = useRef(stage), moLai = useRef(stage > 2);
 
   const jump = (n) => {
     refs[n].current?.focus({ preventScroll: true });
@@ -49,7 +50,7 @@ export function LessonShell({ id, intro, slip, sim, explain, questions, legacy }
   };
   const restart = () => {
     setDraft(slip.initial ?? null);
-    jumped.current = 0;
+    jumped.current = 0; moLai.current = false;
     setLesson(id, (l) => ({ stage: 0, guess: undefined, play: undefined, answers: {}, tries: (l.tries ?? 0) + 1 }));
     scrollTo(0, 0);
     setTimeout(() => refs[0].current?.focus({ preventScroll: true }), 0);
@@ -95,6 +96,7 @@ export function LessonShell({ id, intro, slip, sim, explain, questions, legacy }
         <section class="stage" ref={refs[2]} tabIndex={-1}>
           <h2>{EN ? 'Why it turned out this way' : 'Vì sao lại như vậy'}</h2>
           <p class="stub">{LOI.da}<b>{slip.say(guess)}</b></p>
+          {canh?.({ guess, play: saved.play, tu: !moLai.current })}
           <div class="prose">{explain(guess)}</div>
           {stage === 2 && <button type="button" class="btn" onClick={() => go(3)}>{EN ? `Try ${questions.length} practice questions` : `Làm ${questions.length} câu vận dụng`}</button>}
         </section>

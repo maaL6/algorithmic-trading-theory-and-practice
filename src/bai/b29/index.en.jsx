@@ -5,6 +5,8 @@ import { Segments, Slider, Switch } from '../../ui/dieu-khien.jsx';
 import { Bars, NhatKy, XepThe } from '../../ui/hinh.jsx';
 import { num } from '../../core/format.js';
 import { CACH, demHoi, demMu, du, HAN_MUC, hoiGia, KET_CUC, MA_THAT, NGHI, nghiItNhat, SO_MA, SU_THAT, TONG, TRA_LOI, tronVen, VIEC } from './mo-phong.js';
+import Canh from './canh.jsx';
+import { useTien } from '../../core/nhip.js';
 import ND from './noi-dung.js';
 import './b29.css';
 
@@ -12,8 +14,8 @@ const DOAN = { 'gui-lai': 'send it again right away', hoi: 'ask where the order 
 const giay = (s) => `${num(s, Number.isInteger(s) ? 0 : 1)} ${s === 1 ? 'second' : 'seconds'}`;
 const phut = (s) => { const m = Math.round(s / 60); return `${num(m)} ${m === 1 ? 'minute' : 'minutes'}`; };
 
-function KetCuc({ d, ten }) {
-  return <Bars label={ten} max={TONG} fmt={(v) => num(v)} rows={Object.entries(KET_CUC).map(([k, t]) => ({ id: k, ten: t.ten, note: t.y, v: d[k] }))} />;
+function KetCuc({ d, ten, tien }) {
+  return <Bars label={ten} tien={tien} max={TONG} fmt={(v) => num(v)} rows={Object.entries(KET_CUC).map(([k, t]) => ({ id: k, ten: t.ten, note: t.y, v: d[k] }))} />;
 }
 
 const CHE = {
@@ -27,7 +29,7 @@ function GuiLenh({ guess, play, keep, unlock, unlocked, read }) {
   const cach = play?.cach ?? (guess === 'hoi' ? 'gui-lai' : guess), xep = play?.xep ?? {}, chay = play?.chay, lan = play?.lan ?? 0;
   const C = CACH[cach], d = demMu(cach), dHoi = chay && demHoi(chay), xong = chay && tronVen(chay);
   const doi = chay && TRA_LOI.some((t) => chay[t.id] !== xep[t.id]);
-  const kq = useRef(null);
+  const kq = useRef(null), tien = useTien(lan, 900);
   const chayThu = () => { keep({ chay: xep, lan: lan + 1 }); setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
 
   return (
@@ -51,7 +53,7 @@ function GuiLenh({ guess, play, keep, unlock, unlocked, read }) {
         {!xong && <button type="button" class="btn led solid" disabled={!du(xep) || (chay && !doi)} onClick={chayThu}>{chay && !doi ? 'Move a card, then run again' : `Run ${num(TONG)} timeouts`}</button>}
         {dHoi && (
           <div class="verdict" ref={kq} tabIndex={-1}>
-            <KetCuc d={dHoi} ten="Outcomes of the except block you built" />
+            <KetCuc tien={tien} d={dHoi} ten="Outcomes of the except block you built" />
             <p>{xong ? <><b>All {num(TONG)} times, you end up with exactly 1 order and the program knows it.</b> This except block only resends when the broker says for certain that it has no order with that ID.</> : <><b>This except block still has a hole.</b> {cheBai(dHoi)}</>}{doi && ' (These numbers are from your previous arrangement.)'}</p>
             {!xong && lan > 2 && <p class="hint">Hint: only one of the four results makes it safe to send the order again. When the question times out too, you know no more than you did at the start.</p>}
           </div>
@@ -123,6 +125,7 @@ export default function Lesson29() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <GuiLenh {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>{MO_DAU[g]}</p>

@@ -4,9 +4,11 @@ import { HienNay, Page, Stat, Term } from '../../ui/bits.jsx';
 import { Segments, Slider } from '../../ui/dieu-khien.jsx';
 import { Bars, NhatKy } from '../../ui/hinh.jsx';
 import { useWidth } from '../../core/app.jsx';
+import { giua, useTron } from '../../core/nhip.js';
 import { useBan } from '../../ban/ban.jsx';
 import { money, num, pct, signed, signedPct } from '../../core/format.js';
 import { BUOC, CAT, choi, DA_CHOT, DIEM_DONG, DINH, DUONG, GIUA, hoaVon, loThang, LUOI_BAN, MUC, NGUONG_CAT, PHI, SO_THANG, THANG_QUA, thu, tronThang } from './mo-phong.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b21.css';
 
@@ -18,13 +20,14 @@ const TEN = { giu: 'Leave the grid alone', them: 'Sell double at higher levels',
 const TEN_CAT = (c) => (c ? `${num(c)} points` : 'None');
 
 // Price path on the left. On the right, each red bar is one short order, from the price it sold at up to the price now.
-function BacThang({ b, t }) {
+function BacThang({ b, t, khoa }) {
   const [ref, w] = useWidth();
   const W = Math.max(w, 280), H = 330, l = 50, tren = 26, day = H - 40, dinh = 12;
   const chia = l + (W - l) * (W < 520 ? 0.32 : 0.4), y = (g) => day - (g / dinh) * (day - tren);
   const x = (i) => l + 6 + (i / HET) * (chia - l - 22), cw = (W - chia) / MUC, xc = (k) => chia + (k - 1) * cw;
   const mo = new Map(b.lenh.map((o) => [o.k, o]));
-  const duong = DUONG.slice(0, t + 1).map((g, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(g).toFixed(1)}`).join('');
+  const s = useTron(t, khoa, 600), n = Math.floor(s), gn = n < HET ? giua(DUONG[n], DUONG[n + 1], s - n) : DUONG[HET]; // s, gn: nhịp và bậc giá đang hiện trong lúc hình trượt tới nhịp t
+  const duong = [...DUONG.slice(0, n + 1).map((g, i) => [i, g]), [s, gn]].map(([i, g], v) => `${v ? 'L' : 'M'}${x(i).toFixed(1)} ${y(g).toFixed(1)}`).join('');
   const so = cw >= 18;
   return (
     <div ref={ref}>
@@ -35,16 +38,16 @@ function BacThang({ b, t }) {
             const o = mo.get(k), dau = xc(k) + cw * 0.12, rong = cw * 0.76;
             return (
               <g key={k}>
-                {o && o.lo > 0 && <rect x={dau} width={rong} y={y(b.g)} height={y(k) - y(b.g)} />}
+                {o && gn > k && <rect x={dau} width={rong} y={y(gn)} height={y(k) - y(gn)} />}
                 <line class={o ? 'b21-ban' : 'b21-cho'} stroke-dasharray={o ? undefined : '3 4'} x1={dau} x2={dau + rong} y1={y(k)} y2={y(k)} />
-                {so && o && (cw >= 25 || k % 2 === 1) && <text class={cw < 25 ? 'b21-so nho' : 'b21-so'} x={dau + rong / 2} y={y(b.g) - 7} text-anchor="middle">{num(o.lo)}</text>}
+                {so && o && (cw >= 25 || k % 2 === 1) && <text class={cw < 25 ? 'b21-so nho' : 'b21-so'} x={dau + rong / 2} y={y(Math.max(gn, k)) - 7} text-anchor="middle">{num(o.lo)}</text>}
                 <text class="tick" x={dau + rong / 2} y={day + 17} text-anchor="middle">{k}</text>
               </g>
             );
           })}
-          <line class="ref" x1={x(t)} x2={W} y1={y(b.g)} y2={y(b.g)} />
+          <line class="ref" x1={x(s)} x2={W} y1={y(gn)} y2={y(gn)} />
           <path class="line" d={duong} />
-          <circle class="dot tc" cx={x(t)} cy={y(b.g)} r="6" />
+          <circle class="dot tc" cx={x(s)} cy={y(gn)} r="6" />
           <text class="axis" x={l} y={H - 5}>Price path</text>
           <text class="axis" x={W} y={H - 5} text-anchor="end">Sell order at level</text>
         </svg>
@@ -89,7 +92,7 @@ function TrongGrid({ guess, t, dong, xong, keep }) {
       {xong && <div class="controls"><Slider label="Replay every move with the grid left on" min={0} max={HET} value={xem} fmt={(v) => `move ${v}`} onInput={setXem} /></div>}
       <figure class="solo">
         <figcaption>Each red bar is one contract you sold short. It runs from the price you sold at (white line) up to the price now (yellow line), so a taller bar means a bigger loss. Dotted lines are orders still waiting.</figcaption>
-        <BacThang b={b} t={nhip} />
+        <BacThang b={b} t={nhip} khoa={`${t}/${dong}`} />
       </figure>
       <div class="stats">
         <Stat label="Profit taken" value={tien(b.chot)} tone={mau(b.chot)} note={`${num(Math.round(b.chot / (BUOC - PHI)))} round trips`} />
@@ -184,6 +187,7 @@ export default function Bai21() {
         say: (g) => DOAN[g],
       }}
       sim={(p) => <Grid {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>You chose to {DOAN[g]}. {DOI[g]}</p>

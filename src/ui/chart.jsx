@@ -13,6 +13,14 @@ function nearest(points, x) {
   return Math.abs(points[lo][0] - x) <= Math.abs(points[hi][0] - x) ? points[lo] : points[hi];
 }
 
+// Điểm trên đường ở hoành độ x, nối thẳng giữa hai điểm có sẵn.
+function toiDau(points, x) {
+  const i = points.findIndex((p) => p[0] >= x);
+  if (i < 1) return points[i < 0 ? points.length - 1 : 0];
+  const [a, b] = points[i - 1], [c, d] = points[i];
+  return [x, b + ((d - b) * (x - a)) / (c - a)];
+}
+
 // Biểu đồ đường trên bảng điện. series: [{ id, name, tone, points, width, ghost }]
 // x, y: { min, max, log, ticks, fmt, label }. refs: các mức tham chiếu, vẽ vạch vàng;
 // tên của vạch ghi trong chú thích của biểu đồ, vì đặt trên hình thì đè lên đường dữ liệu.
@@ -30,7 +38,8 @@ function chonNhan(x, sx, phai) {
   return giu;
 }
 
-export function LineChart({ height = 260, series, x, y, refs = [], dots = [], marks = [], label, tipX, animateKey }) {
+// den: chỉ vẽ các đường chính tới hoành độ này, để đường chạy dần ra khi vừa bấm nút. Bỏ trống thì vẽ hết.
+export function LineChart({ height = 260, series, x, y, refs = [], dots = [], marks = [], label, tipX, animateKey, den }) {
   const [ref, w] = useWidth();
   const [hover, setHover] = useState(null);
   const clip = useId(), svg = useRef(null);
@@ -73,7 +82,8 @@ export function LineChart({ height = 260, series, x, y, refs = [], dots = [], ma
           onPointerMove={(e) => pick(e.clientX, e.currentTarget.getBoundingClientRect())}
           onPointerDown={(e) => pick(e.clientX, e.currentTarget.getBoundingClientRect())}
           onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(null); }} onBlur={() => setHover(null)} onKeyDown={key}>
-          <defs><clipPath id={clip}><rect x={m.l} y={m.t - 2} width={iw + 6} height={ih + 4} /></clipPath></defs>
+          <defs><clipPath id={clip}><rect x={m.l} y={m.t - 2} width={iw + 6} height={ih + 4} /></clipPath>
+            {den !== undefined && <clipPath id={`${clip}d`}><rect x={m.l} y={m.t - 2} width={Math.max(0, sx(den) - m.l)} height={ih + 4} /></clipPath>}</defs>
           {y.ticks.map((t) => (
             <g key={t}><line class="grid" x1={m.l} x2={m.l + iw} y1={sy(t)} y2={sy(t)} />
               <text class="tick" x={m.l - 8} y={sy(t) + 4} text-anchor="end">{y.fmt(t)}</text></g>
@@ -88,12 +98,14 @@ export function LineChart({ height = 260, series, x, y, refs = [], dots = [], ma
                 <text class="mark-label" x={sx(k.x) + (end ? -6 : 6)} y={m.t + 10} text-anchor={end ? 'end' : 'start'}>{k.label}</text></g>
             );
           })}
-          <g clip-path={`url(#${clip})`}>
-            {/* đường mờ vẽ trước để không đè lên đường chính */}
-            {[true, false].map((mo) => series.map((s, i) => !!s.ghost === mo && <path key={`${s.id}${animateKey ?? ''}`} class={`line ${s.tone ?? ''} ${s.ghost ? 'ghost' : ''}`} d={paths[i]} />))}
-          </g>
+          {/* đường mờ vẽ trước để không đè lên đường chính */}
+          {[true, false].map((mo) => (
+            <g key={mo} clip-path={`url(#${clip}${!mo && den !== undefined ? 'd' : ''})`}>
+              {series.map((s, i) => !!s.ghost === mo && <path key={`${s.id}${animateKey ?? ''}`} class={`line ${s.tone ?? ''} ${s.ghost ? 'ghost' : ''}`} d={paths[i]} />)}
+            </g>
+          ))}
           {live.filter((s) => s.end !== false).map((s) => {
-            const [a, b] = s.points[s.points.length - 1];
+            const [a, b] = den === undefined ? s.points[s.points.length - 1] : toiDau(s.points, den);
             if (b < y.min || b > y.max) return null;
             return <circle key={s.id} class={`dot ${s.tone ?? ''}`} cx={sx(a)} cy={sy(b)} r="4.5" />;
           })}

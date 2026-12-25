@@ -33,6 +33,8 @@ export function chayNgay(ds, tre, lam) {
   const diem = lay.reduce((s, x) => s + x.cuoi - x.duong[k] - PHI, 0);
   return { n: lay.length, giaTre, diem, tien: diem * DONG_DIEM };
 }
+// Lãi lỗ từng lệnh khi máy làm đủ 40 tín hiệu.
+export const tungLenh = (ds, tre) => ds.map((x) => x.cuoi - x.duong[Math.round(tre / BUOC)] - PHI);
 export const duongTB = (ds) => ds[0].duong.map((_, k) => [k * BUOC, ds.reduce((s, x) => s + x.duong[k], 0) / ds.length]);
 
 // Độ trễ nhỏ nhất (từng nửa giây) mà từ đó trở đi quy tắc Một hết lãi trong ngày này.

@@ -14,18 +14,20 @@ export const CACH = {
 
 export function mua(cach, { doi = null, vang = true, troi = 0, toi = 400 } = {}) {
   let gia = GIA, con = CAN, tien = 0, phien = 0, dinh = 0;
-  const da = [[0, 0]], ty = [];
+  const da = [[0, 0]], ty = [], khop = [], tra = [0]; // khop: giá khớp trung bình từng phiên. tra: tiền trả thêm cộng dồn
   while (con > 0.5 && phien < toi) {
     phien++;
     const v = vang && phien >= VANG_TU ? KHOP * VANG : KHOP;
     const f = typeof cach === 'function' ? cach : CACH[doi && phien >= VANG_TU ? doi : cach].mua;
     const q = f(con, v), k = q / v;
-    tien += q * gia * (1 + Y * DAO_DONG * Math.sqrt(k));
+    khop.push(gia * (1 + Y * DAO_DONG * Math.sqrt(k)));
+    tien += q * khop[phien - 1];
     gia *= (1 + DE_LAI * DAO_DONG * k) * (1 + troi);
     con -= q; dinh = Math.max(dinh, k);
+    tra.push(tien - (CAN - con) * GIA);
     da.push([phien, (CAN - con) / 1e6]); ty.push([phien, k * 100]);
   }
-  return { phien, them: tien - (CAN - con) * GIA, tb: tien / (CAN - con), dinh, da, ty, xong: con <= 0.5 };
+  return { phien, them: tien - (CAN - con) * GIA, tb: tien / (CAN - con), dinh, da, ty, khop, tra, xong: con <= 0.5 };
 }
 // Chia đều trong n phiên, thị trường khớp như dự kiến, giá nền trôi đều mỗi phiên.
 export const chiaDeu = (n, troi) => mua((con) => Math.min(con, CAN / n), { vang: false, troi }).them;

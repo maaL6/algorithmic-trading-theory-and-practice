@@ -1,0 +1,4 @@
+.b45-cham.up { fill: var(--up); } .b45-cham.down { fill: var(--down); } .b45-cham.tc { fill: var(--tc); } .b45-cham.ceil { fill: var(--ceil); } .b45-cham.floor { fill: var(--floor); }
+.b45-cham { opacity: .8; }
+.b45-vet { stroke-width: 3; }
+.board .b45-cho { background: var(--cell-2); }

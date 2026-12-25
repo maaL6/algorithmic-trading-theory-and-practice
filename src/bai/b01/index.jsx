@@ -5,7 +5,9 @@ import { Slider, Switch } from '../../ui/dieu-khien.jsx';
 import { LineChart } from '../../ui/chart.jsx';
 import { NhatKy } from '../../ui/hinh.jsx';
 import { num, signed } from '../../core/format.js';
-import { chayNgay, duongTB, hetLai, MAY, ngay, SEED, TAY, tayLam, trungBinh, vongLap } from './mo-phong.js';
+import { chayNgay, duongTB, hetLai, MAY, ngay, SEED, TAY, tayLam, trungBinh, tungLenh, vongLap } from './mo-phong.js';
+import { useTien } from '../../core/nhip.js';
+import Canh from './canh.jsx';
 import ND from './noi-dung.js';
 import './b01.css';
 
@@ -27,11 +29,22 @@ const NHO = {
   khong: 'Bạn đã chọn không giao quy tắc nào, vì nghĩ cả hai vẫn sẽ lỗ, nhưng thật ra quy tắc A đã có lãi.',
 };
 
+// Một ô là một lệnh, theo thứ tự trong ngày. Vừa bấm nút thì các ô sáng dần như đang chạy lại ngày hôm qua.
+function BonMuoiLenh({ q, tienDo }) {
+  const lai = tungLenh(DS[q], MAY), n = lai.filter((x) => x > 0).length;
+  return (
+    <figure class="b01-lenh">
+      <figcaption>40 lệnh của quy tắc {TEN[q]}, mỗi ô một lệnh: {n} lệnh lãi, {lai.length - n} lệnh lỗ.</figcaption>
+      <div aria-hidden="true">{lai.map((x, i) => <i key={i} class={i < tienDo * lai.length ? (x > 0 ? 'b01-lai' : 'b01-lo') : ''} />)}</div>
+    </figure>
+  );
+}
+
 function BanChay({ guess, play, keep, unlock, unlocked, read }) {
   const chay = play?.chay ?? [], du = chay.length === 2;
   const [tre, setTre] = useState(play?.tre ?? MAY);
   const xong = play?.cham && play?.nhanh;
-  const kq = useRef(null);
+  const kq = useRef(null), tienDo = useTien(chay.length, 900);
   const cho = (q) => { keep({ chay: [...chay, q] }); setTimeout(() => kq.current?.focus({ preventScroll: true }), 0); };
   const cuoi = chay[chay.length - 1];
   const L = { mot: chayNgay(DS.mot, tre), hai: chayNgay(DS.hai, tre) };
@@ -63,6 +76,7 @@ function BanChay({ guess, play, keep, unlock, unlocked, read }) {
         <div class="actions">
           {['mot', 'hai'].map((q) => <button key={q} type="button" class={`btn led ${!chay.includes(q) && (guess === q || !['mot', 'hai'].includes(guess) || chay.length) ? 'solid' : ''}`} disabled={chay.includes(q)} onClick={() => cho(q)}>{chay.includes(q) ? `Đã chạy quy tắc ${TEN[q]}` : `Cho máy chạy quy tắc ${TEN[q]}`}</button>)}
         </div>
+        {cuoi && <BonMuoiLenh q={cuoi} tienDo={tienDo} />}
         {cuoi && (
           <div class="verdict" tabIndex={-1} ref={kq}>
             {!du && <p><b>Quy tắc {TEN[cuoi]} từ {tien(TAY_KQ[cuoi].tien)} thành <span class={mau(MAY_KQ[cuoi].tien)}>{tien(MAY_KQ[cuoi].tien)}</span>.</b> {cuoi === 'mot' ? 'Vẫn là ngày hôm đó, chỉ khác người bấm lệnh.' : 'Máy làm đúng theo quy tắc và vào nhiều lệnh hơn, nên lỗ cũng nhiều hơn.'} Hãy chạy nốt quy tắc còn lại để so sánh.</p>}
@@ -155,6 +169,7 @@ export default function Bai01() {
         say: (g) => SAY[g],
       }}
       sim={(p) => <BanChay {...p} />}
+      canh={(p) => <Canh {...p} />}
       explain={(g) => (
         <>
           <p>
